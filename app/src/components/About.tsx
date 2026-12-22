@@ -21,7 +21,7 @@ export function About({ places }: { places: Place[] }) {
       <p>
         The camera swung from side to side, so each photo is a long, bent strip. The archive gives rough corner positions
         that can be kilometres off. We find hundreds of features that appear in both the old photo and a Landsat picture,
-        such as ridges and roads. Then we bend the strip until they meet.
+        such as ridges and roads. Then we bend the strip until those features line up.
       </p>
       <p>
         The table shows how far apart the old photo and a 2001 or 2002 picture still are. We did not use that picture to

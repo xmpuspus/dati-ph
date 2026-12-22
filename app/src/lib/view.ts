@@ -34,7 +34,7 @@ type Note = Point & { side: "then" | "now" };
 export function homeView(notes: Note[], stage: Size, image: Size): View {
   const key = notes.find((n) => n.side === "now");
   if (!key) return { x: 0, y: 0, zoom: 1 };
-  const x = stage.w * 0.1 - (key.x - image.w / 2) * coverScale(stage, image);
+  const x = stage.w * 0.04 - (key.x - image.w / 2) * coverScale(stage, image);
   return clampPan({ x, y: 0, zoom: 1 }, stage, image);
 }
 
@@ -46,6 +46,31 @@ export function restSplit(notes: Note[], v: View, stage: Size, image: Size): num
     .filter((x) => x > 0 && x < stage.w);
   if (!xs.length) return 0.5;
   return Math.min(0.7, Math.max(0.14, (Math.min(...xs) - 56) / stage.w));
+}
+
+export type Rect = Point & Size;
+type Area = { from: number; to: number; stage: Size; ring: number; blocked: Rect[] };
+
+/**
+ * Finds a place for a label's text beside, below or above its ring.
+ * The text stays inside its own photo and clear of the buttons. Null means that no place fits.
+ */
+export function placeLabel(p: Point, text: Size, { from, to, stage, ring, blocked }: Area): Point | null {
+  const gap = ring + 6;
+  const middle = Math.min(to - 4 - text.w, Math.max(from + 4, p.x - text.w / 2));
+  const tries = [
+    { x: p.x + gap, y: p.y - text.h / 2 },
+    { x: p.x - gap - text.w, y: p.y - text.h / 2 },
+    { x: middle, y: p.y + gap },
+    { x: middle, y: p.y - gap - text.h },
+  ];
+  const fits = (a: Point) =>
+    a.x >= from + 4 &&
+    a.x + text.w <= to - 4 &&
+    a.y >= 4 &&
+    a.y + text.h <= stage.h - 30 &&
+    !blocked.some((b) => a.x < b.x + b.w && a.x + text.w > b.x && a.y < b.y + b.h && a.y + text.h > b.y);
+  return tries.find(fits) ?? null;
 }
 
 export function zoomAt(v: View, zoom: number, at: Point, stage: Size, image: Size): View {

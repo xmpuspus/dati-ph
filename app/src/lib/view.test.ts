@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import type { Place, Story } from "../types";
-import { clampPan, coverScale, homeView, restSplit, toStage, zoomAt } from "./view";
+import { clampPan, coverScale, homeView, placeLabel, restSplit, toStage, zoomAt } from "./view";
 
 const image = { w: 1840, h: 1380 };
 const stories = JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) as Story[];
@@ -30,14 +30,63 @@ describe("where the line comes to rest", () => {
   it("ties each year's label to a picture that exists", () => {
     const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
     for (const s of stories) {
-      const ids = places.find((p) => p.id === s.id)!.stops.slice(1).map((p) => p.id);
+      const ids = places.find((p) => p.id === s.id)!.stops.map((p) => p.id);
       for (const m of s.marks) if (m.on) expect(ids).toContain(m.on);
+      if (s.left) expect(ids.slice(1, -1)).toContain(s.left);
     }
+  });
+
+  it("shows the label of an earlier year without another move of the line", () => {
+    for (const s of stories)
+      for (const stage of stages) {
+        const newest = s.marks.filter((m) => !m.on);
+        const view = homeView(newest, stage, image);
+        const line = restSplit(newest, view, stage, image) * stage.w;
+        for (const m of s.marks.filter((n) => n.on && n.side === "now")) {
+          const x = toStage(m, view, stage, image).x;
+          expect(x - line, `${m.label} at ${stage.w} px`).toBeGreaterThan(34);
+          expect(x, `${m.label} at ${stage.w} px`).toBeLessThan(stage.w - 24);
+        }
+      }
   });
 
   it("rests in the middle when there is no label", () => {
     const stage = { w: 1000, h: 750 };
     expect(restSplit([], homeView([], stage, image), stage, image)).toBe(0.5);
+  });
+});
+
+describe("where the text of a label goes", () => {
+  const stage = { w: 390, h: 490 };
+  const text = { w: 120, h: 24 };
+  const area = { from: 100, to: 390, stage, ring: 23, blocked: [] };
+
+  it("goes to the right of its ring when there is room", () => {
+    expect(placeLabel({ x: 150, y: 200 }, text, area)).toEqual({ x: 179, y: 188 });
+  });
+
+  it("goes to the left when the right side is too narrow", () => {
+    expect(placeLabel({ x: 330, y: 200 }, text, area)!.x).toBe(330 - 23 - 6 - 120);
+  });
+
+  it("goes below, then above, when neither side has room", () => {
+    const narrow = { ...area, from: 180 };
+    const below = placeLabel({ x: 280, y: 200 }, text, narrow)!;
+    expect(below.y).toBeGreaterThan(200 + 23);
+    expect(below.x).toBeGreaterThanOrEqual(184);
+    expect(below.x + text.w).toBeLessThanOrEqual(386);
+    expect(placeLabel({ x: 280, y: 440 }, text, narrow)!.y).toBeLessThan(440 - 23);
+  });
+
+  it("stays clear of the buttons", () => {
+    const zoom = { x: 334, y: 364, w: 44, h: 88 };
+    const at = placeLabel({ x: 200, y: 400 }, { w: 130, h: 24 }, { ...area, blocked: [zoom] })!;
+    const over = at.x < zoom.x + zoom.w && at.x + 130 > zoom.x && at.y < zoom.y + zoom.h && at.y + 24 > zoom.y;
+    expect(over).toBe(false);
+  });
+
+  it("gives up when the photo's part is narrower than the text", () => {
+    expect(placeLabel({ x: 340, y: 200 }, text, { ...area, from: 300 })).toBeNull();
   });
 });
 

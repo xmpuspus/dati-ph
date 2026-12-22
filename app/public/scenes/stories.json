@@ -14,7 +14,7 @@
       { "x": 1355, "y": 940, "side": "then", "label": "Clouds" },
       { "x": 900, "y": 590, "side": "now", "label": "Crater lake" },
       { "x": 800, "y": 985, "side": "now", "label": "Ash in the valley" },
-      { "x": 620, "y": 520, "side": "now", "on": "1990", "label": "Green slopes" },
+      { "x": 1100, "y": 560, "side": "now", "on": "1990", "label": "Green slopes" },
       { "x": 800, "y": 985, "side": "now", "on": "1994", "label": "Fresh ash in the valley" }
     ],
     "sources": [
@@ -26,10 +26,10 @@
   {
     "id": "manila",
     "title": "Manila Bay had less land in 1984",
-    "lead": "Look at the shore south of the port. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
+    "lead": "Drag the line across the shore. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
     "body": [
       "Some land made from the bay was already there in 1984. It includes the Cultural Center land and two blocks farther south.",
-      "The gap between those two blocks was still mostly water in 1995. By November 2001 it was land, and today it holds city blocks.",
+      "The label \"Still open water\" marks a gap that was mostly water until 1995. By November 2001 it was land, and today it holds city blocks.",
       "The pale islands offshore are the newest land. Work on two Pasay projects was still going on in June 2026, and both are due in 2028."
     ],
     "limits": "The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.",
@@ -69,19 +69,21 @@
   {
     "id": "taal",
     "title": "Taal erupted in 2020 after 43 quiet years",
-    "lead": "The spy photo is from July 1979, early in those quiet years. The newest picture is from April 2026, six years after the eruption.",
+    "lead": "In July 1990, plants covered most of the volcano's island. In April 2026, six years after the eruption, most of it is brown.",
     "body": [
-      "The eruption started on 12 January 2020. By March 2020, ash had killed most of the plants on the volcano's island or stripped their leaves.",
-      "Pick 1990 to see plants on most of the island. In April 2026 most of it is brown, with some green left in the north.",
-      "The cone at the top left of the island is older. It formed in an eruption in 1707."
+      "The eruption started on 12 January 2020. By March 2020, ash had killed most of the island's plants or stripped their leaves.",
+      "Pick 1979 to see the spy photo, from early in the quiet years. The white patches beside the crater lake look like clouds.",
+      "The cone at the top left of the island formed in an eruption in 1707."
     ],
-    "limits": "April is a dry month, so some of the brown may be the season. The April 2002 picture looks dry too.",
+    "limits": "July is a rainy month and April is a dry one, so some of the brown may be the season. The April 2002 picture looks dry too.",
+    "left": "1990",
     "marks": [
       { "x": 955, "y": 1010, "side": "then", "label": "Crater lake" },
       { "x": 665, "y": 690, "side": "then", "label": "Cone from 1707" },
+      { "x": 720, "y": 860, "side": "then", "on": "1990", "label": "Mostly green in 1990" },
+      { "x": 960, "y": 800, "side": "now", "label": "Mostly brown in 2026" },
       { "x": 955, "y": 1010, "side": "now", "label": "Crater lake" },
-      { "x": 1115, "y": 740, "side": "now", "label": "Some green left" },
-      { "x": 900, "y": 800, "side": "now", "on": "1990", "label": "Mostly green in 1990" }
+      { "x": 960, "y": 800, "side": "now", "on": "1990", "label": "Mostly green in 1990" }
     ],
     "sources": [
       { "name": "NASA, An ash-damaged island in the Philippines", "url": "https://science.nasa.gov/earth/earth-observatory/an-ash-damaged-island-in-the-philippines-146444" },
@@ -93,12 +95,12 @@
     "title": "The sea covers old fishponds on the Bulacan coast",
     "lead": "In 1984, fishponds reached the edge of Manila Bay. Today, open water covers many of them on the west side.",
     "body": [
-      "We measured the outer pond wall on 15 lines, 1 kilometre apart. In the 1990 and 1996 pictures it stands in about the same place as in 1984. By 2002 it had moved inland or broken on four of the eight western lines.",
-      "In 2025 the first standing wall is farther inland on all eight, and the middle value is about 1.8 kilometres. On the seven eastern lines it stayed within 100 metres.",
+      "We drew 15 lines from the sea to the land, 1 kilometre apart, and measured the outer pond wall on each. In the 1990 and 1996 pictures it stands in about the same place as in 1984. By 2002 it had moved inland or broken on four of the eight western lines.",
+      "In 2025 the first standing wall is farther inland on all eight. On half of them, it moved more than about 1.8 kilometres. On the seven eastern lines it stayed within 100 metres.",
       "Satellites show that Bulacan sank 4 to 6 centimetres a year after 2003, AFP reported in 2019. Experts link the sinking to water pumped from the ground.",
       "The white area at the lower right is the site of a new airport. Fishponds stood there in 1984. Construction started in 2020."
     ],
-    "limits": "Tides move the waterline from day to day, so we measured pond walls, not water. The picture does not show why the land went under.",
+    "limits": "The pale and dark patches on the bay in the 1984 photo are not land. Tides move the waterline from day to day, so we measured pond walls, not water. The picture does not show why the land went under.",
     "marks": [
       { "x": 510, "y": 705, "side": "then", "label": "Fishponds at the shore" },
       { "x": 1590, "y": 870, "side": "then", "label": "Fishponds here too" },

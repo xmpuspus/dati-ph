@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { longDate, shortDate } from "../lib/dates";
 import type { Place, Stop, Story } from "../types";
 import { Viewer, type Side } from "./Viewer";
@@ -11,34 +11,59 @@ const KIND: Record<Stop["source"], string> = {
   sentinel: "Sentinel-2",
 };
 
+const year = (s: Stop) => s.date.slice(0, 4);
+
 function side(place: Place, stop: Stop): Side {
   return {
     src: `/scenes/${place.id}/${stop.file}`,
-    label: stop.date.slice(0, 4),
+    label: year(stop),
     detail: `${KIND[stop.source]}, ${longDate(stop.date)}`,
     alt: `${place.name} from space on ${longDate(stop.date)}`,
   };
 }
 
+type YearsProps = { label: string; stops: Stop[]; picked: Stop; onPick: (id: string) => void };
+
+function Years({ label, stops, picked, onPick }: YearsProps) {
+  if (stops.length === 1) return <span className="fixed">{year(picked)}</span>;
+  return (
+    <div className="years" role="radiogroup" aria-label={label}>
+      {stops.map((s) => (
+        <button key={s.id} type="button" role="radio" aria-checked={s.id === picked.id} onClick={() => onPick(s.id)}>
+          {year(s)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function PlacePage({ places, stories, id, go }: Props) {
   const place = places.find((p) => p.id === id) ?? places[0]!;
   const story = stories.find((s) => s.id === place.id)!;
-  const then = place.stops[0]!;
-  const later = place.stops.slice(1);
-  const last = later[later.length - 1]!;
-  const [pick, setPick] = useState(last.id);
+  const stops = place.stops;
+  const spy = stops[0]!;
+  const last = stops[stops.length - 1]!;
+  const [choice, setChoice] = useState({ place: "", left: "", right: "" });
 
-  useEffect(() => setPick(last.id), [place.id, last.id]);
+  // A choice belongs to one place. Every other place opens with its own pair.
+  const mine = choice.place === place.id ? choice : { left: story.left ?? spy.id, right: last.id };
+  const left = stops.find((s) => s.id === mine.left) ?? spy;
+  const later = stops.slice(stops.indexOf(left) + 1);
+  const right = later.find((s) => s.id === mine.right) ?? last;
+  const pick = (next: Partial<typeof mine>) => setChoice({ ...mine, ...next, place: place.id });
 
-  const right = later.find((s) => s.id === pick) ?? last;
   const image = useMemo(() => ({ w: place.width, h: place.height }), [place.width, place.height]);
-  const marks = story.marks.filter((m) => m.side === "then" || (m.on ?? last.id) === right.id);
+  const marks = story.marks.filter((m) =>
+    m.side === "then" ? (m.on ?? spy.id) === left.id : (m.on ?? last.id) === right.id,
+  );
 
   return (
     <main className="place">
-      <Viewer left={side(place, then)} right={side(place, right)} image={image} marks={marks} introKey={place.id}>
+      <Viewer left={side(place, left)} right={side(place, right)} image={image} marks={marks} introKey={place.id}>
         <p className="edge" aria-hidden="true">
-          {then.photos.map((f) => `${f}   ${shortDate(then.date)}`).join("      ")}
+          {left === spy
+            ? spy.photos.map((f) => `${f}   ${shortDate(spy.date)}`).join("      ")
+            : `${KIND[left.source].toUpperCase()}   ${shortDate(left.date)}`}
         </p>
       </Viewer>
 
@@ -63,22 +88,17 @@ export function PlacePage({ places, stories, id, go }: Props) {
       </section>
 
       <div className="dock">
-        <div className="times" role="radiogroup" aria-label="Choose the later picture">
-          <span className="fixed">{then.date.slice(0, 4)}</span>
+        <div className="times">
+          <Years
+            label="Choose the earlier picture"
+            stops={story.left ? stops.filter((s) => s === spy || s.id === story.left) : [spy]}
+            picked={left}
+            onPick={(next) => pick({ left: next })}
+          />
           <span className="to" aria-hidden="true">
             to
           </span>
-          {later.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={s.id === right.id}
-              onClick={() => setPick(s.id)}
-            >
-              {s.date.slice(0, 4)}
-            </button>
-          ))}
+          <Years label="Choose the later picture" stops={later} picked={right} onPick={(next) => pick({ right: next })} />
         </div>
         <nav className="strip" aria-label="Places">
           {places.map((p) => (

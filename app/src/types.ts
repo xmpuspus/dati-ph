@@ -25,7 +25,7 @@ export type Mark = {
   x: number;
   y: number;
   side: "then" | "now";
-  /** The later picture that this label belongs to. Without it, the label belongs to the newest one. */
+  /** The picture that this label belongs to. Without it: the spy photo for "then", the newest picture for "now". */
   on?: string;
   label: string;
 };
@@ -38,6 +38,8 @@ export type Story = {
   lead: string;
   body: string[];
   limits: string;
+  /** Opens the place with this picture on the left. The spy photo stays one tap away. */
+  left?: string;
   marks: Mark[];
   sources: Source[];
 };

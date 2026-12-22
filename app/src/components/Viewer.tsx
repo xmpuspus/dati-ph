@@ -4,10 +4,12 @@ import {
   coverScale,
   homeView,
   MAX_ZOOM,
+  placeLabel,
   restSplit,
   toStage,
   zoomAt,
   type Point,
+  type Rect,
   type Size,
   type View,
 } from "../lib/view";
@@ -37,6 +39,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
   const [split, setSplit] = useState(() => (introKey && !still() ? 1 : 0.5));
   const [loaded, setLoaded] = useState<Record<string, "yes" | "failed">>({});
+  const [sizes, setSizes] = useState<Record<string, Size>>({});
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);
   const holding = useRef<number | null>(null);
@@ -57,6 +60,21 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   useEffect(() => {
     if (stage.w) setView((v) => clampPan(v, stage, image));
   }, [stage, image]);
+
+  // Measure each label's text once it has its font, so that the text can go where it fits.
+  const narrow = stage.w < 700;
+  const names = marks.map((m) => m.label).join("|");
+  useLayoutEffect(() => {
+    let on = true;
+    const measure = () => {
+      if (!on) return;
+      const found = [...box.current!.querySelectorAll<HTMLElement>(".mark em")];
+      setSizes(Object.fromEntries(found.map((e) => [e.textContent!, { w: e.offsetWidth, h: e.offsetHeight }])));
+    };
+    measure();
+    void document.fonts.ready.then(measure);
+    return () => void (on = false);
+  }, [names, narrow]);
 
   const bothReady = loaded[left.src] === "yes" && loaded[right.src] === "yes";
   const failed = loaded[left.src] === "failed" || loaded[right.src] === "failed";
@@ -177,7 +195,16 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
     transform: `translate(${stage.w / 2 + view.x - (image.w * s) / 2}px, ${stage.h / 2 + view.y - (image.h * s) / 2}px)`,
   };
   const cut = split * 100;
-  const labelRoom = stage.w < 700 ? 160 : 235;
+  const ring = narrow ? 23 : 32;
+  const rim = narrow ? 12 : 24;
+  const tag = { y: rim, w: narrow ? stage.w * 0.34 : 235, h: 66 };
+  /** The parts that a label must not cover: zoom buttons, the handle on the line, and the two date tags. */
+  const controls: Rect[] = [
+    { x: stage.w - rim - 44, y: stage.h - (narrow ? 38 : 44) - 88, w: 44, h: 88 },
+    { x: split * stage.w - 26, y: stage.h / 2 - 26, w: 52, h: 52 },
+    { ...tag, x: rim },
+    { ...tag, x: stage.w - rim - tag.w },
+  ];
 
   const shot = (side: Side) => (
     <img
@@ -194,26 +221,32 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   /** Labels belong to their own photo, so the line hides them together with it. */
   const written = (side: Mark["side"]) => {
     const [from, to] = side === "then" ? [0, split * stage.w] : [split * stage.w, stage.w];
-    return marks
+    const rings = marks
       .filter((m) => m.side === side)
-      .map((m) => {
-        const p = toStage(m, view, stage, image);
-        const shown = p.x > from + 24 && p.x < to - 24;
-        const flip = p.x + labelRoom > to && p.x - from > to - p.x;
-        return (
-          <span
-            key={m.label}
-            className={`mark ${side} ${shown ? "on" : ""} ${flip ? "flip" : ""}`}
-            style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
-            aria-hidden={!shown}
-          >
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M34 7C17 5 6 16 7 33c1 16 14 25 29 23 15-2 23-14 21-28C55 14 43 6 27 9" />
-            </svg>
-            <em>{m.label}</em>
-          </span>
-        );
-      });
+      .map((m) => ({ m, p: toStage(m, view, stage, image) }))
+      .map(({ m, p }) => ({ m, p, seen: p.x > from + 24 && p.x < to - 24 }));
+    const taken = [...controls];
+    return rings.map(({ m, p, seen }) => {
+      const text = sizes[m.label];
+      const others = rings
+        .filter((r) => r.seen && r.m !== m)
+        .map((r) => ({ x: r.p.x - ring, y: r.p.y - ring, w: 2 * ring, h: 2 * ring }));
+      const at = seen && text ? placeLabel(p, text, { from, to, stage, ring, blocked: [...taken, ...others] }) : null;
+      if (at) taken.push({ ...at, ...text! });
+      return (
+        <span
+          key={m.label}
+          className={`mark ${side} ${at ? "on" : ""}`}
+          style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
+          aria-hidden={!at}
+        >
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M34 7C17 5 6 16 7 33c1 16 14 25 29 23 15-2 23-14 21-28C55 14 43 6 27 9" />
+          </svg>
+          <em style={at ? { transform: `translate(${at.x - p.x}px, ${at.y - p.y}px)` } : undefined}>{m.label}</em>
+        </span>
+      );
+    });
   };
 
   return (

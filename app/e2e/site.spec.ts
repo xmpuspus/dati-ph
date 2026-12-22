@@ -54,6 +54,75 @@ for (const id of PLACES) {
   });
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+const apart = (a: Box, b: Box) =>
+  a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;
+
+for (const id of PLACES) {
+  test(`${id} keeps every label readable wherever the line stands`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/${id}`);
+    await expect(page.locator(".developing")).toHaveCount(0);
+    // The first label of the newest picture tells the story, so it must show at once.
+    await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
+    await line(page).focus();
+    const start = await value(page);
+    const view = (await page.locator(".viewer").boundingBox())!;
+    for (const stop of [start, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) {
+      if (stop !== start) await page.keyboard.press(stop === 0 ? "Home" : "Shift+ArrowRight");
+      const seen = await page.evaluate(() => {
+        const box = (e: Element) => {
+          const { x, y, width, height } = e.getBoundingClientRect();
+          return { x, y, width, height };
+        };
+        const all = (s: string) => [...document.querySelectorAll(s)];
+        return {
+          line: box(document.querySelector(".line")!),
+          labels: all(".mark.on").map((m) => ({
+            now: m.classList.contains("now"),
+            text: m.textContent,
+            ...box(m.querySelector("em")!),
+          })),
+          controls: all(".viewer .zoom, .line i, .tag").filter((e) => getComputedStyle(e).opacity !== "0").map(box),
+        };
+      });
+      const cut = seen.line.x + seen.line.width / 2;
+      for (const [i, l] of seen.labels.entries()) {
+        const name = `${l.text} with the line at ${stop}%`;
+        expect(l.x, name).toBeGreaterThanOrEqual((l.now ? cut : view.x) - 1);
+        expect(l.x + l.width, name).toBeLessThanOrEqual((l.now ? view.x + view.width : cut) + 1);
+        for (const c of seen.controls) expect(apart(l, c), `${name} is clear of the controls`).toBe(true);
+        for (const other of seen.labels.slice(i + 1)) expect(apart(l, other), `${name} and ${other.text}`).toBe(true);
+      }
+    }
+  });
+}
+
+test("Taal opens with 1990 beside today, and the spy photo is one tap away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/taal");
+  await expect(page.locator(".tag.left b")).toHaveText("1990");
+  await expect(page.locator(".tag.right b")).toHaveText("2026");
+  await expect(page.locator(".mark.now.on em").first()).toHaveText("Mostly brown in 2026");
+  await page.getByRole("radio", { name: "1979" }).click();
+  await expect(page.locator(".tag.left b")).toHaveText("1979");
+  await expect(page.locator(".shot").first()).toHaveAttribute("src", /taal\/then\.webp/);
+  await page.getByRole("radio", { name: "1990" }).last().click();
+  await expect(page.locator(".tag.right b")).toHaveText("1990");
+  await page.getByRole("link", { name: "Subic Bay" }).click();
+  await expect(page.locator(".tag.left b")).toHaveText("1984");
+});
+
+test("a short laptop window shows the place names and the guess button without a scroll", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sets its own window size");
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto("/manila");
+  await expect(page.locator(".strip span").first()).toBeInViewport({ ratio: 1 });
+  await page.goto("/saan-ito");
+  await expect(page.locator("button.go")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(650);
+});
+
 test("the line follows the mouse and the arrow keys", async ({ page }) => {
   await page.goto("/subic");
   const from = await rest(page);
@@ -231,7 +300,9 @@ for (const [w, h] of [
     const photo = (await page.locator(".film img").boundingBox())!;
     const frame = (await page.locator(".film").boundingBox())!;
     expect(photo.height).toBeLessThanOrEqual(frame.height + 1);
-    await miss(page, 5);
+    await miss(page, 4);
+    await expect(page.locator("button.go")).toBeInViewport({ ratio: 1 });
+    await miss(page, 1);
     await expect(page.locator(".result")).toContainText("No tries left.");
     await expect(page.locator(".tries li").last()).not.toContainText("Go ");
     const map = (await page.locator(".guessmap").boundingBox())!;
@@ -251,6 +322,8 @@ test("on a phone the guess button stays in sight, and the comparison comes into 
   await expect(page.locator(".guessmap svg")).toHaveClass("close");
   await expect(go).toBeInViewport({ ratio: 1 });
   await go.tap();
+  await expect(page.locator(".acts .last")).toContainText("off.");
+  await expect(page.locator(".acts .last")).toBeInViewport({ ratio: 1 });
   await miss(page, 4);
   await expect(page.locator(".puzzle .viewer")).toBeInViewport({ ratio: 0.9 });
 });

@@ -176,7 +176,8 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
           {!over && (
             <p>
               Where is this? A US spy satellite took the photo in {scene.date.slice(0, 4)}. It shows 12 by 9 km, with
-              north up. You have {TRIES} tries, and a guess within {WIN_KM} km wins.
+              north up. Tap the map to guess. You have {TRIES} tries. To win, the place must be inside the ring around
+              your pin, within {WIN_KM} km.
             </p>
           )}
         </header>
@@ -232,6 +233,12 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
             </>
           ) : (
             <>
+              {guesses.length > 0 && (
+                <p className="last" aria-hidden="true">
+                  <b>{kmText(kms[kms.length - 1]!)} off.</b> Go {bearing(guesses[guesses.length - 1]!, scene)}.{" "}
+                  {hints[hints.length - 1]}
+                </p>
+              )}
               <button type="button" className="go" disabled={!pin} onClick={guess}>
                 {pin ? `Guess here (${guesses.length + 1} of ${TRIES})` : "Tap the map to place your pin"}
               </button>
