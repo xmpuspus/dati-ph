@@ -414,6 +414,44 @@ test("no page is wider than a 320 px screen", async ({ page, isMobile }) => {
   }
 });
 
+test("both rows of years fit every window width", async ({ page, isMobile }) => {
+  await page.goto("/taal");
+  await page.getByRole("radio", { name: "1979" }).click();
+  for (const width of isMobile ? [320, 340, 364, 390, 600] : [862, 900, 973, 1024, 1072, 1182, 1224, 1300]) {
+    await page.setViewportSize({ width, height: 768 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
+    for (const b of await page.getByRole("radio").all()) await expect(b).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("the row of places shows the current one", async ({ page }) => {
+  await page.goto("/bulacan");
+  await expect(page.locator(".strip [aria-current] img")).toBeInViewport({ ratio: 0.95 });
+});
+
+test("a phone on its side leaves room to scroll past the photo to the answer", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/saan-ito");
+  await miss(page, 5);
+  const photo = (await page.locator(".puzzle").boundingBox())!;
+  expect(photo.height).toBeLessThanOrEqual(390 * 0.72);
+  await expect(page.locator(".result h2")).not.toBeEmpty();
+});
+
+test("a short window never hides the last hint behind the button", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sets its own window size");
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto("/saan-ito");
+  await miss(page, 4);
+  const hint = (await page.locator(".hint").boundingBox())!;
+  const go = (await page.locator("button.go").boundingBox())!;
+  expect(hint.y + hint.height).toBeLessThanOrEqual(go.y);
+  await miss(page, 1);
+  await expect(page.getByRole("button", { name: "Copy your result" })).toBeInViewport({ ratio: 1 });
+});
+
 test("the page does not give the answer away before the game ends", async ({ page }) => {
   await page.goto("/saan-ito");
   const src = (await page.locator(".film img").getAttribute("src"))!;

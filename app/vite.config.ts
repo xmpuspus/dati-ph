@@ -5,11 +5,11 @@ import { defineConfig, type Plugin } from "vite";
 // Link previews need a full image address. Vercel gives the live host at build time, and SITE_URL can replace it.
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const site = process.env.SITE_URL ?? (host && `https://${host}`);
-const image = site ? new URL("og.png", site).href : "/og.png";
+const image = site ? new URL("og.jpg", site).href : "/og.jpg";
 
 const shareImage: Plugin = {
   name: "share-image",
-  transformIndexHtml: (html) => html.replace('content="og.png"', `content="${image}"`),
+  transformIndexHtml: (html) => html.replace('content="og.jpg"', `content="${image}"`),
 };
 
 export default defineConfig({

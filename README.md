@@ -8,7 +8,7 @@
 
 [![A screen recording of Dati. The yellow line slides from a grey 1984 photo of Mount Pinatubo to a green picture of today, and a crater lake appears. The Bulacan coast follows, where open water covers old fishponds. In the last part, a player guesses the place in an old photo on a map](docs/demo/walkthrough.gif)](docs/demo/walkthrough.mp4)
 
-<sub>A screen recording of the page, played 1.5 times faster. The [MP4](docs/demo/walkthrough.mp4) plays in real time. The dot shows the pointer.</sub>
+<sub>A screen recording of the page, played 1.5 times faster. The [MP4](docs/demo/walkthrough.mp4) plays in real time. The dot shows the pointer. A second [recording](docs/demo/phone.mp4) shows the page on a phone.</sub>
 
 ## The five places changed in different ways
 

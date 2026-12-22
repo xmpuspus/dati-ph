@@ -76,6 +76,10 @@ async function record(name, viewport, script, { speed, width, colors, fps }) {
         textAlign: "center",
         pointerEvents: "none",
       });
+      // The caption has its own strip under the page, so it does not cover any of it.
+      const room = document.createElement("style");
+      room.textContent = `@media (min-width: 861px) { .place, .game { height: calc(100dvh - 60px - ${height}px) !important; } }`;
+      document.head.append(room);
       document.body.append(dot, caption);
       addEventListener(
         "pointermove",
@@ -232,9 +236,9 @@ async function phone({ page, say, wait, press, drag }) {
 const only = process.argv[2];
 try {
   if (!only || only === "walkthrough")
-    await record("walkthrough", { width: 1280, height: 800 }, walkthrough, { speed: 1.5, width: 800, colors: 128, fps: 8 });
+    await record("walkthrough", { width: 1280, height: 800 + CAPTION }, walkthrough, { speed: 1.5, width: 800, colors: 128, fps: 8 });
   if (!only || only === "phone")
-    await record("phone", { width: 390, height: 800 }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 });
+    await record("phone", { width: 390, height: 800 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 });
 } finally {
   await browser.close();
   stopServer();

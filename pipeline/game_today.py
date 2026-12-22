@@ -9,6 +9,7 @@ import shutil
 import sys
 
 import fetch_open as fo
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(fo.ROOT / "pipeline" / "game"))
@@ -17,6 +18,7 @@ import check
 RAW = fo.ROOT / "data" / "game"
 SITE = fo.ROOT / "app" / "public" / "game"
 PERIOD = {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20", "enough": 0.95, "tries": 12}
+DARK_LAND = 90
 KEEP = {
     "id": "id",
     "lon": "lon",
@@ -46,6 +48,15 @@ def known(scene):
     return {k: saved[k] for k in ("date", "satellite")}
 
 
+def lift(picture):
+    """Lighten a picture whose land is dark. Dark sea alone does not count, so it uses the brighter part."""
+    land = float(np.percentile(np.asarray(picture.convert("L")), 85))
+    if land >= DARK_LAND:
+        return picture
+    gamma = max(0.6, np.log(110 / 255) / np.log(max(land, 1) / 255))
+    return picture.point([round(255 * (v / 255) ** gamma) for v in range(256)] * len(picture.getbands()))
+
+
 def today(scene):
     """Return the date and satellite of the clearest recent picture, or None."""
     out = SITE / "today" / f"{scene['id']}.webp"
@@ -57,7 +68,7 @@ def today(scene):
     row = fo.build(place, PERIOD, None)
     if "error" in row or row["clear_share"] < 0.8:
         return None
-    Image.open(fo.OUT / place["id"] / "now.png").save(out, quality=74, method=6)
+    lift(Image.open(fo.OUT / place["id"] / "now.png")).save(out, quality=74, method=6)
     info = {"date": row["date"], "satellite": row["satellite"]}
     note.write_text(json.dumps({**info, **spot}) + "\n")
     return info

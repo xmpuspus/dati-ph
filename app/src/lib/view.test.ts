@@ -65,7 +65,15 @@ describe("where the text of a label goes", () => {
   const area = { from: 100, to: 390, stage, ring: 23, blocked: [] };
 
   it("goes to the right of its ring when there is room", () => {
-    expect(placeLabel({ x: 150, y: 200 }, text, area)).toEqual({ x: 179, y: 188 });
+    expect(placeLabel({ x: 150, y: 200 }, text, area)).toEqual({ x: 179, y: 188, side: 0 });
+  });
+
+  it("stays on the side where it was while the text still fits there", () => {
+    const p = { x: 235, y: 200 };
+    const wide = { ...area, from: 60 };
+    expect(placeLabel(p, text, wide)!.side).toBe(0);
+    expect(placeLabel(p, text, wide, 1)!.side).toBe(1);
+    expect(placeLabel(p, text, { ...wide, from: 120 }, 1)!.side).toBe(0);
   });
 
   it("goes to the left when the right side is too narrow", () => {

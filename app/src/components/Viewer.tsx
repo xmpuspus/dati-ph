@@ -46,6 +46,8 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   const intro = useRef(0);
   const opened = useRef<string | null>(null);
   const steered = useRef<string | null>(null);
+  /** Which side of its ring each label had last. */
+  const sides = useRef<Record<string, number>>({});
   const viewNow = useRef(view);
   viewNow.current = view;
   const notes = useRef(marks);
@@ -240,8 +242,12 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
       const others = rings
         .filter((r) => r.seen && r.m !== m)
         .map((r) => ({ x: r.p.x - ring, y: r.p.y - ring, w: 2 * ring, h: 2 * ring }));
-      const at = seen && text ? placeLabel(p, text, { from, to, stage, ring, blocked: [...taken, ...others] }) : null;
-      if (at) taken.push({ ...at, ...text! });
+      const area = { from, to, stage, ring, blocked: [...taken, ...others] };
+      const at = seen && text ? placeLabel(p, text, area, sides.current[m.label]) : null;
+      if (at) {
+        taken.push({ ...at, ...text! });
+        sides.current[m.label] = at.side;
+      }
       return (
         <span
           key={m.label}

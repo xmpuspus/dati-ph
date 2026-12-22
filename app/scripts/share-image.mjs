@@ -35,5 +35,5 @@ await page.evaluate(() => {
 });
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
-await page.screenshot({ path: new URL("../public/og.png", import.meta.url).pathname });
+await page.screenshot({ path: new URL("../public/og.jpg", import.meta.url).pathname, type: "jpeg", quality: 84 });
 await browser.close();

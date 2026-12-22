@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { longDate, shortDate } from "../lib/dates";
 import type { Place, Stop, Story } from "../types";
 import { Viewer, type Side } from "./Viewer";
@@ -52,6 +52,13 @@ export function PlacePage({ places, stories, id, go }: Props) {
   const right = later.find((s) => s.id === mine.right) ?? last;
   const pick = (next: Partial<typeof mine>) => setChoice({ ...mine, ...next, place: place.id });
 
+  // On a phone the row of places scrolls. Bring the current one into sight.
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const now = strip.current!.querySelector<HTMLElement>("[aria-current]")!;
+    strip.current!.scrollLeft = now.offsetLeft - (strip.current!.clientWidth - now.clientWidth) / 2;
+  }, [place.id]);
+
   const image = useMemo(() => ({ w: place.width, h: place.height }), [place.width, place.height]);
   const marks = story.marks.filter((m) =>
     m.side === "then" ? (m.on ?? spy.id) === left.id : (m.on ?? last.id) === right.id,
@@ -100,7 +107,7 @@ export function PlacePage({ places, stories, id, go }: Props) {
           </span>
           <Years label="Choose the later picture" stops={later} picked={right} onPick={(next) => pick({ right: next })} />
         </div>
-        <nav className="strip" aria-label="Places">
+        <nav className="strip" aria-label="Places" ref={strip}>
           {places.map((p) => (
             <a
               key={p.id}

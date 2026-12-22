@@ -58,8 +58,14 @@ type Area = { from: number; to: number; stage: Size; ring: number; blocked: Rect
 /**
  * Finds a place for a label's text beside, below or above its ring.
  * The text stays inside its own photo and clear of the buttons. Null means that no place fits.
+ * Give the side it had before as `prefer`, so that the text does not jump while the line moves.
  */
-export function placeLabel(p: Point, text: Size, { from, to, stage, ring, blocked }: Area): Point | null {
+export function placeLabel(
+  p: Point,
+  text: Size,
+  { from, to, stage, ring, blocked }: Area,
+  prefer = 0,
+): (Point & { side: number }) | null {
   const gap = ring + 6;
   const middle = Math.min(to - 4 - text.w, Math.max(from + 4, p.x - text.w / 2));
   const tries = [
@@ -74,7 +80,8 @@ export function placeLabel(p: Point, text: Size, { from, to, stage, ring, blocke
     a.y >= 4 &&
     a.y + text.h <= stage.h - 30 &&
     !blocked.some((b) => a.x < b.x + b.w && a.x + text.w > b.x && a.y < b.y + b.h && a.y + text.h > b.y);
-  return tries.find(fits) ?? null;
+  const side = [prefer, 0, 1, 2, 3].find((i) => fits(tries[i]!));
+  return side === undefined ? null : { ...tries[side]!, side };
 }
 
 export function zoomAt(v: View, zoom: number, at: Point, stage: Size, image: Size): View {

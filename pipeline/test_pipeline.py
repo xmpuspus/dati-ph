@@ -440,6 +440,14 @@ def test_the_site_refuses_a_game_photo_that_failed_its_check(bad, tmp_path, monk
     assert not (tmp_path / "site" / "scenes.json").exists()
 
 
+def test_only_a_dark_recent_picture_gets_lighter():
+    grey = np.random.default_rng(2).integers(0, 90, (60, 80, 3), "u1")
+    dark, normal = Image.fromarray(grey // 2), Image.fromarray(grey + 60)
+    assert np.percentile(np.asarray(game_today.lift(dark).convert("L")), 85) > 60
+    assert game_today.lift(dark).getpixel((0, 0)) >= dark.getpixel((0, 0))
+    assert game_today.lift(normal) is normal
+
+
 def test_a_place_without_an_accuracy_check_does_not_publish(tmp_path, monkeypatch):
     monkeypatch.setattr(merge, "SITE", tmp_path)
     monkeypatch.setattr(merge, "leftover", lambda pic, place: None)

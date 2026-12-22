@@ -90,6 +90,11 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
   };
 
   const size = 1 / zoom.k;
+  const reach = pin ? kmToMap(WIN_KM, pin.lat, project) : 0;
+  // The arms of the pin start outside the ring, so the ring stays readable at every zoom.
+  const a = reach * zoom.k + 4;
+  const b = a + 12;
+  const arms = `M${-b} 0H${-a}M${a} 0H${b}M0 ${-b}V${-a}M0 ${a}V${b}`;
 
   return (
     <div className="guessmap">
@@ -124,12 +129,12 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
                 className="reach"
                 cx={at(pin)[0]}
                 cy={at(pin)[1]}
-                r={kmToMap(WIN_KM, pin.lat, project)}
+                r={reach}
                 strokeWidth={1.5 * size}
               />
               <g className="pin" transform={`translate(${at(pin).join(" ")}) scale(${size})`}>
-                <path d="M-15 0H-4M4 0H15M0-15V-4M0 4V15" />
-                <path d="M-15 0H-4M4 0H15M0-15V-4M0 4V15" />
+                <path d={arms} />
+                <path d={arms} />
               </g>
             </>
           )}
