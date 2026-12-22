@@ -62,8 +62,9 @@ export function About({ places }: { places: Place[] }) {
       <p>
         Every visitor gets the same photo each day, and the set starts again after 60 days. None of the photos shows the
         Visayas, because the archive's few previews of that area are blank. The Mindanao photos look softer, because they
-        come from wider and coarser strips. We compared each photo with a Landsat picture at the same coordinates, and
-        each one sits within 100 m of its place. A guess within 25 km of the centre wins.
+        come from wider and coarser strips. We compared each photo with a Landsat picture at the same coordinates. Most sit
+        within 100 m of their place. In steep mountains, parts of a photo can be about 300 m off. A guess within 25 km of
+        the centre wins.
       </p>
 
       <h2>The site keeps your guesses on your device</h2>

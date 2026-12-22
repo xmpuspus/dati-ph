@@ -52,7 +52,9 @@ This check has a limit. It measures only the ground that still looks alike 17 or
 
 `pipeline/game/` finds the true centre of each game photo with the same matching step. The Mindanao frames are about 340 km wide, so the script also models how the camera swung from side to side.
 
-A fit cannot grade itself, because it drops the matches that disagree. So `pipeline/game/check.py` measures each photo again. It cuts the photo into nine blocks and searches for each one in a Landsat picture at the stated coordinates. A photo passes if at least three blocks agree and the offset is 100 m or less. All 60 photos pass, and the largest offset is 71 m. In the first version, 11 photos failed this check, and some showed another place.
+A fit cannot grade itself, because it drops the matches that disagree. So `pipeline/game/check.py` measures each photo again. It cuts the photo into nine blocks and searches for each one in a Landsat picture at the stated coordinates. A photo passes if at least three blocks agree and the offset is 100 m or less. All 60 photos pass, and the largest offset is 85 m. In the first version, 11 photos failed this check, and some showed another place.
+
+The offset is the middle value of the blocks that agree, so parts of a photo can be farther off. The worst case is Bontoc, in steep mountains. There, single blocks sit up to about 300 m from a second Landsat picture. The camera looked at the slopes at an angle, and a smooth curve cannot follow that.
 
 `pipeline/game_today.py` adds a recent Sentinel-2 picture of the same spot. A guess wins within 25 km of the centre.
 
