@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-e2e/
+test-results/
+playwright-report/
+.vercel/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Large pictures that the build can fetch again
+data/open/
+data/aligned/
+data/spy/*.jpg
+data/game/*
+!data/game/scenes.json
+!data/game/scenes/
+!data/game/today/
+
+# Local work
+tmp/
+.claude/
+.DS_Store
+.env
+*.log

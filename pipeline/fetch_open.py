@@ -1,0 +1,246 @@
+"""Fetch the clearest open satellite picture for each place and period.
+
+Landsat comes from the Planetary Computer and Sentinel-2 from Earth Search on AWS.
+Neither needs a login. Every picture lands on the same 10 m grid, so pictures of
+one place line up pixel by pixel.
+
+Usage: fetch_open.py [place ...]
+"""
+
+import concurrent.futures
+import json
+import os
+import sys
+import urllib.request
+from itertools import pairwise
+from pathlib import Path
+
+import numpy as np
+import rasterio
+from PIL import Image
+from rasterio.enums import Resampling
+from rasterio.transform import from_origin
+from rasterio.vrt import WarpedVRT
+from rasterio.warp import transform, transform_bounds
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((ROOT / "pipeline" / "places.json").read_text())
+OUT = ROOT / "data" / "open"
+SEARCH = {
+    "landsat": ("https://planetarycomputer.microsoft.com/api/stac/v1/search", "landsat-c2-l2", 40),
+    "sentinel": ("https://earth-search.aws.element84.com/v1/search", "sentinel-2-l2a", 35),
+}
+SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
+# These go into the environment because rasterio.Env reaches only its own thread.
+os.environ.update(
+    GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+    GDAL_HTTP_CONNECTTIMEOUT="8",
+    GDAL_HTTP_TIMEOUT="20",
+    GDAL_HTTP_LOW_SPEED_TIME="8",
+    GDAL_HTTP_LOW_SPEED_LIMIT="2000",
+    GDAL_HTTP_MAX_RETRY="2",
+    GDAL_HTTP_RETRY_DELAY="1",
+)
+CLOUD_BITS = 0b11110  # Landsat QA_PIXEL: dilated cloud, cirrus, cloud, shadow
+CLOUD_CLASSES = (3, 8, 9, 10)  # Sentinel-2 SCL: shadow, two cloud levels, cirrus
+HAZY_BLUE = 0.17
+COLD_TOP = 13  # degrees Celsius; cloud tops are colder than any ground here
+TRIES = 24
+
+
+def grid(place):
+    """Return the affine transform and size of the place's picture."""
+    xs, ys = transform("EPSG:4326", CONFIG["crs"], [place["lon"]], [place["lat"]])
+    px, w, h = CONFIG["pixel_m"], CONFIG["width"], CONFIG["height"]
+    left = round((xs[0] - w * px / 2) / px) * px
+    top = round((ys[0] + h * px / 2) / px) * px
+    return from_origin(left, top, px, px), w, h
+
+
+def bounds(place):
+    t, w, h = grid(place)
+    return (t.c, t.f - h * CONFIG["pixel_m"], t.c + w * CONFIG["pixel_m"], t.f)
+
+
+def get_json(url, body=None):
+    head = {"User-Agent": "dati-ph/0.1", "Content-Type": "application/json"}
+    req = urllib.request.Request(url, json.dumps(body).encode() if body else None, head)
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.load(r)
+
+
+def candidates(place, period):
+    """Group scenes by day, clearest whole scene first."""
+    url, collection, cap = SEARCH[period["source"]]
+    box = transform_bounds(CONFIG["crs"], "EPSG:4326", *bounds(place))
+    body = {
+        "collections": [collection],
+        "bbox": list(box),
+        "datetime": f"{period['from']}T00:00:00Z/{period['to']}T23:59:59Z",
+        "limit": 100,
+        "query": {"eo:cloud_cover": {"lt": cap}},
+    }
+    days = {}
+    for page in range(4):
+        found = get_json(url, body)
+        for f in found["features"]:
+            # Tier 2 scenes can sit kilometres away from their true position.
+            if f["properties"].get("landsat:collection_category", "T1") != "T1":
+                continue
+            days.setdefault(f["properties"]["datetime"][:10], []).append(f)
+        link = next((x for x in found.get("links", []) if x.get("rel") == "next"), None)
+        if not link or page == 3:
+            break
+        body = {**body, **(link.get("body") or {})}
+    whole = [kv for kv in days.items() if covers(kv[1], box)]
+    return sorted(whole, key=lambda kv: min(f["properties"]["eo:cloud_cover"] for f in kv[1]))
+
+
+def inside(x, y, ring):
+    odd = False
+    for (x1, y1), (x2, y2) in pairwise(ring):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            odd = not odd
+    return odd
+
+
+def covers(items, box):
+    """Tell whether a day's scenes together hold all four corners of the box."""
+    rings = []
+    for f in items:
+        g = f["geometry"]
+        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        rings += [[tuple(p[:2]) for p in poly[0]] for poly in polys]
+    w, s, e, n = box
+    return all(any(inside(x, y, r) for r in rings) for x in (w, e) for y in (s, n))
+
+
+def read(items, asset, place, token, scale=1, nearest=False):
+    """Read one band for every scene of a day and lay it on the place's grid."""
+    t, w, h = grid(place)
+    t = t * t.scale(scale, scale)
+    out = np.zeros((h // scale, w // scale), "u2")
+    for f in items:
+        a = f["assets"].get(asset)
+        if not a:
+            continue
+        href = a["href"] + (f"?{token}" if token else "")
+        with (
+            rasterio.open(href) as src,
+            WarpedVRT(
+                src,
+                crs=CONFIG["crs"],
+                transform=t,
+                width=out.shape[1],
+                height=out.shape[0],
+                resampling=Resampling.nearest if nearest else Resampling.cubic,
+                nodata=0,
+            ) as v,
+        ):
+            band = v.read(1)
+        out = np.where(out == 0, band, out)
+    return out
+
+
+def clear_share(items, place, source, token, pinned=False):
+    q = read(items, "qa_pixel" if source == "landsat" else "scl", place, token, scale=6, nearest=True)
+    if source == "landsat":
+        good = (q > 1) & ((q & CLOUD_BITS) == 0)
+    else:
+        good = (q > 0) & ~np.isin(q, CLOUD_CLASSES)
+    # Some old Landsat scenes are solid cloud, and their own mask calls them clear.
+    # Cloud and haze are bright in blue. Land and sea are not.
+    dn = read(items, "blue", place, token, scale=6).astype("f4")
+    blue = dn * 0.0000275 - 0.2 if source == "landsat" else dn / 10000
+    good &= dn > 0
+    if source == "landsat":
+        warm = read(items, "lwir", place, token, scale=6).astype("f4") * 0.00341802 + 149 - 273.15
+        good &= warm > COLD_TOP
+    if pinned:
+        return float(good.mean())
+    good &= blue < HAZY_BLUE
+    if np.median(blue[dn > 0]) > 0.11:
+        return 0.0
+    return float(good.mean())
+
+
+def picture(items, place, source, token):
+    names = ("red", "green", "blue")
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        bands = list(pool.map(lambda n: read(items, n, place, token), names))
+    rgb = np.stack(bands, -1).astype("f4")
+    # Both products store surface reflectance with a scale and an offset.
+    if source == "landsat":
+        rgb = rgb * 0.0000275 - 0.2
+    else:
+        shift = items[0]["properties"].get("earthsearch:boa_offset_applied", True)
+        rgb = rgb / 10000 - (0 if shift else 0.1)
+    valid = np.stack(bands, -1).min(-1) > 0
+    lo = np.percentile(rgb[valid], 1, axis=0)
+    hi = np.percentile(rgb[valid], 99.3, axis=0)
+    hi = np.maximum(hi, hi.mean() * 0.8)
+    z = np.clip((rgb - lo) / (hi - lo), 0, 1) ** 0.72
+    return (z * 255).astype("u1"), float(valid.mean())
+
+
+def build(place, period, token):
+    source = period["source"]
+    best = (0.0, None, None)
+    days = candidates(place, period)
+    tok = token if source == "landsat" else None
+    # Fresh volcanic ash is as bright as cloud, so a person picked that date.
+    pin = (place.get("pin") or {}).get(period["id"])
+    if pin:
+        days = [d for d in days if d[0] == pin]
+
+    def look(entry):
+        try:
+            return clear_share(entry[1], place, source, tok, pinned=bool(pin))
+        except rasterio.errors.RasterioError:
+            return 0.0
+
+    for i in range(0, min(TRIES, len(days)), 6):
+        batch = days[i : i + 6]
+        with concurrent.futures.ThreadPoolExecutor(6) as pool:
+            for (day, items), share in zip(batch, pool.map(look, batch), strict=True):
+                if share > best[0] + 0.002:
+                    best = (share, day, items)
+        if best[0] > 0.99:
+            break
+    share, day, items = best
+    if not items:
+        return {"place": place["id"], "period": period["id"], "error": f"no scene in {len(days)} days"}
+    img, valid = picture(items, place, source, tok)
+    folder = OUT / place["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(img).save(folder / f"{period['id']}.png")
+    p = items[0]["properties"]
+    return {
+        "place": place["id"],
+        "period": period["id"],
+        "date": day,
+        "satellite": p.get("platform"),
+        "scenes": sorted(f["id"] for f in items),
+        "clear_share": round(share, 3),
+        "valid_share": round(valid, 3),
+        "native_m": 30 if source == "landsat" else 10,
+    }
+
+
+def main():
+    want = set(sys.argv[1:])
+    places = [p for p in CONFIG["places"] if not want or p["id"] in want]
+    token = get_json(SAS)["token"]
+    jobs = [(p, q) for p in places for q in CONFIG["periods"]]
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        rows = list(pool.map(lambda j: build(j[0], j[1], token), jobs))
+    for p in places:
+        mine = [r for r in rows if r["place"] == p["id"]]
+        (OUT / p["id"]).mkdir(parents=True, exist_ok=True)
+        (OUT / p["id"] / "scenes.json").write_text(json.dumps(mine, indent=1) + "\n")
+    for r in rows:
+        print(*(f"{k}={v}" for k, v in r.items() if k != "scenes"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,56 @@
+"""Fetch today's view of every game scene, and copy the game files into the site.
+
+Usage: game_today.py [scene ...]
+"""
+
+import concurrent.futures
+import json
+import shutil
+import sys
+
+import fetch_open as fo
+from PIL import Image
+
+RAW = fo.ROOT / "data" / "game"
+SITE = fo.ROOT / "app" / "public" / "game"
+PERIOD = {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20"}
+KEEP = ("id", "lon", "lat", "date", "province", "town", "label", "hint", "difficulty", "photo", "error_m", "source")
+
+
+def today(scene):
+    """Return the date and satellite of the clearest recent picture, or None."""
+    out = SITE / "today" / f"{scene['id']}.webp"
+    note = RAW / "today" / f"{scene['id']}.json"
+    if out.exists() and note.exists():
+        return json.loads(note.read_text())
+    place = {"id": f"game-{scene['id']}", "lon": scene["lon"], "lat": scene["lat"]}
+    row = fo.build(place, PERIOD, None)
+    if "error" in row or row["clear_share"] < 0.8:
+        return None
+    Image.open(fo.OUT / place["id"] / "now.png").save(out, quality=74, method=6)
+    info = {"date": row["date"], "satellite": row["satellite"]}
+    note.write_text(json.dumps(info) + "\n")
+    return info
+
+
+def main():
+    fo.CONFIG.update(width=1200, height=900)
+    for d in (SITE / "today", SITE / "scenes", RAW / "today"):
+        d.mkdir(parents=True, exist_ok=True)
+    scenes = json.loads((RAW / "scenes.json").read_text())
+    want = set(sys.argv[1:])
+    todo = [s for s in scenes if not want or s["id"] in want]
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        found = dict(zip((s["id"] for s in todo), pool.map(today, todo), strict=True))
+    rows = []
+    for s in scenes:
+        shutil.copy(RAW / "scenes" / f"{s['id']}.webp", SITE / "scenes" / f"{s['id']}.webp")
+        note = RAW / "today" / f"{s['id']}.json"
+        now = found.get(s["id"]) or (json.loads(note.read_text()) if note.exists() else None)
+        rows.append({**{k: s[k] for k in KEEP if s.get(k) is not None}, "today": now})
+    (SITE / "scenes.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False) + "\n")
+    print(len(rows), "scenes,", sum(bool(r["today"]) for r in rows), "with a recent picture")
+
+
+if __name__ == "__main__":
+    main()

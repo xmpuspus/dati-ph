@@ -1,0 +1,30 @@
+[project]
+name = "dati-ph"
+version = "0.1.0"
+description = "Picture build for Dati. It lines up declassified spy photos with open satellite pictures."
+requires-python = ">=3.12"
+dependencies = [
+  "numpy==2.5.5",
+  "opencv-python-headless==5.1.0.95",
+  "pillow==13.0.0",
+  "rasterio==1.5.2",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline"]
+pythonpath = ["pipeline"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["tmp"]
+
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP", "RUF"]

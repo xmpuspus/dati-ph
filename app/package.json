@@ -1,0 +1,42 @@
+{
+  "name": "dati-ph-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "vite --port 5184",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4184",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "shapes": "node scripts/build-shapes.mjs"
+  },
+  "dependencies": {
+    "@fontsource/b612": "5.3.1",
+    "@fontsource/b612-mono": "5.3.1",
+    "@fontsource/covered-by-your-grace": "5.3.1",
+    "d3-geo": "3.1.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "topojson-client": "3.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.58.0",
+    "@types/d3-geo": "3.1.0",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "22.20.5",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@types/topojson-client": "3.1.5",
+    "@types/topojson-specification": "1.0.5",
+    "@vitejs/plugin-react": "4.7.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "5.0.5"
+  }
+}

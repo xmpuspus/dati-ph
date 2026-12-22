@@ -1,0 +1,79 @@
+import { longDate } from "../lib/dates";
+import type { Place } from "../types";
+
+const USGS = "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3";
+
+export function About({ places }: { places: Place[] }) {
+  return (
+    <main className="about">
+      <h1>The old photos came from a US spy satellite</h1>
+      <p>
+        "Dati" is Tagalog for "before". From 1971 to 1984, the KH-9 HEXAGON satellites photographed the world on film. The
+        film fell back to Earth in capsules. The United States released the photos in 2011, and{" "}
+        <a href={USGS}>the US Geological Survey</a> publishes them.
+      </p>
+      <p>
+        This site uses the free previews. One pixel covers about 10 metres, so you can see a runway but not a house. The
+        full film shows much more detail, and most of it is not scanned yet.
+      </p>
+
+      <h2>Each old photo is lined up with a modern map by its own features</h2>
+      <p>
+        The camera swung from side to side, so each photo is a long, bent strip. The archive gives rough corner positions
+        that can be kilometres off. The build finds hundreds of features that appear in both the old photo and a Landsat
+        picture, such as ridges and roads. Then it bends the strip until they meet.
+      </p>
+      <p>The table shows how far apart the old photo and a 2001 or 2002 picture still are. The build did not use that picture to line them up.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Place</th>
+            <th scope="col">Old photo</th>
+            <th scope="col">Newest picture</th>
+            <th scope="col">Typical gap</th>
+          </tr>
+        </thead>
+        <tbody>
+          {places.map((p) => (
+            <tr key={p.id}>
+              <th scope="row">{p.name}</th>
+              <td>{longDate(p.stops[0]!.date)}</td>
+              <td>{longDate(p.stops[p.stops.length - 1]!.date)}</td>
+              <td>{p.check_2001 ? `${p.check_2001.median_m} m` : "Not measured"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        The gap is larger where the ground itself changed, because fewer features still match. That is the case around
+        Pinatubo.
+      </p>
+
+      <h2>What the pictures cannot tell you</h2>
+      <ul>
+        <li>They show single days. Tides, floods and seasons change what looks like land.</li>
+        <li>The old photos are black and white. The build raised their contrast and removed the scanner's tone steps.</li>
+        <li>
+          Where one camera saw a cloud, the build used the second camera's photo from the same pass if it saw the ground.
+        </li>
+        <li>Pictures from 1988 to 2002 are three times coarser than the others.</li>
+        <li>A change you see here does not show who or what caused it.</li>
+      </ul>
+
+      <h2>The site keeps your guesses on your device</h2>
+      <p>It has no account, no ads and no tracking. Your browser stores your guesses, and they do not leave it.</p>
+
+      <h2>Credits</h2>
+      <ul>
+        <li>Spy photos: US Geological Survey, Declassified Satellite Imagery 3, public domain.</li>
+        <li>Landsat: US Geological Survey, public domain, through Microsoft Planetary Computer.</li>
+        <li>Newest pictures: contains modified Copernicus Sentinel data, 2025 and 2026.</li>
+        <li>
+          Place names: <a href="https://www.geonames.org">GeoNames</a>, CC BY 4.0. Map outline: Natural Earth, public
+          domain.
+        </li>
+        <li>Fonts: B612 and Covered By Your Grace, SIL Open Font License.</li>
+      </ul>
+    </main>
+  );
+}

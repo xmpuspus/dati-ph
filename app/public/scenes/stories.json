@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pinatubo",
+    "title": "Pinatubo was a forested mountain until 1991",
+    "lead": "Slide right to left. The summit becomes a crater lake, and rivers of ash spread out below it.",
+    "body": [
+      "The spy photo is from February 1984. Few people outside the area knew the name Pinatubo then.",
+      "The volcano erupted in June 1991 after about 500 quiet years. Pick 1992 to see the ash seven months later."
+    ],
+    "limits": "The 1992 picture is three times coarser than the newest one, and some ash looks like cloud.",
+    "marks": [],
+    "sources": []
+  },
+  {
+    "id": "manila",
+    "title": "Manila Bay had less land in 1984",
+    "lead": "Look at the shore south of the port. New land now stands where the 1984 photo shows open water.",
+    "body": ["The Cultural Center land was already there in 1984. The islands offshore are much newer."],
+    "limits": "The picture shows new land. It does not show who built it or whether it changed any flood.",
+    "marks": [],
+    "sources": []
+  },
+  {
+    "id": "subic",
+    "title": "Subic was a US naval base in this photo",
+    "lead": "A US spy satellite photographed a US base. The runway and the docks are still there today.",
+    "body": ["The US Navy left in 1992, and the base became a free port."],
+    "limits": "One pixel covers about 10 metres, so ships show as small bright dashes.",
+    "marks": [],
+    "sources": []
+  },
+  {
+    "id": "taal",
+    "title": "Taal's volcano island was green before 2020",
+    "lead": "The island sits in a lake, and it has a lake of its own. Compare 1992 with the newest picture.",
+    "body": ["The volcano erupted in January 2020 and covered the island in ash."],
+    "limits": "Clouds hide the crater in the 1979 photo.",
+    "marks": [],
+    "sources": []
+  },
+  {
+    "id": "bulacan",
+    "title": "The sea now covers fishponds on the Bulacan coast",
+    "lead": "In 1984, fishponds reached the edge of Manila Bay. On the west side, open water covers many of them today.",
+    "body": ["Pick 1996 and 2002 to see when the shore moved."],
+    "limits": "Tides change the waterline from day to day. The picture does not show why the land went under.",
+    "marks": [],
+    "sources": []
+  }
+]

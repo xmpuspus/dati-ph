@@ -1,0 +1,19 @@
+{
+  "crs": "EPSG:32651",
+  "pixel_m": 10,
+  "width": 1840,
+  "height": 1380,
+  "places": [
+    {"id": "pinatubo", "name": "Mount Pinatubo", "lon": 120.35, "lat": 15.135, "pin": {"1994": "1992-01-26"}},
+    {"id": "manila", "name": "Manila Bay", "lon": 121.0, "lat": 14.56},
+    {"id": "subic", "name": "Subic Bay", "lon": 120.275, "lat": 14.825},
+    {"id": "taal", "name": "Taal Volcano", "lon": 120.995, "lat": 14.04},
+    {"id": "bulacan", "name": "Bulacan coast", "lon": 120.785, "lat": 14.765}
+  ],
+  "periods": [
+    {"id": "1990", "source": "landsat", "from": "1987-01-01", "to": "1991-05-31"},
+    {"id": "1994", "source": "landsat", "from": "1991-07-01", "to": "1996-05-31"},
+    {"id": "2001", "source": "landsat", "from": "2000-01-01", "to": "2003-05-30"},
+    {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20"}
+  ]
+}

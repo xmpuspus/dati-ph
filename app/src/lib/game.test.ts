@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { bearing, dayNumber, distanceKm, grade, order, shareText, WIN_KM } from "./game";
+
+const manila = { lon: 120.98, lat: 14.59 };
+const cebu = { lon: 123.9, lat: 10.3 };
+
+describe("distance and direction", () => {
+  it("measures Manila to Cebu at about 570 km", () => {
+    expect(distanceKm(manila, cebu)).toBeGreaterThan(560);
+    expect(distanceKm(manila, cebu)).toBeLessThan(580);
+  });
+
+  it("says which way to go from the guess", () => {
+    expect(bearing(manila, cebu)).toBe("southeast");
+    expect(bearing(cebu, manila)).toBe("northwest");
+    expect(bearing(manila, { lon: 120.98, lat: 16 })).toBe("north");
+  });
+});
+
+describe("daily puzzle", () => {
+  it("changes at midnight in Manila, not at midnight UTC", () => {
+    const before = new Date("2026-12-23T15:59:00Z");
+    const after = new Date("2026-12-23T16:01:00Z");
+    expect(dayNumber(after) - dayNumber(before)).toBe(1);
+  });
+
+  it("starts at 1 and never goes below it", () => {
+    expect(dayNumber(new Date("2026-12-23T04:00:00Z"))).toBe(1);
+    expect(dayNumber(new Date("2020-01-01T00:00:00Z"))).toBe(1);
+  });
+
+  it("uses every scene once before it repeats", () => {
+    const ids = Array.from({ length: 60 }, (_, i) => `g${i}`);
+    const seen = new Set(order(ids));
+    expect(seen.size).toBe(60);
+    expect(order(ids)).toEqual(order(ids));
+    expect(order(ids)).not.toEqual(ids);
+  });
+});
+
+describe("result", () => {
+  it("wins inside the radius and not outside it", () => {
+    expect(grade(WIN_KM - 0.1)).toBe("hit");
+    expect(grade(WIN_KM + 0.1)).toBe("close");
+    expect(grade(900)).toBe("far");
+  });
+
+  it("writes a share text that does not give the answer away", () => {
+    const text = shareText(7, [320, 90, 12], true);
+    expect(text).toContain("#7");
+    expect(text).toContain("3/5");
+    expect(text.toLowerCase()).not.toContain("cebu");
+    expect(shareText(7, [320, 300, 290, 280, 270], false)).toContain("X/5");
+  });
+});
