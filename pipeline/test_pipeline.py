@@ -114,3 +114,16 @@ def test_stories_match_the_places_and_their_marks_fit():
             assert 0 < m["x"] < CONFIG["width"]
             assert 0 < m["y"] < CONFIG["height"]
         assert not re.search("[\u2013\u2014;!]", " ".join([s["title"], s["lead"], *s["body"], s["limits"]]))
+
+
+def test_stories_only_mention_picture_years_that_exist():
+    stories = json.loads((SCENES / "stories.json").read_text())
+    for s in stories:
+        stops = json.loads((SCENES / s["id"] / "place.json").read_text())["stops"]
+        years = {p["date"][:4] for p in stops}
+        text = " ".join([s["title"], s["lead"], *s["body"], s["limits"]])
+        named = re.findall(r"Pick (\d{4})", text)
+        for run in re.findall(r"((?:\d{4}(?:, | and |, and )?)+) (?:pictures?|photo)", text):
+            named += re.findall(r"\d{4}", run)
+        assert named, f"{s['id']} should mention a picture year"
+        assert set(named) <= years, f"{s['id']} mentions {sorted(set(named) - years)}, and the site has {sorted(years)}"

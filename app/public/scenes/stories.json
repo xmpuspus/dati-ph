@@ -1,50 +1,110 @@
 [
   {
     "id": "pinatubo",
-    "title": "Pinatubo was a forested mountain until 1991",
-    "lead": "Slide right to left. The summit becomes a crater lake, and rivers of ash spread out below it.",
+    "title": "Pinatubo had no crater lake before 1991",
+    "lead": "Compare 1984 with today. The mountain top collapsed, and a dark crater lake lies there now. Pale ash still marks the valleys.",
     "body": [
-      "The spy photo is from February 1984. Few people outside the area knew the name Pinatubo then.",
-      "The volcano erupted in June 1991 after about 500 quiet years. Pick 1992 to see the ash seven months later."
+      "The spy photo is from February 1984. The volcano had been quiet for about 500 years. Most people who lived around it did not know it was a volcano.",
+      "The main eruption came on 15 June 1991. The summit collapsed and left a crater 2.5 kilometres wide, and water later filled part of it. Fast floods of ash and water ran down the valleys.",
+      "Pick 1989 to see the green slopes before the eruption. Pick 1992 to see the ash seven months after it. Plants cover most of the slopes again today."
     ],
-    "limits": "The 1992 picture is three times coarser than the newest one, and some ash looks like cloud.",
-    "marks": [],
-    "sources": []
+    "limits": "The 1984 photo has no colour, and the bright white patches on its right side are clouds. One dot in the 1992 picture covers 30 metres, against 10 metres today.",
+    "marks": [
+      { "x": 930, "y": 620, "side": "then", "label": "No crater lake yet" },
+      { "x": 1355, "y": 940, "side": "then", "label": "Clouds" },
+      { "x": 900, "y": 590, "side": "now", "label": "Crater lake" },
+      { "x": 800, "y": 985, "side": "now", "label": "Ash in the valley" }
+    ],
+    "sources": [
+      { "name": "USGS Volcano Watch, 2005", "url": "https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours" },
+      { "name": "USGS, Remembering Mount Pinatubo 25 years ago", "url": "https://www.usgs.gov/news/remembering-mount-pinatubo-25-years-ago-mitigating-crisis" },
+      { "name": "NASA, Mount Pinatubo from 1992 to 2017", "url": "https://science.nasa.gov/earth/mount-pinatubo-philippines-erupted-26-years-ago" }
+    ]
   },
   {
     "id": "manila",
     "title": "Manila Bay had less land in 1984",
-    "lead": "Look at the shore south of the port. New land now stands where the 1984 photo shows open water.",
-    "body": ["The Cultural Center land was already there in 1984. The islands offshore are much newer."],
-    "limits": "The picture shows new land. It does not show who built it or whether it changed any flood.",
-    "marks": [],
-    "sources": []
+    "lead": "Look at the shore south of the port. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
+    "body": [
+      "Some land made from the bay was already there in 1984. It includes the Cultural Center land and two blocks farther south.",
+      "The gap between those two blocks was still mostly water in 1995. By November 2001 it was land, and today it holds city blocks.",
+      "The pale islands offshore are the newest land. Work on two Pasay projects was still going on in June 2026, and both are due in 2028."
+    ],
+    "limits": "The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.",
+    "marks": [
+      { "x": 755, "y": 780, "side": "then", "label": "Cultural Center land" },
+      { "x": 760, "y": 1085, "side": "then", "label": "Still open water" },
+      { "x": 580, "y": 830, "side": "now", "label": "New islands" },
+      { "x": 760, "y": 1085, "side": "now", "label": "Filled after 1995" }
+    ],
+    "sources": [
+      { "name": "Philippine Star, June 2026", "url": "https://www.philstar.com/nation/2026/06/04/2532601/pra-2-reclamation-projects-resume-soon" },
+      { "name": "Manila Bulletin, August 2024", "url": "https://mb.com.ph/2024/8/20/manila-bay-s-fading-glory-sunsets-reclaimed-land-and-floods" },
+      { "name": "PTNI (government television), Pasay 265 project", "url": "https://ptni.gov.ph/pasay-265-project-building-a-better-tomorrow/" }
+    ]
   },
   {
     "id": "subic",
-    "title": "Subic was a US naval base in this photo",
-    "lead": "A US spy satellite photographed a US base. The runway and the docks are still there today.",
-    "body": ["The US Navy left in 1992, and the base became a free port."],
-    "limits": "One pixel covers about 10 metres, so ships show as small bright dashes.",
-    "marks": [],
-    "sources": []
+    "title": "Subic Bay was a US naval base in 1984",
+    "lead": "A US spy satellite photographed a US navy base. Look for the long runway and the docks. Both are still there today.",
+    "body": [
+      "The long pale strip is the runway of the Cubi Point naval air station. It was rebuilt in the 1990s in the same place. The docks are across the water, beside Olongapo city.",
+      "The last US Navy ship left on 24 November 1992, and the base became a free port. The 1995 picture shows the bay after the navy left.",
+      "The container port beside the runway is newer. Its first terminal opened in April 2008."
+    ],
+    "limits": "The bay looks pale in the 1984 photo, but it is water. One dot covers about 10 metres, so people and small boats do not show.",
+    "marks": [
+      { "x": 880, "y": 1025, "side": "then", "label": "Runway" },
+      { "x": 1040, "y": 810, "side": "then", "label": "Docks" },
+      { "x": 805, "y": 950, "side": "now", "label": "New container port" }
+    ],
+    "sources": [
+      { "name": "Manila Bulletin, November 2022", "url": "https://mb.com.ph/2022/11/23/sbma-celebrates-30th-anniversary-on-nov-24" },
+      { "name": "JICA report on the Subic Bay port project", "url": "https://www2.jica.go.jp/en/evaluation/pdf/2014_PH-P215_4_f.pdf" },
+      { "name": "FlightGlobal, July 1995", "url": "https://www.flightglobal.com/taking-over/15434.article" }
+    ]
   },
   {
     "id": "taal",
-    "title": "Taal's volcano island was green before 2020",
-    "lead": "The island sits in a lake, and it has a lake of its own. Compare 1992 with the newest picture.",
-    "body": ["The volcano erupted in January 2020 and covered the island in ash."],
-    "limits": "Clouds hide the crater in the 1979 photo.",
-    "marks": [],
-    "sources": []
+    "title": "Taal's volcano island was greener in 1990",
+    "lead": "The island sits in a lake, and it has a lake of its own. Pick 1990, then compare it with the newest picture.",
+    "body": [
+      "Plants cover most of the island in July 1990. In April 2026 most of it is brown, with some green left in the north.",
+      "The volcano erupted on 12 January 2020 after 43 quiet years. By March 2020, ash had killed most of the island's plants or stripped their leaves.",
+      "The cone at the top left of the island is older. It formed in an eruption in 1707."
+    ],
+    "limits": "April is a dry month, so some of the brown may be the season. The April 2002 picture looks dry too.",
+    "marks": [
+      { "x": 955, "y": 1010, "side": "then", "label": "Crater lake" },
+      { "x": 665, "y": 690, "side": "then", "label": "Cone from 1707" },
+      { "x": 955, "y": 1010, "side": "now", "label": "Crater lake" },
+      { "x": 1115, "y": 740, "side": "now", "label": "Some green left" }
+    ],
+    "sources": [
+      { "name": "NASA, An ash-damaged island in the Philippines", "url": "https://science.nasa.gov/earth/earth-observatory/an-ash-damaged-island-in-the-philippines-146444" },
+      { "name": "NASA, Volcano Island of Taal", "url": "https://science.nasa.gov/earth/earth-observatory/volcano-island-of-taal-85670/" }
+    ]
   },
   {
     "id": "bulacan",
-    "title": "The sea now covers fishponds on the Bulacan coast",
-    "lead": "In 1984, fishponds reached the edge of Manila Bay. On the west side, open water covers many of them today.",
-    "body": ["Pick 1996 and 2002 to see when the shore moved."],
-    "limits": "Tides change the waterline from day to day. The picture does not show why the land went under.",
-    "marks": [],
-    "sources": []
+    "title": "The sea covers old fishponds on the Bulacan coast",
+    "lead": "In 1984, fishponds reached the edge of Manila Bay. Today, open water covers many of them on the left side.",
+    "body": [
+      "The shore stays in about the same place in the 1990, 1996 and 2002 pictures. The change came later. At two spots we measured, unbroken pond walls now start about 2.5 and 1.3 kilometres inland of the 1984 shore.",
+      "Satellites show that Bulacan sank 4 to 6 centimetres a year after 2003, AFP reported in 2019. Experts link the sinking to water pumped from the ground.",
+      "The white area at the lower right is the site of a new airport. Fishponds stood there in 1984. Construction started in 2020."
+    ],
+    "limits": "Tides move the waterline from day to day, so we measured pond walls, not water. The picture does not show why the land went under.",
+    "marks": [
+      { "x": 510, "y": 705, "side": "then", "label": "Fishponds at the shore" },
+      { "x": 1590, "y": 870, "side": "then", "label": "Fishponds here too" },
+      { "x": 520, "y": 705, "side": "now", "label": "Open water, once ponds" },
+      { "x": 1590, "y": 900, "side": "now", "label": "New airport site" }
+    ],
+    "sources": [
+      { "name": "Inquirer and AFP, May 2019", "url": "https://newsinfo.inquirer.net/1121449/sinking-ph-areas-slow-onset-disaster" },
+      { "name": "GMA News and Reuters, November 2019", "url": "https://www.gmanetwork.com/news/topstories/specialreports/717342/rising-seas-threaten-early-end-for-sinking-village-in-bulakan-bulacan/story/" },
+      { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" }
+    ]
   }
 ]
