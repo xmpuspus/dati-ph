@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bearing, dayNumber, distanceKm, grade, order, shareText, WIN_KM } from "./game";
 
@@ -35,6 +36,13 @@ describe("daily puzzle", () => {
     expect(seen.size).toBe(60);
     expect(order(ids)).toEqual(order(ids));
     expect(order(ids)).not.toEqual(ids);
+  });
+
+  it("opens with Corregidor and an easier first week", () => {
+    const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { id: string; difficulty: number }[];
+    const first = order(scenes.map((s) => s.id)).slice(0, 6);
+    expect(first[0]).toBe("g042");
+    for (const id of first) expect(scenes.find((s) => s.id === id)!.difficulty).toBeLessThan(3);
   });
 });
 

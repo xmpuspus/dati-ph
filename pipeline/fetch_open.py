@@ -199,13 +199,14 @@ def build(place, period, token):
         except rasterio.errors.RasterioError:
             return 0.0
 
-    for i in range(0, min(TRIES, len(days)), 6):
+    enough = period.get("enough", 0.99)
+    for i in range(0, min(period.get("tries", TRIES), len(days)), 6):
         batch = days[i : i + 6]
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
             for (day, items), share in zip(batch, pool.map(look, batch), strict=True):
                 if share > best[0] + 0.002:
                     best = (share, day, items)
-        if best[0] > 0.99:
+        if best[0] > enough:
             break
     share, day, items = best
     if not items:

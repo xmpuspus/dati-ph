@@ -60,6 +60,13 @@ export function About({ places }: { places: Place[] }) {
         <li>A change you see here does not show who or what caused it.</li>
       </ul>
 
+      <h2>The game uses 60 photos from Luzon and Mindanao</h2>
+      <p>
+        Every visitor gets the same photo each day, and the set starts again after 60 days. None of the photos shows the
+        Visayas, because the archive's few previews of that area are blank. The Mindanao photos look softer, because they
+        come from wider and coarser strips. The game counts a guess within 25 km of the centre as correct.
+      </p>
+
       <h2>The site keeps your guesses on your device</h2>
       <p>It has no account, no ads and no tracking. Your browser stores your guesses, and they do not leave it.</p>
 

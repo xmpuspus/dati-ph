@@ -8,11 +8,11 @@ import { Viewer } from "./Viewer";
 
 const KEY = "dati-saan-ito";
 const IMAGE = { w: 1200, h: 900 };
-const GROUP: [number, string][] = [
-  [12.6, "It is in Luzon or nearby."],
-  [9.8, "It is in the Visayas, or near that latitude."],
-  [0, "It is in the south, near Mindanao or Palawan."],
-];
+const GROUP: Record<Scene["group"], string> = {
+  Luzon: "It is in the Luzon group, which includes Mindoro and Palawan.",
+  Visayas: "It is in the Visayas.",
+  Mindanao: "It is in Mindanao.",
+};
 
 type Saved = Record<string, Spot[]>;
 
@@ -78,7 +78,7 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
   };
 
   const hints = [
-    GROUP.find(([lat]) => scene.lat >= lat)![1],
+    GROUP[scene.group],
     scene.hint,
     `The province starts with the letter ${scene.province[0]}.`,
     `It is in ${scene.province}.`,

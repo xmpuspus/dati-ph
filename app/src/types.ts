@@ -45,6 +45,7 @@ export type Scene = {
   lon: number;
   lat: number;
   date: string;
+  group: "Luzon" | "Visayas" | "Mindanao";
   province: string;
   town: string;
   label: string;

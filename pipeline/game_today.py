@@ -13,8 +13,22 @@ from PIL import Image
 
 RAW = fo.ROOT / "data" / "game"
 SITE = fo.ROOT / "app" / "public" / "game"
-PERIOD = {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20"}
-KEEP = ("id", "lon", "lat", "date", "province", "town", "label", "hint", "difficulty", "photo", "error_m", "source")
+PERIOD = {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20", "enough": 0.95, "tries": 12}
+KEEP = {
+    "id": "id",
+    "lon": "lon",
+    "lat": "lat",
+    "date": "date",
+    "island_group": "group",
+    "province": "province",
+    "town": "town",
+    "place": "label",
+    "hint": "hint",
+    "difficulty": "difficulty",
+    "source_photo": "photo",
+    "error_m": "error_m",
+    "source": "source",
+}
 
 
 def today(scene):
@@ -40,14 +54,14 @@ def main():
     scenes = json.loads((RAW / "scenes.json").read_text())
     want = set(sys.argv[1:])
     todo = [s for s in scenes if not want or s["id"] in want]
-    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+    with concurrent.futures.ThreadPoolExecutor(10) as pool:
         found = dict(zip((s["id"] for s in todo), pool.map(today, todo), strict=True))
     rows = []
     for s in scenes:
         shutil.copy(RAW / "scenes" / f"{s['id']}.webp", SITE / "scenes" / f"{s['id']}.webp")
         note = RAW / "today" / f"{s['id']}.json"
         now = found.get(s["id"]) or (json.loads(note.read_text()) if note.exists() else None)
-        rows.append({**{k: s[k] for k in KEEP if s.get(k) is not None}, "today": now})
+        rows.append({**{new: s[old] for old, new in KEEP.items() if s.get(old) is not None}, "today": now})
     (SITE / "scenes.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(len(rows), "scenes,", sum(bool(r["today"]) for r in rows), "with a recent picture")
 

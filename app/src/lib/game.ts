@@ -38,10 +38,11 @@ export function dayNumber(now: Date): number {
 /** Puts the scenes in a fixed mixed order, so that every visitor gets the same one each day. */
 export function order(ids: string[]): string[] {
   const out = [...ids].sort();
-  let seed = 19840221;
+  // This seed opens with Corregidor and keeps the hardest photos out of the first week.
+  let seed = 848;
   for (let i = out.length - 1; i > 0; i--) {
     seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-    const j = seed % (i + 1);
+    const j = (seed >>> 8) % (i + 1);
     [out[i], out[j]] = [out[j]!, out[i]!];
   }
   return out;

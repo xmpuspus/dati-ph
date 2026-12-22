@@ -18,7 +18,6 @@ data/aligned/
 data/spy/*.jpg
 data/game/*
 !data/game/scenes.json
-!data/game/scenes/
 !data/game/today/
 
 # Local work
