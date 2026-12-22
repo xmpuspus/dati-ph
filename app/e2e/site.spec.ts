@@ -58,6 +58,18 @@ test("the later picture changes with the year", async ({ page }) => {
   await expect(page.locator(".tag.right b")).toHaveText("1992");
 });
 
+test("a new year keeps the line where the visitor left it", async ({ page }) => {
+  await page.goto("/pinatubo");
+  await expect.poll(() => value(page), { timeout: 6000 }).toBe(50);
+  await line(page).focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+  expect(await value(page)).toBe(20);
+  await page.getByRole("radio").nth(1).click();
+  await expect(page.locator(".developing")).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(await value(page)).toBe(20);
+});
+
 test("place links change the address, and Back returns", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Bulacan coast" }).click();

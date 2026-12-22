@@ -26,6 +26,7 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);
   const intro = useRef(0);
+  const played = useRef("");
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -53,10 +54,12 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
 
   // The opening move: the past fills the screen, then the present slides in to the middle.
   useEffect(() => {
-    if (!bothReady || !introKey || still()) return;
+    // Another year loads a new picture. The move must not play again and take the line away from the visitor.
+    if (!bothReady || !introKey || still() || played.current === introKey) return;
     const t0 = performance.now() + 700;
     const run = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - t0) / 1900));
+      if (k > 0) played.current = introKey;
       const ease = 1 - (1 - k) ** 3;
       setSplit(1 - ease * 0.5);
       if (k < 1) intro.current = requestAnimationFrame(run);
