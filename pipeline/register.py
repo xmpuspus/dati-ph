@@ -26,15 +26,20 @@ REFERENCES = ("1990", "1994")  # merge.py keeps the 2001 picture for its accurac
 MARGIN = 700  # extra pixels around the box, because the corners are off by up to 7 km
 FRAME_ROWS = 1840  # the rows below this hold the film edge and its label
 MIN_MATCHES = 100
+TILE = 725  # the scanner joined its tiles after this many columns
+
+
+def film(frame):
+    return np.asarray(Image.open(SPY / f"{frame}.jpg").convert("L"))[:FRAME_ROWS].astype("f4")
 
 
 def load_photo(frame):
     """Read a preview and remove the tone steps where the scanner joined its tiles.
 
     A real edge on the ground seldom runs straight down the whole strip. So a jump
-    in the median of a whole column marks a join.
+    in the median of a whole column marks a join. Only the fit uses this copy.
     """
-    a = np.asarray(Image.open(SPY / f"{frame}.jpg").convert("L"))[:FRAME_ROWS].astype("f4")
+    a = film(frame)
     body = a[60:-60]
     jump = np.zeros(a.shape[1], "f4")
     jump[3:-3] = np.median(body[:, 6:] - body[:, :-6], axis=0)
@@ -65,12 +70,72 @@ def drop_lines(a):
     return a
 
 
+def scan_joins(a):
+    """Find the columns where the scanner joined its tiles. They come every TILE columns.
+
+    A ridge can also run straight down the strip, but it does not repeat.
+    """
+    body = a[110:-60]
+    rise = np.zeros(a.shape[1], "f4")
+    rise[2:-2] = np.abs(np.median(body[:, 4:] - body[:, :-4], axis=0))
+    rise = cv2.blur(np.minimum(rise, 8)[None], (3, 1))[0]
+    near = cv2.blur(rise[None], (5, 1))[0]
+    phase = int(near[: len(near) // TILE * TILE].reshape(-1, TILE).sum(0).argmax())
+    spans = [(max(0, x - 5), x + 6) for x in range(phase, a.shape[1], TILE)]
+    return [lo + int(rise[lo:hi].argmax()) for lo, hi in spans]
+
+
+def join_step(body, x):
+    """Measure the tone step at a join, on the rows with the smoothest ground beside it."""
+    left, right = body[:, x - 19 : x - 5], body[:, x + 6 : x + 20]
+    rough = left.std(1) + right.std(1)
+    rows = rough <= np.percentile(rough, 40)
+    return float(np.median(right[rows].mean(1) - left[rows].mean(1)))
+
+
+def clean(a):
+    """Even out the scanner's shading, tone steps and thin lines, for the picture that the site shows.
+
+    load_photo also takes some ridges for lines, and it smears them sideways. The
+    fit still uses that copy, because a new copy would move the pictures.
+    """
+    joins = [x for x in scan_joins(a) if 20 <= x < a.shape[1] - 20]
+    total = np.cumsum([0, *(join_step(a[110:-60], x) for x in joins)])
+    cols = np.arange(a.shape[1])
+    middle = np.concatenate([[joins[0] - TILE / 2], np.array(joins) + TILE / 2])
+    a = a - total[np.searchsorted(joins, cols, side="right")] + np.interp(cols, middle, total)
+    for x in joins:
+        lo, hi = x - 4, x + 4
+        w = np.linspace(0, 1, hi - lo + 1)
+        a[:, lo : hi + 1] = a[:, [lo]] * (1 - w) + a[:, [hi]] * w
+    return a.astype("f4")
+
+
+def save_strip(folder, frame, img, seen):
+    """Save a strip in steps of 1/64 grey level, because the merge stretches faint contrast several times."""
+    fine = np.round(np.where(seen, np.clip(img, 0, 255), 0) * 64).astype("u2")
+    Image.fromarray(fine).save(folder / f"{frame}.png")
+    Image.fromarray((seen * 255).astype("u1")).save(folder / f"{frame}-seen.png")
+
+
+def load_strip(folder, frame):
+    img = np.asarray(Image.open(folder / f"{frame}.png")).astype("f4") / 64
+    return img, np.asarray(Image.open(folder / f"{frame}-seen.png")) > 0
+
+
 def film_rows(photo):
-    """Find the first and last rows with a picture, inside the black film edge."""
+    """Find the first and last rows with a picture, inside the film edge.
+
+    The forward camera's strips start with black. The other camera's strips start
+    with a white line, a dark band and a bright rim, and none of these is ground.
+    """
     mid = photo[:, photo.shape[1] // 4 : -photo.shape[1] // 4]
     level = np.median(mid, axis=1)
-    lit = np.flatnonzero(level > 0.45 * np.median(level))
-    return int(lit[0]) + 14, int(lit[-1]) - 14
+    above = np.flatnonzero(np.abs(level[:140] / np.median(level[140:240]) - 1) > 0.22)
+    below = np.flatnonzero(np.abs(level[-140:] / np.median(level[-240:-140]) - 1) > 0.22)
+    first = int(above[-1]) + 1 if len(above) else 0
+    last = len(level) - 140 + int(below[0]) - 1 if len(below) else len(level) - 1
+    return first + 14, last - 14
 
 
 def corners(frame):
@@ -244,13 +309,13 @@ def line_up(place, frame):
     pos = terms(xx, yy, 3) @ k
     one = np.concatenate([pos, np.ones((*pos.shape[:2], 1))], -1) @ h.T
     sx, sy = (one[..., 0] / one[..., 2]).astype("f4"), (one[..., 1] / one[..., 2]).astype("f4")
-    out = cv2.remap(photo, sx, sy, cv2.INTER_CUBIC, borderValue=0)
-    first, last = film_rows(photo)
-    seen = (sx > 2) & (sy > first) & (sx < photo.shape[1] - 3) & (sy < last)
+    show = clean(film(frame))
+    out = cv2.remap(show, sx, sy, cv2.INTER_CUBIC, borderValue=0)
+    first, last = film_rows(show)
+    seen = (sx > 2) & (sy > first) & (sx < show.shape[1] - 3) & (sy < last)
     folder = ALIGNED / place["id"]
     folder.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.where(seen, out, 0).astype("u1")).save(folder / f"{frame}.png")
-    Image.fromarray((seen * 255).astype("u1")).save(folder / f"{frame}-seen.png")
+    save_strip(folder, frame, out, seen)
     near_match = np.zeros((gh, gw), "u1")
     for x, y in m[:, :2].astype(int):
         cv2.circle(near_match, (int(x), int(y)), 150, 255, -1)

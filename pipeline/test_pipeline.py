@@ -7,6 +7,7 @@ import align_all
 import cv2
 import fetch_open
 import game_today
+import merge
 import numpy as np
 import pytest
 import register
@@ -64,6 +65,149 @@ def test_drop_lines_fills_a_thin_dark_line():
     a[:, 300:302] -= 25
     fixed = drop_lines(a)
     assert abs(np.median(fixed[:, 300] - clean[:, 300])) < 4
+
+
+def test_the_film_edge_does_not_count_as_ground():
+    aft = np.full((1840, 900), 130, "f4")
+    aft[:28], aft[28:80], aft[80:94], aft[1820:] = 252, 66, 176, 0
+    forward = np.full((1840, 900), 60, "f4")
+    forward[:101] = 0
+    for strip, start, end in ((aft, 94, 1820), (forward, 101, 1840)):
+        first, last = register.film_rows(strip + ground(1840, 900) / 50)
+        assert start < first <= start + 25
+        assert end - 25 <= last < end
+
+
+def scanned(h=1840, w=3000, step=-5):
+    """Make a strip as the scanner does: a tone step and a thin line every 725 columns."""
+    clean = 120 + ground(h, w) / 8
+    clean[:, 1700:] -= 18  # a ridge that runs straight down the strip, with a bright crest
+    clean[:, 1698:1700] += 12
+    at = np.arange(323, w, 725)
+    x = np.arange(w)
+    shade = -step * ((x - 323) % 725 / 725 - 0.5)
+    film = clean + shade
+    for j in at:
+        film[:, j - 1 : j + 1] -= 9
+    return clean, film.astype("f4"), at
+
+
+def test_the_clean_up_removes_scan_joins_and_keeps_a_ridge():
+    clean, film, at = scanned()
+    out = register.clean(film.copy())
+    off = np.median(out - clean, axis=0)
+    ridge = np.abs(out - film)[:, 1690:1710]
+    assert ridge.max() < 4, "the ridge keeps its shape"
+    assert np.ptp(ridge) < 1
+    for j in at[1:-1]:
+        assert abs(off[j + 10 : j + 40].mean() - off[j - 40 : j - 10].mean()) < 0.6
+        assert np.abs(off[j - 6 : j + 6]).max() < 3
+    assert abs(off[1000:1300].mean() - off[2450:2750].mean()) < 1, "no drift along the strip"
+
+
+def merge_strips(folder, monkeypatch, *strips):
+    """Save made-up strips as the aligned files of one place, and merge them."""
+    names = [f"F{i}" for i in range(len(strips))]
+    monkeypatch.setattr(merge, "ROOT", folder)
+    monkeypatch.setattr(merge, "FRAMES", {"spot": names})
+    monkeypatch.setattr(merge, "META", {n: {"date": "1984-02-20"} for n in names})
+    out = folder / "data" / "aligned" / "spot"
+    out.mkdir(parents=True)
+    for name, (img, ok) in zip(names, strips, strict=True):
+        register.save_strip(out, name, img, ok)
+        (out / f"{name}.json").write_text(json.dumps({"frame": name}))
+    base, seen, used = merge.merge("spot")
+    return base, seen, [r["frame"] for r in used]
+
+
+def blob(shape, x, y, size):
+    yy, xx = np.mgrid[0 : shape[0], 0 : shape[1]]
+    return np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * size**2)).astype("f4")
+
+
+def test_the_view_under_a_cloud_leaves_no_hole_in_the_haze(tmp_path, monkeypatch):
+    land = ground(700, 900) / 10
+    haze = blob(land.shape, 450, 350, 160) * 45
+    main = 120 + land + haze
+    clean = main.copy()
+    main[320:380, 410:490] = 250
+    everywhere = np.ones(land.shape, bool)
+    out, _, used = merge_strips(tmp_path, monkeypatch, (main, everywhere), (60 + land * 0.6, everywhere))
+    assert used == ["F0", "F1"]
+    assert abs((out - clean)[330:370, 420:480].mean()) < 8
+
+
+def test_the_view_under_a_cloud_brings_no_other_cloud(tmp_path, monkeypatch):
+    land = 110 + ground(700, 900) / 10
+    main, other = land.copy(), land.copy()
+    main[300:380, 400:480] = 240
+    other[300:380, 484:560] = 240
+    everywhere = np.ones(land.shape, bool)
+    out, _, used = merge_strips(tmp_path, monkeypatch, (main, everywhere), (other, everywhere))
+    assert used == ["F0", "F1"]
+    assert (out - land)[320:360, 420:460].mean() < 8, "the cloud is gone"
+    assert (out - main).max() < 2, "no pixel gets brighter"
+
+
+def test_a_filler_strip_joins_without_a_box_on_the_water(tmp_path, monkeypatch):
+    land = ground(1100, 900) / 5
+    water = np.zeros(land.shape, bool)
+    water[:, 300:600] = True
+    ok_main, ok_fill = np.zeros(land.shape, bool), np.zeros(land.shape, bool)
+    ok_main[300:], ok_fill[:800] = True, True
+    main = np.where(water, 110 + land / 10, 40 + 2 * land)
+    fill = np.where(water, 15 + land / 10, 90 + land)
+    out, seen, _ = merge_strips(tmp_path, monkeypatch, (main, ok_main), (fill, ok_fill))
+    assert seen.all()
+    rows = out[:, 380:520].mean(1)
+    assert abs(rows[200:280].mean() - rows[380:460].mean()) < 12
+    assert np.abs(rows[6:] - rows[:-6]).max() < 4
+
+
+def test_a_strip_that_adds_nothing_changes_nothing(tmp_path, monkeypatch):
+    main = 120 + ground(700, 900) / 10
+    other = main - 60
+    main[300:312, 300:312] = 250
+    everywhere = np.ones(main.shape, bool)
+    out, _, used = merge_strips(tmp_path, monkeypatch, (main, everywhere), (other, everywhere))
+    assert used == ["F0"]
+    assert np.abs(out - main).max() < 0.02, "the merge also keeps fractions of a grey level"
+
+
+def test_the_clean_up_leaves_no_line_at_a_plain_step():
+    w = 3000
+    x = np.arange(w)
+    for step in (-5, 8, 12):
+        clean = 120 + ground(1840, w, 5) / 6
+        film = clean - step * ((x - 323) % 725 / 725 - 0.5)
+        out = register.clean(film.astype("f4"))
+        near = np.concatenate([np.arange(j - 14, j + 14) for j in (1048, 1773, 2498)])
+        off = np.median(out - clean, axis=0)
+        assert np.abs(off[near] - np.median(off)).max() < 1.2, f"step {step}"
+
+
+def test_the_clean_up_measures_each_join_by_itself():
+    film = 120 + ground(1840, 3000, 5) / 6
+    clean = film.copy()
+    for x, step in ((1048, 7), (1773, 10), (2498, 7)):
+        film[:, x:] += step
+    off = np.median(register.clean(film.astype("f4")) - clean, axis=0)
+    for x in (1048, 1773, 2498):
+        assert abs(off[x + 8 : x + 20].mean() - off[x - 20 : x - 8].mean()) < 0.8
+
+
+def test_a_soft_tone_keeps_detail_in_bright_hills():
+    a = 45 + ground(1380, 1840) / 20
+    hills = np.zeros(a.shape, bool)
+    hills[:500, 900:] = True
+    a = np.where(hills, a + 20 + ground(1380, 1840, 9) / 7, a).astype("f4")
+    seen = np.ones(a.shape, bool)
+    plain, soft = merge.tone(a, seen), merge.tone(a, seen, soft=True)
+    assert np.mean(plain[hills] > 230) > 0.05
+    assert np.mean(soft[hills] > 230) < 0.7 * np.mean(plain[hills] > 230)
+    white = plain > 230
+    fine = [p.astype("f4") - cv2.GaussianBlur(p.astype("f4"), (0, 0), 6) for p in (plain, soft)]
+    assert fine[1][white].std() > 0.9 * fine[0][white].std(), "the brightest ground keeps its fine detail"
 
 
 def test_the_check_picture_never_guides_the_fit():
@@ -134,6 +278,60 @@ def test_the_search_follows_the_next_page_by_its_address(monkeypatch):
     assert [d for d, _ in fetch_open.candidates(CONFIG["places"][0], period)] == ["1990-02-02"]
 
 
+def pass_over(name, sat, ring, cloud=5):
+    f = found("2026-11-17", ring, cloud)
+    f["id"], f["properties"]["platform"] = name, sat
+    return f
+
+
+def search_with(monkeypatch, *features):
+    monkeypatch.setattr(fetch_open, "get_json", lambda url, body=None: {"features": list(features)})
+    period = {"source": "sentinel", "from": "2026-01-01", "to": "2026-12-31"}
+    return [(day, [f["id"] for f in items]) for day, items in fetch_open.candidates(CONFIG["places"][0], period)]
+
+
+def box_ring(x0, y0, x1, y1):
+    return scene(x0, y0, x1, y1)["geometry"]["coordinates"][0]
+
+
+def test_two_satellites_on_one_day_do_not_mix(monkeypatch):
+    left, right = box_ring(100, 0, 120.35, 30), box_ring(120.3, 0, 140, 30)
+    got = search_with(
+        monkeypatch,
+        pass_over("a1", "sentinel-2a", left),
+        pass_over("b1", "sentinel-2b", left, 9),
+        pass_over("a2", "sentinel-2a", right),
+        pass_over("b2", "sentinel-2b", right, 9),
+    )
+    assert got == [("2026-11-17", ["a1", "a2"]), ("2026-11-17", ["b1", "b2"])]
+
+
+def test_one_scene_that_holds_the_whole_box_comes_alone(monkeypatch):
+    world, left = box_ring(100, 0, 140, 30), box_ring(100, 0, 120.35, 30)
+    got = search_with(monkeypatch, pass_over("part", "sentinel-2b", left, 1), pass_over("whole", "sentinel-2b", world, 9))
+    assert got == [("2026-11-17", ["whole"])]
+
+
+def test_a_second_scene_joins_without_an_edge():
+    ground_dn = (ground(400, 600) * 10 + 500).astype("f4")
+    first, second = ground_dn.copy(), ground_dn * 0.7 + 900
+    first[:, 460:] = 0
+    second[:, :180] = 0
+    out = fetch_open.join([second.astype("u2"), first.astype("u2")]).astype("f4")
+    off = out - ground_dn
+    assert np.abs(off).max() < 12, "the smaller scene takes the level of the larger one"
+    assert abs(off[:, 450:460].mean() - off[:, 460:470].mean()) < 3
+
+
+def test_a_cloud_mask_joins_without_mixed_codes():
+    small, large = np.full((50, 60), 4, "u2"), np.full((50, 60), 9, "u2")
+    small[:, 40:] = 0
+    large[:, :10] = 0
+    out = fetch_open.join([small, large], codes=True)
+    assert (out[:, :10] == 4).all()
+    assert (out[:, 10:] == 9).all()
+
+
 def test_a_read_failure_does_not_pass_as_a_missing_scene(monkeypatch):
     def refuse(*a, **k):
         raise RasterioIOError("timed out")
@@ -171,6 +369,33 @@ def test_index_row_keeps_public_facts_only():
     assert r["date"] == "1984-02-21"
     assert r["ring"][0] == [12.346, 12.346]
     assert r["cloud_pct"] is None
+
+
+@pytest.mark.parametrize("pid", PLACES)
+def test_each_recent_picture_comes_from_one_satellite_on_the_pinned_day(pid):
+    now = json.loads((SCENES / pid / "place.json").read_text())["stops"][-1]
+    assert len({name[:3] for name in now["photos"]}) == 1
+    pin = next(p for p in CONFIG["places"] if p["id"] == pid).get("pin", {})
+    assert now["date"] == pin.get("now", now["date"])
+
+
+def published(pid, name):
+    with Image.open(SCENES / pid / name) as im:
+        return np.asarray(im.convert("L")).astype("f4")
+
+
+def test_the_published_subic_pictures_show_no_box_and_no_white_hills():
+    then, now = published("subic", "then.webp"), published("subic", "now.webp")
+    assert np.mean(then[:420, 850:1500] > 230) < 0.04
+    assert abs(np.median(then[113:137, 340:460]) - np.median(then[218:242, 340:460])) < 45
+    assert abs(np.median(now[900:940, 700:740]) - np.median(now[900:940, 900:940])) < 12
+
+
+def test_the_published_bulacan_haze_has_no_dark_holes():
+    then = published("bulacan", "then.webp")
+    for x, y in ((1725, 455), (1750, 517), (1340, 655)):
+        around = np.median(then[y - 40 : y + 40, x - 40 : x + 40])
+        assert then[y - 8 : y + 8, x - 8 : x + 8].mean() > around - 40
 
 
 @pytest.mark.parametrize("pid", PLACES)

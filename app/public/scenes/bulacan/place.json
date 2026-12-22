@@ -73,7 +73,6 @@
    "file": "now.webp",
    "source": "sentinel",
    "photos": [
-    "S2B_50PRB_20250106_0_L2A",
     "S2B_51PTS_20250106_0_L2A"
    ],
    "date": "2025-01-06",
@@ -83,10 +82,10 @@
  ],
  "spy_cover": 1.0,
  "check_2001": {
-  "patches": 76,
+  "patches": 74,
   "median_m": 22,
   "p80_m": 41,
-  "wide_median_m": 22,
-  "near_share": 0.46
+  "wide_median_m": 20,
+  "near_share": 0.48
  }
 }

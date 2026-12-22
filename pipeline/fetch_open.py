@@ -16,6 +16,7 @@ import urllib.request
 from itertools import pairwise
 from pathlib import Path
 
+import cv2
 import numpy as np
 import rasterio
 from PIL import Image
@@ -72,7 +73,11 @@ def get_json(url, body=None):
 
 
 def candidates(place, period):
-    """Group scenes by day, clearest whole scene first."""
+    """Group scenes by day and satellite, clearest first.
+
+    Two Sentinel-2 satellites can pass on one day. Each sees the water and the
+    haze at its own angle, so a mix of the two shows a hard edge.
+    """
     url, collection, cap = SEARCH[period["source"]]
     box = transform_bounds(CONFIG["crs"], "EPSG:4326", *bounds(place))
     body = {
@@ -82,21 +87,22 @@ def candidates(place, period):
         "limit": 100,
         "query": {"eo:cloud_cover": {"lt": cap}},
     }
-    days = {}
+    passes = {}
     for page in range(4):
         found = get_json(url, body)
         for f in found["features"]:
             # Tier 2 scenes can sit kilometres away from their true position.
             if f["properties"].get("landsat:collection_category", "T1") != "T1":
                 continue
-            days.setdefault(f["properties"]["datetime"][:10], []).append(f)
+            key = (f["properties"]["datetime"][:10], f["properties"].get("platform"))
+            passes.setdefault(key, []).append(f)
         link = next((x for x in found.get("links", []) if x.get("rel") == "next"), None)
         if not link or page == 3:
             break
         # Some catalogues put the cursor in the address, others in the body.
         url = link.get("href") or url
         body = {**body, **(link.get("body") or {})} if link.get("method", "GET") == "POST" else None
-    whole = [kv for kv in days.items() if covers(kv[1], box)]
+    whole = [(day, fewest(items, box)) for (day, _), items in passes.items() if covers(items, box)]
     return sorted(whole, key=lambda kv: min(f["properties"]["eo:cloud_cover"] for f in kv[1]))
 
 
@@ -119,11 +125,40 @@ def covers(items, box):
     return all(any(inside(x, y, r) for r in rings) for x in np.linspace(w, e, 9) for y in np.linspace(s, n, 9))
 
 
+def fewest(items, box):
+    """Keep one scene if it holds the whole box, because one scene has no seam."""
+    whole = [f for f in items if covers([f], box)]
+    return [min(whole, key=lambda f: f["properties"]["eo:cloud_cover"])] if whole else items
+
+
+def join(bands, codes=False):
+    """Lay the scenes of one pass over each other without an edge. Zero means no data.
+
+    The scene that holds the most of the box sets the level. Each other scene gets
+    that level from the ground that both show, and fades in across the whole overlap.
+    Mask codes are not amounts of light, so they only fill the gaps.
+    """
+    bands = sorted(bands, key=lambda b: -(b > 0).sum())
+    out = bands[0].astype("f4")
+    for band in bands[1:]:
+        add, a, b = band.astype("f4"), out > 0, band > 0
+        both = a & b
+        if codes or both.sum() < 500:
+            out = np.where(a, out, add)
+            continue
+        gain = np.clip(out[both].std() / max(float(add[both].std()), 1e-3), 0.5, 2)
+        add = np.maximum((add - add[both].mean()) * gain + out[both].mean(), 1)
+        da, db = (np.minimum(cv2.distanceTransform(m.astype("u1"), cv2.DIST_L2, 5), 2000) for m in (a, b))
+        out = np.where(a | b, (out * da + add * db) / np.maximum(da + db, 1e-3), 0)
+    return np.round(out).astype(bands[0].dtype)
+
+
 def read(items, asset, place, token, scale=1, nearest=False):
-    """Read one band for every scene of a day and lay it on the place's grid."""
+    """Read one band for every scene of a pass and lay it on the place's grid."""
     t, w, h = grid(place)
     t = t * t.scale(scale, scale)
     out = np.zeros((h // scale, w // scale), "u2")
+    bands = [out]
     for f in items:
         a = f["assets"].get(asset)
         if not a:
@@ -141,9 +176,8 @@ def read(items, asset, place, token, scale=1, nearest=False):
                 nodata=0,
             ) as v,
         ):
-            band = v.read(1)
-        out = np.where(out == 0, band, out)
-    return out
+            bands.append(v.read(1))
+    return join(bands, codes=nearest)
 
 
 def clear_share(items, place, source, token, pinned=False):
@@ -192,7 +226,7 @@ def build(place, period, token):
     best = (0.0, None, None)
     days = candidates(place, period)
     tok = token if source == "landsat" else None
-    # Fresh volcanic ash is as bright as cloud, so a person picked that date.
+    # A person picked some days. Fresh volcanic ash is as bright as cloud, and the stories name the other days.
     pin = (place.get("pin") or {}).get(period["id"])
     if pin:
         days = [d for d in days if d[0] == pin]

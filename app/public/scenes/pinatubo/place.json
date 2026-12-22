@@ -41,7 +41,6 @@
    "file": "1990.webp",
    "source": "landsat",
    "photos": [
-    "LT05_L2SP_116049_19890117_02_T1",
     "LT05_L2SP_116050_19890117_02_T1"
    ],
    "date": "1989-01-17",
@@ -64,7 +63,6 @@
    "file": "2001.webp",
    "source": "landsat",
    "photos": [
-    "LE07_L2SP_116049_20020403_02_T1",
     "LE07_L2SP_116050_20020403_02_T1"
    ],
    "date": "2002-04-03",
@@ -76,7 +74,6 @@
    "file": "now.webp",
    "source": "sentinel",
    "photos": [
-    "S2C_50PRB_20251227_0_L2A",
     "S2C_51PTS_20251227_0_L2A"
    ],
    "date": "2025-12-27",
@@ -86,10 +83,10 @@
  ],
  "spy_cover": 1.0,
  "check_2001": {
-  "patches": 150,
+  "patches": 152,
   "median_m": 32,
   "p80_m": 61,
   "wide_median_m": 32,
-  "near_share": 0.5
+  "near_share": 0.51
  }
 }

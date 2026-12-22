@@ -15,7 +15,7 @@ import numpy as np
 from fetch_open import CONFIG, ROOT, grid
 from PIL import Image
 from rasterio.warp import transform
-from register import flatten, match
+from register import flatten, load_strip, match
 
 FRAMES = json.loads((ROOT / "pipeline" / "frames.json").read_text())["places"]
 META = json.loads((ROOT / "data" / "spy" / "corners.json").read_text())
@@ -24,26 +24,43 @@ FEATHER = 60
 CHECK = "2001"  # register.py never fits to this picture
 
 
+def cloud_floor(a, both):
+    """Return the brightness above which a pixel is likely a cloud."""
+    return max(150, np.percentile(a[both], 80) + 25) if both.any() else 255
+
+
 def level(add, base, both):
-    """Give the filler the same brightness and contrast as the main picture."""
+    """Give the filler the brightness and contrast of the main picture, place by place.
+
+    The two cameras looked at different angles, so glint and haze differ from spot
+    to spot. One level for the whole strip would leave a box on the water and a dark
+    hole in the haze. So the slow difference between the strips goes too. Clouds do
+    not count, because they sit at another spot in each view.
+    """
     if both.sum() < 5000:
         return add
     a, b = add[both], base[both]
-    return np.clip((add - a.mean()) / (a.std() + 1e-3) * b.std() + b.mean(), 0, 255)
+    add = np.clip((add - a.mean()) / (a.std() + 1e-3) * b.std() + b.mean(), 0, 255)
+    calm = both & (base < cloud_floor(base, both)) & (add < cloud_floor(add, both))
+    for reach in (120, 40):
+        weight = cv2.GaussianBlur(calm.astype("f4"), (0, 0), reach)
+        gap = cv2.GaussianBlur(np.where(calm, base - add, 0).astype("f4"), (0, 0), reach)
+        add = add + gap / (weight + 0.03)
+    return np.clip(add, 0, 255)
 
 
 def look_under_clouds(base, img, both):
     """Swap in the other camera's view where the main one shows a cloud.
 
     The satellite looked forward and back, so a cloud hides a different patch of
-    ground in each view. Both views are real photos from the same pass.
+    ground in each view. Both views are real photos from the same pass. A swap never
+    makes a pixel brighter, because that would bring in a cloud from the other view.
     """
-    bright = np.percentile(base[both], 80) if both.any() else 255
-    cloud = both & (base > max(150, bright + 25)) & (base - img > 30)
+    cloud = both & (base > cloud_floor(base, both)) & (base - img > 30)
     cloud = cv2.morphologyEx(cloud.astype("u1"), cv2.MORPH_OPEN, np.ones((5, 5), "u1"))
     cloud = cv2.dilate(cloud, np.ones((13, 13), "u1")) * both
     w = cv2.GaussianBlur(cloud.astype("f4"), (0, 0), 4) * both
-    return base * (1 - w) + img * w, float(cloud.mean())
+    return base * (1 - w) + np.minimum(img, base) * w, float(cloud.mean())
 
 
 def even(a, seen):
@@ -61,8 +78,7 @@ def merge(place):
     used = []
     for frame in FRAMES[place]:
         report = json.loads((folder / f"{frame}.json").read_text())
-        img = np.asarray(Image.open(folder / f"{frame}.png")).astype("f4")
-        ok = np.asarray(Image.open(folder / f"{frame}-seen.png")) > 0
+        img, ok = load_strip(folder, frame)
         if base is None:
             base, seen = img, ok
             used.append(report)
@@ -70,10 +86,11 @@ def merge(place):
         if META[frame]["date"][:4] != META[used[0]["frame"]]["date"][:4]:
             continue
         img = level(img, base, ok & seen)
-        base, swapped = look_under_clouds(base, img, ok & seen)
+        clearer, swapped = look_under_clouds(base, img, ok & seen)
         gain = ok & ~seen
         if gain.mean() < 0.001 and swapped < 0.002:
             continue
+        base = clearer
         inner = cv2.distanceTransform(seen.astype("u1"), cv2.DIST_L2, 5)
         w = np.where(ok, np.clip(inner / FEATHER, 0, 1), 1) * seen
         base = np.where(seen | ok, base * w + img * (1 - w), 0)
@@ -82,10 +99,11 @@ def merge(place):
     return base, seen, used
 
 
-def tone(a, seen):
-    lo, hi = np.percentile(a[seen], (0.5, 99.5))
+def tone(a, seen, soft=False):
+    """Stretch the contrast. The soft stretch is for a place with bright hills, which would turn white."""
+    lo, hi = np.percentile(a[seen], (0.5, 99.9 if soft else 99.5))
     z = (np.clip((a - lo) / (hi - lo), 0, 1) * 255).astype("u1")
-    z = cv2.createCLAHE(clipLimit=1.7, tileGridSize=(5, 4)).apply(z)
+    z = cv2.createCLAHE(clipLimit=1.3 if soft else 1.7, tileGridSize=(5, 4)).apply(z)
     return np.where(seen, z, 0).astype("u1")
 
 
@@ -136,7 +154,7 @@ def main():
         if want and pid not in want:
             continue
         base, seen, used = merge(pid)
-        pic = tone(even(base, seen), seen)
+        pic = tone(even(base, seen), seen, place.get("soft", False))
         out = SITE / pid
         out.mkdir(parents=True, exist_ok=True)
         Image.fromarray(pic).save(out / "then.webp", quality=80, method=6)

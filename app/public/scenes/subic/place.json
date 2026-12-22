@@ -73,22 +73,19 @@
    "file": "now.webp",
    "source": "sentinel",
    "photos": [
-    "S2A_50PRB_20261117_1_L2A",
-    "S2A_51PTS_20261117_1_L2A",
-    "S2B_50PRB_20261117_0_L2A",
-    "S2B_51PTS_20261117_0_L2A"
+    "S2B_50PRB_20261117_0_L2A"
    ],
    "date": "2026-11-17",
-   "satellite": "sentinel-2a",
+   "satellite": "sentinel-2b",
    "native_m": 10
   }
  ],
  "spy_cover": 1.0,
  "check_2001": {
-  "patches": 641,
+  "patches": 659,
   "median_m": 22,
   "p80_m": 36,
   "wide_median_m": 22,
-  "near_share": 0.83
+  "near_share": 0.84
  }
 }
