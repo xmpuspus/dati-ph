@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { drawMap, spotToBox, type Shapes } from "../src/lib/map";
+import type { Scene } from "../src/types";
 
 const PLACES = ["pinatubo", "manila", "subic", "taal", "bulacan"];
 
@@ -87,6 +89,36 @@ test("a visitor plays the daily game to the end, and the result stays after a re
   await page.reload();
   await expect(page.locator(".tries")).toHaveText(shown.replace(/\n/g, ""), { useInnerText: false });
   expect(bad).toEqual([]);
+});
+
+test("a pin on the right spot wins and opens today's picture", async ({ page }) => {
+  await page.goto("/saan-ito");
+  const src = (await page.locator(".film img").getAttribute("src"))!;
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const shapes = (await (await page.request.get("/game/provinces.json")).json()) as Shapes;
+  const scene = scenes.find((s) => src.includes(s.id))!;
+  const map = page.locator(".guessmap svg");
+  await map.scrollIntoViewIfNeeded();
+  const box = (await map.boundingBox())!;
+  await map.click({ position: spotToBox(scene, drawMap(shapes).project, box) });
+  await page.getByRole("button", { name: "Guess here (1 of 5)" }).click();
+  await expect(page.locator(".tries .hit")).toContainText("You found it");
+  await expect(page.locator(".result h2")).toHaveText(scene.label);
+  if (scene.today) {
+    await expect(page.locator(".puzzle .shot")).toHaveCount(2);
+    await expect(page.locator(".puzzle .developing")).toHaveCount(0);
+    await expect(page.locator(".puzzle .tag.right b")).toHaveText(scene.today.date.slice(0, 4));
+  }
+});
+
+test("the page does not give the answer away before the game ends", async ({ page }) => {
+  await page.goto("/saan-ito");
+  const src = (await page.locator(".film img").getAttribute("src"))!;
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const scene = scenes.find((s) => src.includes(s.id))!;
+  const text = await page.locator("body").innerText();
+  for (const secret of [scene.label, scene.town, scene.hint]) expect(text).not.toContain(secret);
+  await expect(page.locator(".film img")).toHaveAttribute("alt", "The mystery place, seen from space");
 });
 
 for (const path of ["/", "/saan-ito", "/about"]) {

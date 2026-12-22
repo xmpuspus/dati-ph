@@ -1,10 +1,6 @@
-import { geoMercator, geoPath } from "d3-geo";
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { feature, mesh } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
 import type { Spot } from "../lib/game";
-
-export type Shapes = Topology<{ provinces: GeometryCollection<{ name: string }> }>;
+import { boxToMap, drawMap, MAP, type Shapes } from "../lib/map";
 
 type Props = {
   shapes: Shapes;
@@ -14,39 +10,20 @@ type Props = {
   onPin: (s: Spot) => void;
 };
 
-const W = 460;
-const H = 720;
+const { w: W, h: H } = MAP;
 
 export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
-
-  const { path, borders, project } = useMemo(() => {
-    const land = feature(shapes, shapes.objects.provinces);
-    const project = geoMercator().fitExtent(
-      [
-        [14, 14],
-        [W - 14, H - 14],
-      ],
-      land,
-    );
-    const draw = geoPath(project);
-    return {
-      project,
-      path: draw(land) ?? "",
-      borders: draw(mesh(shapes, shapes.objects.provinces, (a, b) => a !== b)) ?? "",
-    };
-  }, [shapes]);
+  const { project, land, borders } = useMemo(() => drawMap(shapes), [shapes]);
 
   const at = (s: Spot) => project([s.lon, s.lat])!;
 
   const place = (e: PointerEvent<SVGSVGElement>) => {
     const r = svg.current!.getBoundingClientRect();
-    const k = Math.min(r.width / W, r.height / H);
-    const x = (e.clientX - r.left - (r.width - W * k) / 2) / k;
-    const y = (e.clientY - r.top - (r.height - H * k) / 2) / k;
-    const spot = project.invert!([(x - zoom.x) / zoom.k, (y - zoom.y) / zoom.k]);
+    const p = boxToMap({ x: e.clientX - r.left, y: e.clientY - r.top }, r);
+    const spot = project.invert!([(p.x - zoom.x) / zoom.k, (p.y - zoom.y) / zoom.k]);
     if (spot) onPin({ lon: spot[0], lat: spot[1] });
   };
 
@@ -90,7 +67,7 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
         }}
       >
         <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
-          <path className="land" d={path} />
+          <path className="land" d={land} />
           <path className="borders" d={borders} strokeWidth={0.6 * size} />
           {past.map((s, i) => {
             const [x, y] = at(s);

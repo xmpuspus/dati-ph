@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { longDate } from "../lib/dates";
 import { bearing, dayNumber, distanceKm, grade, order, shareText, TRIES, WIN_KM, type Spot } from "../lib/game";
+import type { Shapes } from "../lib/map";
 import type { Scene } from "../types";
-import { GuessMap, type Shapes } from "./GuessMap";
+import { GuessMap } from "./GuessMap";
 import { Viewer } from "./Viewer";
 
 const KEY = "dati-saan-ito";

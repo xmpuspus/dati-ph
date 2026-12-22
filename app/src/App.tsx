@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About";
 import { Game } from "./components/Game";
-import type { Shapes } from "./components/GuessMap";
 import { PlacePage } from "./components/PlacePage";
+import type { Shapes } from "./lib/map";
 import type { Place, Scene, Story } from "./types";
 
 type Data = { places: Place[]; stories: Story[] };
