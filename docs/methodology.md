@@ -12,7 +12,9 @@ All pictures of a place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 
 
 ## Open pictures
 
-`pipeline/fetch_open.py` picks one day for each period. It uses only scenes that cover the whole box. If the script cannot read a scene, it stops with an error and keeps the earlier files.
+`pipeline/fetch_open.py` picks one day and one satellite for each period. It uses only scenes that cover the whole box. If the script cannot read any clear scene, it stops with an error.
+
+If one tile does not cover the box, the script adds the tile beside it. The second tile takes the brightness of the first and fades in across the overlap. This hides the edge between them.
 
 - Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
 - The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
