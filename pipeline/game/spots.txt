@@ -235,3 +235,4 @@ sarangani|125.47|5.40
 glan|125.20|5.82
 lake_buluan|124.82|6.65
 kalamansig|124.05|6.55
+digos_south|125.37|6.69

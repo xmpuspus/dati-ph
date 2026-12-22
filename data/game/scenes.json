@@ -1,8 +1,8 @@
 [
  {
   "id": "g001",
-  "lon": 124.34408,
-  "lat": 6.15305,
+  "lon": 124.36211,
+  "lat": 6.13492,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Sultan Kudarat",
@@ -11,7 +11,9 @@
   "hint": "Mountains and a few flat fields face the open southern sea.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A018",
-  "error_m": 34.5
+  "error_m": 33.0,
+  "offset_m": 45,
+  "blocks": 3
  },
  {
   "id": "g002",
@@ -25,21 +27,25 @@
   "hint": "A river makes tight loops just behind a gulf beach.",
   "difficulty": 2,
   "source_photo": "D3C1218-401675A024",
-  "error_m": 19.2
+  "error_m": 19.2,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g003",
-  "lon": 121.07001,
-  "lat": 14.72003,
-  "date": "1984-02-21",
+  "lon": 121.06255,
+  "lat": 14.72358,
+  "date": "1979-07-11",
   "island_group": "Luzon",
   "province": "Metro Manila",
   "town": "Quezon City",
   "place": "La Mesa reservoir",
   "hint": "A branching lake sits in a patch of forest near a big city.",
   "difficulty": 2,
-  "source_photo": "D3C1218-401686F033",
-  "error_m": 17.3
+  "source_photo": "D3C1215-300958F030",
+  "error_m": 25.7,
+  "offset_m": 0,
+  "blocks": 3
  },
  {
   "id": "g004",
@@ -54,7 +60,9 @@
   "difficulty": 3,
   "source_photo": "D3C1218-401675F029",
   "error_m": 22.3,
-  "source": "https://pubs.usgs.gov/fs/1997/fs113-97/"
+  "source": "https://pubs.usgs.gov/fs/1997/fs113-97/",
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g005",
@@ -68,7 +76,9 @@
   "hint": "A crowded hook of land reaches out into a calm bay.",
   "difficulty": 1,
   "source_photo": "D3C1218-401686A035",
-  "error_m": 25.5
+  "error_m": 25.5,
+  "offset_m": 0,
+  "blocks": 3
  },
  {
   "id": "g006",
@@ -82,7 +92,9 @@
   "hint": "A half-moon bay on the north coast takes in a bright river.",
   "difficulty": 2,
   "source_photo": "D3C1215-100136F024",
-  "error_m": 21.6
+  "error_m": 21.6,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g007",
@@ -96,7 +108,9 @@
   "hint": "Fish ponds and narrow inlets cut into a northern gulf shore.",
   "difficulty": 2,
   "source_photo": "D3C1218-301143F021",
-  "error_m": 15.3
+  "error_m": 15.3,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g008",
@@ -110,7 +124,9 @@
   "hint": "A peninsula pushes deep into a large lake.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F032",
-  "error_m": 37.0
+  "error_m": 31.1,
+  "offset_m": 0,
+  "blocks": 3
  },
  {
   "id": "g009",
@@ -124,7 +140,9 @@
   "hint": "A deep bay ends in a small curved beach.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F044",
-  "error_m": 22.7
+  "error_m": 22.7,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g010",
@@ -138,7 +156,9 @@
   "hint": "A ragged coast breaks into many points and islets.",
   "difficulty": 3,
   "source_photo": "D3C1215-100137F012",
-  "error_m": 27.6
+  "error_m": 27.6,
+  "offset_m": 20,
+  "blocks": 3
  },
  {
   "id": "g011",
@@ -152,7 +172,9 @@
   "hint": "A road crosses flat farm fields beside a western shore.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F034",
-  "error_m": 26.9
+  "error_m": 26.9,
+  "offset_m": 20,
+  "blocks": 3
  },
  {
   "id": "g012",
@@ -166,7 +188,9 @@
   "hint": "The straight lines in the water are fish pens.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686A035",
-  "error_m": 17.7
+  "error_m": 17.7,
+  "offset_m": 20,
+  "blocks": 5
  },
  {
   "id": "g013",
@@ -180,7 +204,9 @@
   "hint": "A sheltered cove lies at the tip of a mountain peninsula.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686F035",
-  "error_m": 20.2
+  "error_m": 20.2,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g014",
@@ -194,12 +220,14 @@
   "hint": "A small river makes tight curls before it reaches the sea.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F006",
-  "error_m": 17.4
+  "error_m": 17.4,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g015",
-  "lon": 121.23012,
-  "lat": 14.16557,
+  "lon": 121.23377,
+  "lat": 14.17283,
   "date": "1979-07-11",
   "island_group": "Luzon",
   "province": "Laguna",
@@ -208,12 +236,14 @@
   "hint": "Look for a tiny, perfectly round lake beside a bigger one.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F033",
-  "error_m": 35.2
+  "error_m": 35.2,
+  "offset_m": 20,
+  "blocks": 3
  },
  {
   "id": "g016",
-  "lon": 121.44996,
-  "lat": 14.42,
+  "lon": 121.44988,
+  "lat": 14.43085,
   "date": "1979-07-11",
   "island_group": "Luzon",
   "province": "Laguna",
@@ -222,7 +252,9 @@
   "hint": "Flat fields meet the end of a lake between dark hills.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958A032",
-  "error_m": 25.6
+  "error_m": 25.0,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g017",
@@ -237,22 +269,25 @@
   "difficulty": 3,
   "source_photo": "D3C1218-401675F022",
   "error_m": 29.5,
-  "source": "https://en.wikipedia.org/wiki/San_Roque_Dam_(Philippines)"
+  "source": "https://en.wikipedia.org/wiki/San_Roque_Dam_(Philippines)",
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g018",
-  "lon": 121.64016,
-  "lat": 18.33829,
-  "date": "1984-02-21",
+  "lon": 121.01996,
+  "lat": 14.07997,
+  "date": "1979-07-11",
   "island_group": "Luzon",
-  "province": "Cagayan",
-  "town": "Aparri",
-  "place": "Cagayan River mouth at Aparri",
-  "hint": "The country's longest river meets the sea on the north coast.",
+  "province": "Batangas",
+  "town": "Talisay",
+  "place": "North shore of Taal Lake",
+  "hint": "A dark lake with a scalloped shore lies below a long ridge.",
   "difficulty": 2,
-  "source_photo": "D3C1218-401686F008",
-  "error_m": 50.2,
-  "source": "https://en.wikipedia.org/wiki/Cagayan_River"
+  "source_photo": "D3C1215-300958F034",
+  "error_m": 22.9,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g019",
@@ -266,7 +301,9 @@
   "hint": "One lake lies close behind a wide sandy coast.",
   "difficulty": 2,
   "source_photo": "D3C1217-401517F004",
-  "error_m": 21.5
+  "error_m": 21.5,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g020",
@@ -280,7 +317,9 @@
   "hint": "A looping river crosses a flat plain to a curved eastern shore.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F023",
-  "error_m": 22.6
+  "error_m": 22.6,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g021",
@@ -294,7 +333,9 @@
   "hint": "A narrow strait separates an island from a pointed peninsula.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958A037",
-  "error_m": 23.9
+  "error_m": 23.9,
+  "offset_m": 45,
+  "blocks": 5
  },
  {
   "id": "g022",
@@ -308,21 +349,25 @@
   "hint": "A small island narrows to a thin tail beside a strait.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F045",
-  "error_m": 31.4
+  "error_m": 31.4,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g023",
-  "lon": 125.75001,
-  "lat": 7.07004,
+  "lon": 125.76823,
+  "lat": 7.09162,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Davao del Norte",
   "town": "Samal",
-  "place": "Pakiputan Strait between Davao and Samal",
-  "hint": "A narrow sea channel runs between a city and an island.",
-  "difficulty": 1,
+  "place": "East coast of Samal Island",
+  "hint": "A wavy coast runs north to south beside open sea.",
+  "difficulty": 3,
   "source_photo": "D3C1217-401890A011",
-  "error_m": 47.0
+  "error_m": 18.4,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g024",
@@ -336,21 +381,25 @@
   "hint": "Islands and reefs shelter a bay on a western coast.",
   "difficulty": 2,
   "source_photo": "D3C1218-401675A027",
-  "error_m": 19.3
+  "error_m": 19.3,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g025",
-  "lon": 125.3599,
-  "lat": 6.7355,
+  "lon": 125.34106,
+  "lat": 6.69013,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Davao del Sur",
-  "town": "Digos",
-  "place": "Digos and the Davao Gulf shore",
-  "hint": "Straight plantation roads make a grid beside a gulf.",
+  "town": "Hagonoy",
+  "place": "Farm plain near Hagonoy on the Davao Gulf",
+  "hint": "A winding river crosses a grid of farm roads beside a gulf.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A014",
-  "error_m": 37.2
+  "error_m": 21.6,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g026",
@@ -364,12 +413,14 @@
   "hint": "A hooked point shelters a harbor town below long ridges.",
   "difficulty": 1,
   "source_photo": "D3C1218-401675A020",
-  "error_m": 19.2
+  "error_m": 19.2,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g027",
-  "lon": 125.14469,
-  "lat": 6.1065,
+  "lon": 125.15186,
+  "lat": 6.09201,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "South Cotabato",
@@ -378,7 +429,9 @@
   "hint": "A planned grid of streets meets the head of a long bay.",
   "difficulty": 1,
   "source_photo": "D3C1217-401890A018",
-  "error_m": 42.9
+  "error_m": 22.6,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g028",
@@ -392,7 +445,9 @@
   "hint": "A flat northern coast with a river, a road and a small cape.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F038",
-  "error_m": 21.2
+  "error_m": 21.2,
+  "offset_m": 0,
+  "blocks": 4
  },
  {
   "id": "g029",
@@ -406,12 +461,14 @@
   "hint": "Mountains drop to a curved bay on the Pacific side.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958A026",
-  "error_m": 24.7
+  "error_m": 24.7,
+  "offset_m": 0,
+  "blocks": 3
  },
  {
   "id": "g030",
-  "lon": 120.98,
-  "lat": 17.09004,
+  "lon": 120.97813,
+  "lat": 17.08894,
   "date": "1984-02-21",
   "island_group": "Luzon",
   "province": "Mountain Province",
@@ -420,7 +477,9 @@
   "hint": "A town sits where a river cuts deep through high mountains.",
   "difficulty": 3,
   "source_photo": "D3C1218-401686F017",
-  "error_m": 30.7
+  "error_m": 30.9,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g031",
@@ -434,7 +493,9 @@
   "hint": "Only a scalloped coastline and dark sea. Which gulf is this?",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A009",
-  "error_m": 31.8
+  "error_m": 31.8,
+  "offset_m": 20,
+  "blocks": 3
  },
  {
   "id": "g032",
@@ -448,7 +509,9 @@
   "hint": "A long island with a reef edge ends in a blunt southern tip.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A011",
-  "error_m": 50.9
+  "error_m": 50.9,
+  "offset_m": 71,
+  "blocks": 4
  },
  {
   "id": "g033",
@@ -462,7 +525,9 @@
   "hint": "Two round shallow bays on a long island's western side.",
   "difficulty": 3,
   "source_photo": "D3C1218-401653A016",
-  "error_m": 29.0
+  "error_m": 29.0,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g034",
@@ -476,7 +541,9 @@
   "hint": "A large, long lake with farm land on its western side.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F039",
-  "error_m": 20.1
+  "error_m": 20.1,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g035",
@@ -490,7 +557,9 @@
   "hint": "A wide round bay with ships close to a busy shore.",
   "difficulty": 1,
   "source_photo": "D3C1215-300958F036",
-  "error_m": 18.7
+  "error_m": 18.7,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g036",
@@ -504,7 +573,9 @@
   "hint": "A dam lake fills a narrow valley between steep ridges.",
   "difficulty": 3,
   "source_photo": "D3C1218-401675A021",
-  "error_m": 29.6
+  "error_m": 29.6,
+  "offset_m": 67,
+  "blocks": 6
  },
  {
   "id": "g037",
@@ -518,7 +589,9 @@
   "hint": "A winding river comes down from hills to a sheltered shore.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A019",
-  "error_m": 32.8
+  "error_m": 32.8,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g038",
@@ -532,7 +605,9 @@
   "hint": "A river reaches a straight beach on the Pacific side.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F029",
-  "error_m": 23.6
+  "error_m": 23.6,
+  "offset_m": 0,
+  "blocks": 3
  },
  {
   "id": "g039",
@@ -546,21 +621,25 @@
   "hint": "A ragged dam lake feeds a river that winds through hills.",
   "difficulty": 3,
   "source_photo": "D3C1218-401686A032",
-  "error_m": 23.7
+  "error_m": 23.7,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g040",
-  "lon": 124.66181,
-  "lat": 8.48991,
+  "lon": 124.62552,
+  "lat": 8.49729,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Misamis Oriental",
   "town": "Cagayan de Oro",
-  "place": "Cagayan de Oro and its plateau",
-  "hint": "Deep gullies cut a flat plateau that ends at a bay.",
+  "place": "Cagayan de Oro and its river mouth",
+  "hint": "A river pushes muddy water into a bay beside a busy town.",
   "difficulty": 2,
   "source_photo": "D3C1217-401890A003",
-  "error_m": 58.8
+  "error_m": 20.0,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g041",
@@ -574,7 +653,9 @@
   "hint": "A long lagoon lies just behind a straight northern beach.",
   "difficulty": 3,
   "source_photo": "D3C1218-401686A009",
-  "error_m": 22.5
+  "error_m": 22.5,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g042",
@@ -588,21 +669,25 @@
   "hint": "A tadpole-shaped island guards the mouth of a great bay.",
   "difficulty": 1,
   "source_photo": "D3C1218-401686A036",
-  "error_m": 29.8
+  "error_m": 29.8,
+  "offset_m": 0,
+  "blocks": 5
  },
  {
   "id": "g043",
-  "lon": 125.33019,
-  "lat": 5.87397,
+  "lon": 125.31214,
+  "lat": 5.87404,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Sarangani",
   "town": "Malapatan",
-  "place": "East side of Sarangani Bay",
-  "hint": "Rough mountains rise straight from a curved bay.",
+  "place": "Mountains east of Sarangani Bay",
+  "hint": "Steep, crumpled ridges and narrow river valleys fill the view.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A019",
-  "error_m": 39.9
+  "error_m": 22.0,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g044",
@@ -616,7 +701,9 @@
   "hint": "A river pushes a delta out into a large lake.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F032",
-  "error_m": 24.1
+  "error_m": 24.1,
+  "offset_m": 0,
+  "blocks": 4
  },
  {
   "id": "g045",
@@ -630,7 +717,9 @@
   "hint": "An island sits just off the far north-east tip of a main island.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958A006",
-  "error_m": 16.9
+  "error_m": 16.9,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g046",
@@ -644,7 +733,9 @@
   "hint": "Wide sandy rivers wind through farm land in a big valley.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F014",
-  "error_m": 22.6
+  "error_m": 22.6,
+  "offset_m": 20,
+  "blocks": 7
  },
  {
   "id": "g047",
@@ -658,7 +749,9 @@
   "hint": "A naval base with docks and a runway built out into a bay.",
   "difficulty": 1,
   "source_photo": "D3C1218-401675F031",
-  "error_m": 21.4
+  "error_m": 21.4,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g048",
@@ -672,7 +765,9 @@
   "hint": "A runway lies beside a braided river near a sandy western coast.",
   "difficulty": 2,
   "source_photo": "D3C1218-401675A010",
-  "error_m": 13.0
+  "error_m": 13.0,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g049",
@@ -686,7 +781,9 @@
   "hint": "A volcano island with its own lake sits inside a bigger lake.",
   "difficulty": 1,
   "source_photo": "D3C1215-300958F034",
-  "error_m": 30.5
+  "error_m": 30.5,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g050",
@@ -700,12 +797,14 @@
   "hint": "A thin river twists through a wide forested basin.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A003",
-  "error_m": 37.8
+  "error_m": 24.3,
+  "offset_m": 20,
+  "blocks": 3
  },
  {
   "id": "g051",
-  "lon": 124.70724,
-  "lat": 6.22001,
+  "lon": 124.70008,
+  "lat": 6.24173,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "South Cotabato",
@@ -714,21 +813,25 @@
   "hint": "Small upland lakes lie among farms and hills.",
   "difficulty": 2,
   "source_photo": "D3C1217-401890A017",
-  "error_m": 36.3
+  "error_m": 28.4,
+  "offset_m": 10,
+  "blocks": 4
  },
  {
   "id": "g052",
-  "lon": 126.22002,
-  "lat": 6.9572,
+  "lon": 126.22005,
+  "lat": 6.96082,
   "date": "1982-11-01",
   "island_group": "Mindanao",
   "province": "Davao Oriental",
   "town": "Mati",
-  "place": "Farm land near Mati",
-  "hint": "Square farm plots and a pale river fill a south-eastern lowland.",
-  "difficulty": 3,
+  "place": "Mati and the head of Pujada Bay",
+  "hint": "A deep, rounded bay is cut into a hilly south-eastern coast.",
+  "difficulty": 2,
   "source_photo": "D3C1217-401890A012",
-  "error_m": 43.8
+  "error_m": 23.6,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g053",
@@ -742,7 +845,9 @@
   "hint": "A new dam holds back a large lake with many small arms.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686A019",
-  "error_m": 21.1
+  "error_m": 21.1,
+  "offset_m": 10,
+  "blocks": 8
  },
  {
   "id": "g054",
@@ -756,7 +861,9 @@
   "hint": "A river splits into many channels before it meets the sea.",
   "difficulty": 2,
   "source_photo": "D3C1218-301143F012",
-  "error_m": 21.9
+  "error_m": 21.9,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g055",
@@ -770,7 +877,9 @@
   "hint": "A broad river of sand and water crosses a farming valley.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F016",
-  "error_m": 27.6
+  "error_m": 27.6,
+  "offset_m": 0,
+  "blocks": 4
  },
  {
   "id": "g056",
@@ -784,7 +893,9 @@
   "hint": "A very large river makes sharp bends around a city.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F012",
-  "error_m": 22.1
+  "error_m": 22.1,
+  "offset_m": 0,
+  "blocks": 9
  },
  {
   "id": "g057",
@@ -798,7 +909,9 @@
   "hint": "A shallow reef shore curves along a long western island.",
   "difficulty": 3,
   "source_photo": "D3C1218-401653A019",
-  "error_m": 17.6
+  "error_m": 17.6,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g058",
@@ -812,7 +925,9 @@
   "hint": "A river snakes through bare hills into a big dam lake.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686A026",
-  "error_m": 22.3
+  "error_m": 22.3,
+  "offset_m": 0,
+  "blocks": 8
  },
  {
   "id": "g059",
@@ -826,7 +941,9 @@
   "hint": "A small town has an airstrip right along the shore.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958A045",
-  "error_m": 26.8
+  "error_m": 26.8,
+  "offset_m": 0,
+  "blocks": 7
  },
  {
   "id": "g060",
@@ -840,6 +957,8 @@
   "hint": "A sandy river runs past a town in the middle of rice plains.",
   "difficulty": 3,
   "source_photo": "D3C1218-401675A027",
-  "error_m": 21.4
+  "error_m": 21.4,
+  "offset_m": 0,
+  "blocks": 3
  }
 ]

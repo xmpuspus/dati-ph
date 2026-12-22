@@ -5,10 +5,13 @@ import re
 import sys
 from pathlib import Path
 
+import cv2
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import align
+import check
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "data" / "game"
@@ -20,6 +23,27 @@ FIELDS = ["id", "lon", "lat", "date", "province", "town", "place", "hint", "diff
 def test_sixty_unique_ids_with_all_fields():
     assert len({s["id"] for s in SCENES}) == len(SCENES) == 60
     assert all(s.get(k) not in (None, "") for s in SCENES for k in FIELDS)
+
+
+def test_every_photo_is_where_its_coordinates_say():
+    for s in SCENES:
+        assert s["blocks"] >= check.MIN_BLOCKS, s["id"]
+        assert s["offset_m"] is not None and s["offset_m"] <= check.MAX_OFFSET_M, s["id"]
+
+
+def test_the_check_tells_a_true_place_from_a_wrong_one(tmp_path, monkeypatch):
+    ground = np.random.default_rng(3).integers(0, 255, (172, 230)).astype("u1")
+    ground = cv2.resize(ground, (1840, 1380), interpolation=cv2.INTER_CUBIC)
+    spot = {"id": "spot", "lon": 121.0, "lat": 14.0}
+    (tmp_path / "spot").mkdir()
+    Image.fromarray(ground).save(tmp_path / "spot" / "1990.png")
+    monkeypatch.setattr(check.fetch_open, "OUT", tmp_path)
+    true = check.measure(ground[240:1140, 320:1520], spot, 121.0, 14.0)
+    assert check.passes(true) and true["offset_m"] <= 20
+    moved = check.measure(ground[240:1140, 520:1720], spot, 121.0, 14.0)
+    assert not check.passes(moved) and abs(moved["offset_m"] - 2000) <= 40
+    other = np.random.default_rng(4).integers(0, 255, (113, 150)).astype("u1")
+    assert not check.passes(check.measure(cv2.resize(other, (1200, 900)), spot, 121.0, 14.0))
 
 
 def test_coordinates_are_inside_the_philippines():

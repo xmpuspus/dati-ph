@@ -38,7 +38,7 @@ tarlac|Luzon|Tarlac|Tarlac City|Tarlac City and river|A sandy river runs past a 
 tuguegarao|Luzon|Cagayan|Tuguegarao|Cagayan River bends at Tuguegarao|A very large river makes sharp bends around a city.|2
 ilin|Luzon|Occidental Mindoro|San Jose|Ilin Island|A small island narrows to a thin tail beside a strait.|3
 los_banos|Luzon|Laguna|Los Banos|Los Banos and Tadlac crater lake|Look for a tiny, perfectly round lake beside a bigger one.|2
-aparri|Luzon|Cagayan|Aparri|Cagayan River mouth at Aparri|The country's longest river meets the sea on the north coast.|2
+taal_lake_north|Luzon|Batangas|Talisay|North shore of Taal Lake|A dark lake with a scalloped shore lies below a long ridge.|2
 brookes_point|Luzon|Palawan|Brooke's Point|Brooke's Point coast|A shallow reef shore curves along a long western island.|3
 mariveles|Luzon|Bataan|Mariveles|Mariveles harbor|A sheltered cove lies at the tip of a mountain peninsula.|2
 la_mesa|Luzon|Metro Manila|Quezon City|La Mesa reservoir|A branching lake sits in a patch of forest near a big city.|2
@@ -46,13 +46,13 @@ dingalan|Luzon|Aurora|Dingalan|Dingalan Bay|Mountains drop to a curved bay on th
 cauayan|Luzon|Isabela|Cauayan|Cagayan River near Cauayan|A broad river of sand and water crosses a farming valley.|3
 siniloan|Luzon|Laguna|Siniloan|Siniloan at the north end of Laguna de Bay|Flat fields meet the end of a lake between dark hills.|3
 jalajala|Luzon|Rizal|Jalajala|Jalajala peninsula|A peninsula pushes deep into a large lake.|2
-cagayan_de_oro|Mindanao|Misamis Oriental|Cagayan de Oro|Cagayan de Oro and its plateau|Deep gullies cut a flat plateau that ends at a bay.|2
-mati|Mindanao|Davao Oriental|Mati|Farm land near Mati|Square farm plots and a pale river fill a south-eastern lowland.|3
-digos|Mindanao|Davao del Sur|Digos|Digos and the Davao Gulf shore|Straight plantation roads make a grid beside a gulf.|3
+cagayan_de_oro|Mindanao|Misamis Oriental|Cagayan de Oro|Cagayan de Oro and its river mouth|A river pushes muddy water into a bay beside a busy town.|2
+mati|Mindanao|Davao Oriental|Mati|Mati and the head of Pujada Bay|A deep, rounded bay is cut into a hilly south-eastern coast.|2
+digos_south|Mindanao|Davao del Sur|Hagonoy|Farm plain near Hagonoy on the Davao Gulf|A winding river crosses a grid of farm roads beside a gulf.|3
 general_santos|Mindanao|South Cotabato|General Santos|General Santos City|A planned grid of streets meets the head of a long bay.|1
 glan|Mindanao|Sarangani|Glan|Glan River and coast|A winding river comes down from hills to a sheltered shore.|3
-samal|Mindanao|Davao del Norte|Samal|Pakiputan Strait between Davao and Samal|A narrow sea channel runs between a city and an island.|1
-south04|Mindanao|Sarangani|Malapatan|East side of Sarangani Bay|Rough mountains rise straight from a curved bay.|3
+samal|Mindanao|Davao del Norte|Samal|East coast of Samal Island|A wavy coast runs north to south beside open sea.|3
+south04|Mindanao|Sarangani|Malapatan|Mountains east of Sarangani Bay|Steep, crumpled ridges and narrow river valleys fill the view.|3
 south17|Mindanao|Maguindanao del Norte|Parang|Bongo Island in the Moro Gulf|A long island with a reef edge ends in a blunt southern tip.|3
 south43|Mindanao|Sultan Kudarat|Palimbang|Coast near the Kraan River|Mountains and a few flat fields face the open southern sea.|3
 illana_bay|Mindanao|Lanao del Sur|Picong|North-east shore of Illana Bay|Only a scalloped coastline and dark sea. Which gulf is this?|3
