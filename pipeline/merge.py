@@ -155,6 +155,9 @@ def main():
             continue
         base, seen, used = merge(pid)
         pic = tone(even(base, seen), seen, place.get("soft", False))
+        check = leftover(pic, pid)
+        if check is None:
+            sys.exit(f"{pid}: too few patches match the {CHECK} picture, so nothing shows how well the photo is placed")
         out = SITE / pid
         out.mkdir(parents=True, exist_ok=True)
         Image.fromarray(pic).save(out / "then.webp", quality=80, method=6)
@@ -177,7 +180,6 @@ def main():
             stops.append(
                 {"id": row["period"], "file": f"{row['period']}.webp", "source": source, "photos": row["scenes"], **keep}
             )
-        check = leftover(pic, pid)
         info = {
             "id": pid,
             "name": place["name"],

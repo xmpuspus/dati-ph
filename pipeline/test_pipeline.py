@@ -428,6 +428,30 @@ def test_a_recent_picture_of_another_spot_is_not_reused(tmp_path, monkeypatch):
     assert [p["lat"] for p in asked] == [9.0]
 
 
+@pytest.mark.parametrize("bad", [{"offset_m": 200, "blocks": 9}, {"offset_m": 10, "blocks": 2}, {"offset_m": None, "blocks": 0}])
+def test_the_site_refuses_a_game_photo_that_failed_its_check(bad, tmp_path, monkeypatch):
+    monkeypatch.setattr(game_today, "RAW", tmp_path)
+    monkeypatch.setattr(game_today, "SITE", tmp_path / "site")
+    (tmp_path / "scenes.json").write_text(json.dumps([{"id": "g001", "lon": 121.0, "lat": 14.0, **bad}]))
+    monkeypatch.setattr(game_today, "today", lambda scene: None)
+    monkeypatch.setattr("sys.argv", ["game_today.py"])
+    with pytest.raises(SystemExit, match="g001"):
+        game_today.main()
+    assert not (tmp_path / "site" / "scenes.json").exists()
+
+
+def test_a_place_without_an_accuracy_check_does_not_publish(tmp_path, monkeypatch):
+    monkeypatch.setattr(merge, "SITE", tmp_path)
+    monkeypatch.setattr(merge, "leftover", lambda pic, place: None)
+    monkeypatch.setattr("sys.argv", ["merge.py", "taal"])
+    size = (CONFIG["height"], CONFIG["width"])
+    strip = [{"frame": "D3C1215-300958F034"}]
+    monkeypatch.setattr(merge, "merge", lambda place: (np.random.default_rng(1).random(size) * 200, np.ones(size, bool), strip))
+    with pytest.raises(SystemExit, match="taal"):
+        merge.main()
+    assert not list(tmp_path.rglob("*.webp"))
+
+
 def test_index_row_keeps_public_facts_only():
     names = [f"{c} Corner {a} dec" for c in ("NW", "NE", "SE", "SW") for a in ("Long", "Lat")]
     meta = [{"fieldName": n, "value": "12.3456"} for n in names] + [{"fieldName": "Acquisition Date", "value": "1984/02/21"}]

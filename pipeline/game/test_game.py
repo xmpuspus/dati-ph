@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -95,6 +96,16 @@ def test_a_download_failure_is_tried_again_later(tmp_path, monkeypatch):
     monkeypatch.setattr(align, "attempt", lambda *a: "no match")
     assert align.work(item)[1] == "failed"
     assert align.work(item)[1] == "have"
+
+
+def test_an_unread_landsat_picture_is_not_a_failed_fit(tmp_path, monkeypatch):
+    monkeypatch.setattr(align.fetch_open, "OUT", tmp_path)
+    monkeypatch.setitem(align.TOKEN, "sas", "t")
+    monkeypatch.setattr(align.fetch_open, "build", lambda *a: {"error": "could not read 3 of 3 days"})
+    with pytest.raises(OSError, match="could not read"):
+        align.reference({"id": "spot"}, {"id": "1990"})
+    monkeypatch.setattr(align.fetch_open, "build", lambda *a: {"error": "no scene in 0 days"})
+    assert align.reference({"id": "spot"}, {"id": "1990"}) is None
 
 
 def test_hints_are_short_and_name_neither_town_nor_province():

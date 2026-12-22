@@ -11,6 +11,9 @@ import sys
 import fetch_open as fo
 from PIL import Image
 
+sys.path.insert(0, str(fo.ROOT / "pipeline" / "game"))
+import check
+
 RAW = fo.ROOT / "data" / "game"
 SITE = fo.ROOT / "app" / "public" / "game"
 PERIOD = {"id": "now", "source": "sentinel", "from": "2025-01-01", "to": "2026-12-20", "enough": 0.95, "tries": 12}
@@ -61,10 +64,12 @@ def today(scene):
 
 
 def main():
+    scenes = json.loads((RAW / "scenes.json").read_text())
+    if bad := [s["id"] for s in scenes if not check.passes(s)]:
+        sys.exit(f"these photos failed their position check: {' '.join(bad)}")
     fo.CONFIG.update(width=1200, height=900)
     for d in (SITE / "today", SITE / "scenes", RAW / "today"):
         d.mkdir(parents=True, exist_ok=True)
-    scenes = json.loads((RAW / "scenes.json").read_text())
     want = set(sys.argv[1:])
     todo = [s for s in scenes if not want or s["id"] in want]
     with concurrent.futures.ThreadPoolExecutor(10) as pool:

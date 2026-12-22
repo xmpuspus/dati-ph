@@ -61,7 +61,10 @@ def preview(frame, url):
 def reference(spot, period):
     path = fetch_open.OUT / spot["id"] / f"{period['id']}.png"
     if not path.exists():
-        fetch_open.build(spot, period, TOKEN["sas"])
+        row = fetch_open.build(spot, period, TOKEN["sas"])
+        # A picture that did not download says nothing about the fit, so the next run must try again.
+        if "could not read" in row.get("error", ""):
+            raise OSError(row["error"])
     return np.asarray(Image.open(path).convert("L")) if path.exists() else None
 
 

@@ -58,7 +58,7 @@ The offset is the middle value of the blocks that agree, so parts of a photo can
 
 `pipeline/game_today.py` adds a recent Sentinel-2 picture of the same spot. A guess wins within 25 km of the centre.
 
-To rebuild the game, run `align.py`, `check.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. The build downloads about 1 GB of open pictures. `candidates.py` can rename the Mindanao spots that `picks.tsv` uses, so run it only to look for new ones.
+To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` stops if a photo failed it. A new build can cut slightly different windows. The build downloads about 1 GB of open pictures. `candidates.py` can rename the Mindanao spots that `picks.tsv` uses, so run it only to look for new ones.
 
 ## Limits
 
