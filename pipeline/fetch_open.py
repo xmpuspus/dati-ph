@@ -23,7 +23,8 @@ from PIL import Image
 from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
-from rasterio.warp import transform, transform_bounds
+from rasterio.warp import reproject, transform, transform_bounds
+from rasterio.windows import Window, from_bounds
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "pipeline" / "places.json").read_text())
@@ -47,6 +48,9 @@ CLOUD_BITS = 0b11110  # Landsat QA_PIXEL: dilated cloud, cirrus, cloud, shadow
 CLOUD_CLASSES = (3, 8, 9, 10)  # Sentinel-2 SCL: shadow, two cloud levels, cirrus
 HAZY_BLUE = 0.17
 COLD_TOP = 13  # degrees Celsius; cloud tops are colder than any ground here
+JUMP = 0.04 / 0.0000275  # a jump of 4 points of reflectance, in Landsat's stored numbers
+NOT_CLOUD = 0.5 / 0.0000275  # 30 points of reflectance, with the product's offset of 20
+CROWD = 30  # bad values within 31 by 31 pixels; good pictures hold at most 9
 TRIES = 24
 MIN_VALID = 0.97
 
@@ -202,21 +206,105 @@ def clear_share(items, place, source, token, pinned=False):
     return float(good.mean())
 
 
+def unlike(band, others, where):
+    """Tell how far a band lies from the value that the other two predict for the same spot.
+
+    In a dense knot most neighbours are bad too, so the neighbours cannot tell which
+    values are bad. The other bands can. The fit drops bad values until the rest agree.
+    """
+    x = np.stack([np.ones(where.sum()), *(b[where] for b in others)], -1).astype("f8")
+    y = band[where].astype("f8")
+    ok = np.ones(y.size, bool)
+    for limit in (2.5, 1.25, 0.75, 0.75):
+        k, *_ = np.linalg.lstsq(x[ok], y[ok], rcond=None)
+        ok = np.abs(y - x @ k) < limit * JUMP
+    miss = np.zeros(band.shape)
+    miss[where] = y - x @ k
+    return miss
+
+
+def mend(bands):
+    """Replace bad detector values with the value that the other two bands call for.
+
+    The good ground around the bad pixels shows how the three bands go together. A
+    middle value of the neighbours would turn a pale spot, such as a house, teal.
+
+    Landsat 5 spoiled the red band for two sweeps of its mirror over Pinatubo in 1989.
+    A bad value jumps in one band while the other two stay level. A red roof does that
+    too, but alone. So only a crowd of jumps counts, and only on ground without cloud.
+    """
+    near = [cv2.medianBlur(b, 5) for b in bands]
+    size = [np.abs(b.astype("i4") - n) for b, n in zip(bands, near, strict=True)]
+    ground = np.median(near, axis=0) < NOT_CLOUD  # a cloud is bright in every band, a bad patch in one
+    out = []
+    for i, band in enumerate(bands):
+        others = np.maximum(*(s for j, s in enumerate(size) if j != i))
+        strong = ground & (size[i] > JUMP) & (others < size[i] / 4)
+        count = cv2.boxFilter(strong.astype("f4"), -1, (31, 31), normalize=False, borderType=cv2.BORDER_CONSTANT)
+        if count.max() < CROWD:
+            out.append(band)
+            continue
+        # A sweep of the mirror runs sideways, so look farther to the sides only.
+        close = cv2.dilate((count >= CROWD).astype("u1"), np.ones((1, 121), "u1")) > 0
+        close &= ground & (np.min(bands, axis=0) > 0)
+        miss = unlike(band, [b for j, b in enumerate(bands) if j != i], close)
+        out.append(np.where(np.abs(miss) > JUMP * 0.75, np.round(np.maximum(band - miss, 1)), band).astype(band.dtype))
+    return out
+
+
+def own_grid(f, asset, place, token):
+    """Read a band on the satellite's own grid, a little wider than the place."""
+    href = f["assets"][asset]["href"] + (f"?{token}" if token else "")
+    with rasterio.open(href) as src:
+        box = transform_bounds(CONFIG["crs"], src.crs, *bounds(place))
+        win = from_bounds(*box, src.transform).round_offsets().round_lengths()
+        win = Window(win.col_off - 20, win.row_off - 20, win.width + 40, win.height + 40)
+        return src.read(1, window=win, boundless=True, fill_value=0), src.window_transform(win), src.crs
+
+
+def lay(band, at, crs, place):
+    """Lay an array from the satellite's own grid on the place's grid."""
+    t, w, h = grid(place)
+    out = np.zeros((h, w), band.dtype)
+    to = {"dst_transform": t, "dst_crs": CONFIG["crs"], "dst_nodata": 0}
+    reproject(band, out, src_transform=at, src_crs=crs, src_nodata=0, resampling=Resampling.cubic, **to)
+    return out
+
+
+def repair(bands, items, names, place, token):
+    """Mend each Landsat scene on its own grid, and change only the pixels that a bad value touches."""
+    stored, mended = [], []
+    for f in items:
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            got = list(pool.map(lambda n, f=f: own_grid(f, n, place, token), names))
+        stored.append(got)
+        mended.append([(new, *g[1:]) for new, g in zip(mend([g[0] for g in got]), got, strict=True)])
+    out = []
+    for i, band in enumerate(bands):
+        if all(np.array_equal(a[i][0], b[i][0]) for a, b in zip(stored, mended, strict=True)):
+            out.append(band)
+            continue
+        old, new = (join([lay(*scene[i], place) for scene in scenes]) for scenes in (stored, mended))
+        out.append(np.where(old != new, new, band))
+    return out
+
+
 def picture(items, place, source, token):
     names = ("red", "green", "blue")
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         bands = list(pool.map(lambda n: read(items, n, place, token), names))
-    rgb = np.stack(bands, -1).astype("f4")
     # Both products store surface reflectance with a scale and an offset.
     if source == "landsat":
-        rgb = rgb * 0.0000275 - 0.2
+        scale, offset = 0.0000275, 0.2
     else:
-        shift = items[0]["properties"].get("earthsearch:boa_offset_applied", True)
-        rgb = rgb / 10000 - (0 if shift else 0.1)
+        scale, offset = 1 / 10000, 0 if items[0]["properties"].get("earthsearch:boa_offset_applied", True) else 0.1
+    rgb = np.stack(bands, -1).astype("f4") * scale - offset
     valid = np.stack(bands, -1).min(-1) > 0
     lo = np.percentile(rgb[valid], 1, axis=0)
     hi = np.percentile(rgb[valid], 99.3, axis=0)
     hi = np.maximum(hi, hi.mean() * 0.8)
+    if source == "landsat":
+        rgb = np.stack(repair(bands, items, names, place, token), -1).astype("f4") * scale - offset
     z = np.clip((rgb - lo) / (hi - lo), 0, 1) ** 0.72
     return (z * 255).astype("u1"), float(valid.mean())
 

@@ -10,6 +10,7 @@ import game_today
 import merge
 import numpy as np
 import pytest
+import rasterio
 import register
 from fetch_open import CONFIG, ROOT, covers
 from merge import CHECK
@@ -332,6 +333,74 @@ def test_a_cloud_mask_joins_without_mixed_codes():
     assert (out[:, 10:] == 9).all()
 
 
+def landsat_bands():
+    """Make three bands on a 30 m grid as Landsat stores them, with a cloud and two lone red roofs."""
+    dn = [(9000 + ground(520, 680, 4) * k).astype("u2") for k in (6, 7, 5)]
+    for band, k in zip(dn, (6, 7, 5), strict=True):
+        band[400:440, 100:160] = 60000
+        band[204:230:3, 304:356:4] += 400 * k  # pale spots of one pixel, such as houses
+    dn[0][60, 60] = dn[0][300, 600] = 20000
+    dn[1][410:430, 110:150:2] = 65535
+    return dn
+
+
+def with_bad_detector(dn):
+    """Spoil red values inside 32 rows, up and down, as in the Pinatubo picture of 1989. One knot is mostly bad."""
+    rng = np.random.default_rng(8)
+    chance = np.full((32, 60), 0.06)
+    chance[10:22, 25:33] = 0.6
+    ys, xs = np.nonzero(rng.random(chance.shape) < chance)
+    ys, xs = np.append(ys, 31) + 200, np.append(xs, 100) + 300  # the last one sits far to the side
+    red, n = dn[0].copy(), len(ys)
+    red[ys, xs] = np.where(rng.random(n) < 0.8, red[ys, xs] + rng.integers(4000, 20000, n), 4000)
+    return [red, dn[1], dn[2]], (ys, xs)
+
+
+def test_mend_repairs_a_bad_patch_and_nothing_else():
+    good = landsat_bands()
+    bad, spot = with_bad_detector(good)
+    fixed = fetch_open.mend(bad)
+    off = np.abs(fixed[0].astype(int) - good[0].astype(int))
+    assert off[spot].max() < 900, "each bad value gets the level that its green and blue call for"
+    assert (off > 0).sum() <= len(spot[0]), "good values stay as they are"
+    assert np.array_equal(fixed[1], good[1])
+    assert np.array_equal(fixed[2], good[2])
+
+
+def test_mend_leaves_roofs_and_clouds_alone():
+    good = landsat_bands()
+    for before, after in zip(good, fetch_open.mend(good), strict=True):
+        assert np.array_equal(before, after)
+
+
+def test_a_landsat_picture_shows_no_bad_red_pixels(tmp_path, monkeypatch):
+    place = CONFIG["places"][0]
+    left, _, _, top = fetch_open.bounds(place)
+    grid30 = fetch_open.from_origin(left - 955, top + 955, 30, 30)
+
+    def shoot(dn, folder):
+        folder.mkdir()
+        assets = {}
+        for name, band in zip(("red", "green", "blue"), dn, strict=True):
+            assets[name] = {"href": str(folder / f"{name}.tif")}
+            shape = {"height": band.shape[0], "width": band.shape[1], "count": 1, "dtype": "uint16"}
+            with rasterio.open(assets[name]["href"], "w", driver="GTiff", crs=CONFIG["crs"], transform=grid30, **shape) as out:
+                out.write(band, 1)
+        return fetch_open.picture([{"id": "a", "assets": assets, "properties": {}}], place, "landsat", None)
+
+    good = landsat_bands()
+    clean, valid = shoot(good, tmp_path / "good")
+    fixed, _ = shoot(with_bad_detector(good)[0], tmp_path / "bad")
+    off = np.abs(fixed.astype(int) - clean.astype(int)).max(-1)
+    assert valid == 1
+    assert off.max() < 40
+    monkeypatch.setattr(fetch_open, "mend", lambda bands: bands)
+    as_stored, _ = shoot(with_bad_detector(good)[0], tmp_path / "stored")
+    patch = np.zeros(off.shape, bool)
+    patch[490:620, 790:1120] = True
+    assert np.array_equal(fixed[~patch], as_stored[~patch]), "the repair changes no other pixel"
+
+
 def test_a_read_failure_does_not_pass_as_a_missing_scene(monkeypatch):
     def refuse(*a, **k):
         raise RasterioIOError("timed out")
@@ -389,6 +458,12 @@ def test_the_published_subic_pictures_show_no_box_and_no_white_hills():
     assert np.mean(then[:420, 850:1500] > 230) < 0.04
     assert abs(np.median(then[113:137, 340:460]) - np.median(then[218:242, 340:460])) < 45
     assert abs(np.median(now[900:940, 700:740]) - np.median(now[900:940, 900:940])) < 12
+
+
+def test_the_published_pinatubo_picture_of_1989_has_no_bad_red_pixels():
+    with Image.open(SCENES / "pinatubo" / "1990.webp") as im:
+        rgb = np.asarray(im.convert("RGB")).astype(int)[430:560, 1380:1780]
+    assert (rgb[..., 0] - rgb[..., 1:].max(-1) > 60).sum() < 40
 
 
 def test_the_published_bulacan_haze_has_no_dark_holes():
