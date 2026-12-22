@@ -23,7 +23,8 @@ export function App() {
   const [path, setPath] = useState(() => location.pathname.replace(/^\/|\/$/g, ""));
   const [data, setData] = useState<Data | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [dataFailed, setDataFailed] = useState(false);
+  const [playFailed, setPlayFailed] = useState(false);
 
   const go = useCallback((to: string) => {
     history.pushState(null, "", to);
@@ -40,15 +41,17 @@ export function App() {
   useEffect(() => {
     Promise.all([get<Place[]>("/scenes/index.json"), get<Story[]>("/scenes/stories.json")]).then(
       ([places, stories]) => setData({ places, stories }),
-      () => setFailed(true),
+      () => setDataFailed(true),
     );
   }, []);
 
   useEffect(() => {
     if (path !== "saan-ito" || play) return;
+    // Each visit to the game tries again, so a short network fault does not last.
+    setPlayFailed(false);
     Promise.all([get<Scene[]>("/game/scenes.json"), get<Shapes>("/game/provinces.json")]).then(
       ([scenes, shapes]) => setPlay({ scenes, shapes }),
-      () => setFailed(true),
+      () => setPlayFailed(true),
     );
   }, [path, play]);
 
@@ -72,7 +75,7 @@ export function App() {
   );
 
   let page = <p className="developing">Developing the photo…</p>;
-  if (failed)
+  if (path === "saan-ito" ? playFailed && !play : dataFailed)
     page = (
       <main className="about">
         <h1>The photos did not load</h1>

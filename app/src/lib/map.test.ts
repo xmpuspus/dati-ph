@@ -1,11 +1,36 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { boxToMap, drawMap, MAP, spotToBox, type Shapes } from "./map";
+import { boxToMap, drawMap, keepOnMap, kmToMap, MAP, spotToBox, type Shapes } from "./map";
 
 const shapes = JSON.parse(readFileSync("public/game/provinces.json", "utf8")) as Shapes;
 
 describe("the guess map", () => {
   const { project, land } = drawMap(shapes);
+
+  it("draws the winning ring at the true distance", () => {
+    const cebu = { lon: 123.9, lat: 10.3 };
+    const north = { lon: 123.9, lat: 10.3 + 25 / 111.19 };
+    const gap = project([cebu.lon, cebu.lat])![1] - project([north.lon, north.lat])![1];
+    expect(kmToMap(25, cebu.lat, project)).toBeCloseTo(gap, 1);
+  });
+
+  it("stops the pin at the edge of the map", () => {
+    const cebu = { lon: 123.9, lat: 10.3 };
+    expect(keepOnMap(cebu, project)).toEqual(cebu);
+    for (const far of [
+      { lon: 122, lat: 91 },
+      { lon: 122, lat: -40 },
+      { lon: 60, lat: 12 },
+      { lon: 175, lat: 12 },
+    ]) {
+      const kept = keepOnMap(far, project);
+      const [x, y] = project([kept.lon, kept.lat])!;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(MAP.w);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(MAP.h);
+    }
+  });
 
   it("draws the land and keeps every province inside the frame", () => {
     expect(land.length).toBeGreaterThan(10_000);

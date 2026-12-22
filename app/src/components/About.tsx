@@ -20,10 +20,14 @@ export function About({ places }: { places: Place[] }) {
       <h2>Each old photo is lined up with a modern map by its own features</h2>
       <p>
         The camera swung from side to side, so each photo is a long, bent strip. The archive gives rough corner positions
-        that can be kilometres off. The build finds hundreds of features that appear in both the old photo and a Landsat
-        picture, such as ridges and roads. Then it bends the strip until they meet.
+        that can be kilometres off. We find hundreds of features that appear in both the old photo and a Landsat picture,
+        such as ridges and roads. Then we bend the strip until they meet.
       </p>
-      <p>The table shows how far apart the old photo and a 2001 or 2002 picture still are. The build did not use that picture to line them up.</p>
+      <p>
+        The table shows how far apart the old photo and a 2001 or 2002 picture still are. We did not use that picture to
+        line them up. We can measure the gap only where the ground still looks alike, and never on open water. The last
+        column shows how much of each picture lies within 1.5 km of a measured spot.
+      </p>
       <table>
         <thead>
           <tr>
@@ -31,6 +35,7 @@ export function About({ places }: { places: Place[] }) {
             <th scope="col">Old photo</th>
             <th scope="col">Newest picture</th>
             <th scope="col">Typical gap</th>
+            <th scope="col">Checked area</th>
           </tr>
         </thead>
         <tbody>
@@ -40,22 +45,17 @@ export function About({ places }: { places: Place[] }) {
               <td>{longDate(p.stops[0]!.date)}</td>
               <td>{longDate(p.stops[p.stops.length - 1]!.date)}</td>
               <td>{p.check_2001 ? `${p.check_2001.median_m} m` : "Not measured"}</td>
+              <td>{p.check_2001 ? `${Math.round(p.check_2001.near_share * 100)}%` : "None"}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p>
-        The gap is larger where the ground itself changed, because fewer features still match. That is the case around
-        Pinatubo.
-      </p>
 
-      <h2>What the pictures cannot tell you</h2>
+      <h2>The pictures show single days, not causes</h2>
       <ul>
-        <li>They show single days. Tides, floods and seasons change what looks like land.</li>
-        <li>The old photos are black and white. The build raised their contrast and removed the scanner's tone steps.</li>
-        <li>
-          Where one camera saw a cloud, the build used the second camera's photo from the same pass if it saw the ground.
-        </li>
+        <li>Tides, floods and seasons change what looks like land.</li>
+        <li>The old photos are black and white. We raised their contrast and smoothed the bands that the scanner left.</li>
+        <li>Where one camera saw a cloud, we used the second camera's photo from the same pass if it saw the ground.</li>
         <li>Pictures from 1988 to 2002 are three times coarser than the others.</li>
         <li>A change you see here does not show who or what caused it.</li>
       </ul>

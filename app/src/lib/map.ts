@@ -37,6 +37,19 @@ export function boxToMap(p: { x: number; y: number }, box: Rect) {
   return { x: (p.x - f.x) / f.k, y: (p.y - f.y) / f.k };
 }
 
+/** Turns a distance on the ground at one latitude into map units. */
+export function kmToMap(km: number, lat: number, project: GeoProjection): number {
+  return ((km / 6371) * project.scale()) / Math.cos((lat * Math.PI) / 180);
+}
+
+/** Stops a pin at the edge of the map. */
+export function keepOnMap(s: Spot, project: GeoProjection): Spot {
+  const [x, y] = project([s.lon, Math.min(85, Math.max(-85, s.lat))])!;
+  if (x >= 0 && x <= MAP.w && y >= 0 && y <= MAP.h) return s;
+  const [lon, lat] = project.invert!([Math.min(MAP.w, Math.max(0, x)), Math.min(MAP.h, Math.max(0, y))])!;
+  return { lon, lat };
+}
+
 export function spotToBox(s: Spot, project: GeoProjection, box: Rect) {
   const f = fit(box);
   const [x, y] = project([s.lon, s.lat])!;

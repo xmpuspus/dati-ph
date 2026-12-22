@@ -28,6 +28,26 @@ export function toStage(p: Point, v: View, stage: Size, image: Size): Point {
   };
 }
 
+type Note = Point & { side: "then" | "now" };
+
+/** A narrow stage crops the picture. This start position keeps the first label of today's picture in sight. */
+export function homeView(notes: Note[], stage: Size, image: Size): View {
+  const key = notes.find((n) => n.side === "now");
+  if (!key) return { x: 0, y: 0, zoom: 1 };
+  const x = stage.w * 0.1 - (key.x - image.w / 2) * coverScale(stage, image);
+  return clampPan({ x, y: 0, zoom: 1 }, stage, image);
+}
+
+/** Stops the line just left of today's labels, so that the change shows before anyone touches it. */
+export function restSplit(notes: Note[], v: View, stage: Size, image: Size): number {
+  const xs = notes
+    .filter((n) => n.side === "now")
+    .map((n) => toStage(n, v, stage, image).x)
+    .filter((x) => x > 0 && x < stage.w);
+  if (!xs.length) return 0.5;
+  return Math.min(0.7, Math.max(0.14, (Math.min(...xs) - 56) / stage.w));
+}
+
 export function zoomAt(v: View, zoom: number, at: Point, stage: Size, image: Size): View {
   const next = Math.min(MAX_ZOOM, Math.max(1, zoom));
   const k = next / v.zoom;

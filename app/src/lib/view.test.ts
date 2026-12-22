@@ -1,7 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { clampPan, coverScale, toStage, zoomAt } from "./view";
+import { readFileSync } from "node:fs";
+import type { Place, Story } from "../types";
+import { clampPan, coverScale, homeView, restSplit, toStage, zoomAt } from "./view";
 
 const image = { w: 1840, h: 1380 };
+const stories = JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) as Story[];
+
+describe("where the line comes to rest", () => {
+  const stages = [
+    { w: 390, h: 490 },
+    { w: 704, h: 560 },
+    { w: 1048, h: 730 },
+    { w: 1528, h: 910 },
+  ];
+
+  it.each(stories.flatMap((s) => stages.map((stage) => ({ id: s.id, marks: s.marks.filter((m) => !m.on), stage }))))(
+    "$id shows its first label on today's side in a $stage.w px stage",
+    ({ marks, stage }) => {
+      const view = homeView(marks, stage, image);
+      const split = restSplit(marks, view, stage, image);
+      const key = toStage(marks.find((m) => m.side === "now")!, view, stage, image);
+      expect(split).toBeGreaterThanOrEqual(0.14);
+      expect(split).toBeLessThanOrEqual(0.7);
+      expect(key.x - split * stage.w).toBeGreaterThan(30);
+      expect(key.x).toBeLessThan(stage.w - 30);
+    },
+  );
+
+  it("ties each year's label to a picture that exists", () => {
+    const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
+    for (const s of stories) {
+      const ids = places.find((p) => p.id === s.id)!.stops.slice(1).map((p) => p.id);
+      for (const m of s.marks) if (m.on) expect(ids).toContain(m.on);
+    }
+  });
+
+  it("rests in the middle when there is no label", () => {
+    const stage = { w: 1000, h: 750 };
+    expect(restSplit([], homeView([], stage, image), stage, image)).toBe(0.5);
+  });
+});
 
 describe("the picture always fills the stage", () => {
   it("scales by the longer need", () => {

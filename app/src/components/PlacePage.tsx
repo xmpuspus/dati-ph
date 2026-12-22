@@ -32,7 +32,7 @@ export function PlacePage({ places, stories, id, go }: Props) {
 
   const right = later.find((s) => s.id === pick) ?? last;
   const image = useMemo(() => ({ w: place.width, h: place.height }), [place.width, place.height]);
-  const marks = story.marks.filter((m) => m.side === "then" || right.id === last.id);
+  const marks = story.marks.filter((m) => m.side === "then" || (m.on ?? last.id) === right.id);
 
   return (
     <main className="place">

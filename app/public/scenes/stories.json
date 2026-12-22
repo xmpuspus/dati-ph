@@ -13,7 +13,9 @@
       { "x": 930, "y": 620, "side": "then", "label": "No crater lake yet" },
       { "x": 1355, "y": 940, "side": "then", "label": "Clouds" },
       { "x": 900, "y": 590, "side": "now", "label": "Crater lake" },
-      { "x": 800, "y": 985, "side": "now", "label": "Ash in the valley" }
+      { "x": 800, "y": 985, "side": "now", "label": "Ash in the valley" },
+      { "x": 620, "y": 520, "side": "now", "on": "1990", "label": "Green slopes" },
+      { "x": 800, "y": 985, "side": "now", "on": "1994", "label": "Fresh ash in the valley" }
     ],
     "sources": [
       { "name": "USGS Volcano Watch, 2005", "url": "https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours" },
@@ -66,11 +68,11 @@
   },
   {
     "id": "taal",
-    "title": "Taal's volcano island was greener in 1990",
-    "lead": "The island sits in a lake, and it has a lake of its own. Pick 1990, then compare it with the newest picture.",
+    "title": "Taal erupted in 2020 after 43 quiet years",
+    "lead": "The spy photo is from July 1979, early in those quiet years. The newest picture is from April 2026, six years after the eruption.",
     "body": [
-      "Plants cover most of the island in July 1990. In April 2026 most of it is brown, with some green left in the north.",
-      "The volcano erupted on 12 January 2020 after 43 quiet years. By March 2020, ash had killed most of the island's plants or stripped their leaves.",
+      "The eruption started on 12 January 2020. By March 2020, ash had killed most of the plants on the volcano's island or stripped their leaves.",
+      "Pick 1990 to see plants on most of the island. In April 2026 most of it is brown, with some green left in the north.",
       "The cone at the top left of the island is older. It formed in an eruption in 1707."
     ],
     "limits": "April is a dry month, so some of the brown may be the season. The April 2002 picture looks dry too.",
@@ -78,7 +80,8 @@
       { "x": 955, "y": 1010, "side": "then", "label": "Crater lake" },
       { "x": 665, "y": 690, "side": "then", "label": "Cone from 1707" },
       { "x": 955, "y": 1010, "side": "now", "label": "Crater lake" },
-      { "x": 1115, "y": 740, "side": "now", "label": "Some green left" }
+      { "x": 1115, "y": 740, "side": "now", "label": "Some green left" },
+      { "x": 900, "y": 800, "side": "now", "on": "1990", "label": "Mostly green in 1990" }
     ],
     "sources": [
       { "name": "NASA, An ash-damaged island in the Philippines", "url": "https://science.nasa.gov/earth/earth-observatory/an-ash-damaged-island-in-the-philippines-146444" },

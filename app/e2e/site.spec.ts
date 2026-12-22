@@ -16,6 +16,23 @@ function watch(page: Page): string[] {
 const line = (page: Page) => page.getByRole("slider");
 const value = async (page: Page) => Number(await line(page).getAttribute("aria-valuenow"));
 
+/** Waits until the opening move has ended, and returns where the line stopped. */
+async function rest(page: Page): Promise<number> {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const now = await value(page);
+        const same = now === last && now < 90;
+        last = now;
+        return same;
+      },
+      { timeout: 9000, intervals: [250] },
+    )
+    .toBe(true);
+  return last;
+}
+
 for (const id of PLACES) {
   test(`${id} opens with both pictures and no error`, async ({ page }) => {
     const bad = watch(page);
@@ -24,7 +41,13 @@ for (const id of PLACES) {
     await expect(page.locator(".developing")).toHaveCount(0);
     for (const img of await page.locator(".viewer .shot").all())
       expect(await img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(1840);
-    await expect.poll(() => value(page), { timeout: 6000 }).toBe(50);
+    await rest(page);
+    const label = page.locator(".mark.now.on em").first();
+    await expect(label).toBeVisible();
+    const edge = (await line(page).boundingBox())!;
+    const spot = (await label.boundingBox())!;
+    expect(spot.x).toBeGreaterThan(edge.x + edge.width / 2);
+    expect(spot.x + spot.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     await expect(page.locator("h1")).not.toBeEmpty();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(bad).toEqual([]);
@@ -33,10 +56,10 @@ for (const id of PLACES) {
 
 test("the line follows the mouse and the arrow keys", async ({ page }) => {
   await page.goto("/subic");
-  await expect.poll(() => value(page), { timeout: 6000 }).toBe(50);
+  const from = await rest(page);
   const box = (await page.locator(".viewer").boundingBox())!;
   const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.move(box.x + (box.width * from) / 100, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.2, y, { steps: 6 });
   await page.mouse.up();
@@ -60,14 +83,74 @@ test("the later picture changes with the year", async ({ page }) => {
 
 test("a new year keeps the line where the visitor left it", async ({ page }) => {
   await page.goto("/pinatubo");
-  await expect.poll(() => value(page), { timeout: 6000 }).toBe(50);
+  await rest(page);
   await line(page).focus();
-  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowRight");
   expect(await value(page)).toBe(20);
   await page.getByRole("radio").nth(1).click();
   await expect(page.locator(".developing")).toHaveCount(0);
+  await expect(page.locator(".mark.now")).toHaveText("Fresh ash in the valley");
   await page.waitForTimeout(1500);
   expect(await value(page)).toBe(20);
+});
+
+const at = (page: Page) => page.locator(".viewer .shot").first().evaluate((e) => e.getBoundingClientRect().toJSON());
+
+test("the arrow keys move the photo to a part that the screen cuts off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/bulacan");
+  await expect(page.locator(".developing")).toHaveCount(0);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.locator(".viewer").focus();
+  for (let i = 0; i < 40; i++) await page.keyboard.press("ArrowRight");
+  const box = (await page.locator(".viewer").boundingBox())!;
+  const shot = await at(page);
+  expect(Math.abs(shot.right - (box.x + box.width))).toBeLessThan(1.5);
+  await page.keyboard.press("-");
+  expect((await at(page)).width).toBeLessThan(shot.width);
+});
+
+test("two fingers zoom the photo when one of them starts on the line", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "needs a touch screen");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/subic");
+  await expect(page.locator(".developing")).toHaveCount(0);
+  const before = await at(page);
+  const edge = (await line(page).boundingBox())!;
+  const x = edge.x + edge.width / 2;
+  const y = edge.y + edge.height * 0.7;
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })) });
+  await send("touchStart", [[x, y]]);
+  await send("touchStart", [[x, y], [x + 60, y]]);
+  const held = await value(page);
+  for (let i = 1; i <= 6; i++) await send("touchMove", [[x - i * 6, y], [x + 60 + i * 6, y]]);
+  await send("touchEnd", []);
+  expect((await at(page)).width).toBeGreaterThan(before.width * 1.5);
+  expect(await value(page)).toBe(held);
+});
+
+test("a photo that fails to load says so", async ({ page }) => {
+  await page.route("**/scenes/pinatubo/now.webp", (r) => r.fulfill({ status: 404 }));
+  await page.goto("/pinatubo");
+  await expect(page.getByRole("alert")).toContainText("did not load");
+});
+
+test("a failed game request leaves the photos and About working", async ({ page }) => {
+  let down = true;
+  await page.route("**/game/provinces.json", (r) => (down ? r.fulfill({ status: 503 }) : r.continue()));
+  await page.goto("/");
+  await expect(page.locator(".viewer")).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Saan ito?" }).click();
+  await expect(page.locator("h1")).toHaveText("The photos did not load");
+  await nav.getByRole("link", { name: "About" }).click();
+  await expect(page.locator("h1")).toContainText("spy satellite");
+  down = false;
+  await nav.getByRole("link", { name: "Saan ito?" }).click();
+  await expect(page.locator(".guessmap")).toBeVisible();
 });
 
 test("place links change the address, and Back returns", async ({ page }) => {
@@ -120,6 +203,100 @@ test("a pin on the right spot wins and opens today's picture", async ({ page }) 
     await expect(page.locator(".puzzle .shot")).toHaveCount(2);
     await expect(page.locator(".puzzle .developing")).toHaveCount(0);
     await expect(page.locator(".puzzle .tag.right b")).toHaveText(scene.today.date.slice(0, 4));
+  }
+});
+
+/** Puts the pin at the same spot of the whole map each time, whatever the map shows now. */
+async function miss(page: Page, times: number) {
+  const map = page.locator(".guessmap svg");
+  for (let i = 0; i < times; i++) {
+    await map.focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    for (let k = 0; k < 4; k++) await page.keyboard.press("Shift+ArrowDown");
+    await page.getByRole("button", { name: /Guess here/ }).click();
+  }
+}
+
+for (const [w, h] of [
+  [1024, 768],
+  [1366, 650],
+  [1440, 900],
+  [1920, 1080],
+] as const) {
+  test(`the game fits a ${w} by ${h} window after five misses`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "sets its own window size");
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/saan-ito");
+    const photo = (await page.locator(".film img").boundingBox())!;
+    const frame = (await page.locator(".film").boundingBox())!;
+    expect(photo.height).toBeLessThanOrEqual(frame.height + 1);
+    await miss(page, 5);
+    await expect(page.locator(".result")).toContainText("No tries left.");
+    await expect(page.locator(".tries li").last()).not.toContainText("Go ");
+    const map = (await page.locator(".guessmap").boundingBox())!;
+    const talk = (await page.locator(".talk").boundingBox())!;
+    expect(talk.y).toBeGreaterThanOrEqual(map.y + map.height);
+  });
+}
+
+test("on a phone the guess button stays in sight, and the comparison comes into view", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/saan-ito");
+  const go = page.locator("button.go");
+  await page.locator(".guessmap").scrollIntoViewIfNeeded();
+  await expect(go).toBeInViewport({ ratio: 1 });
+  await page.locator(".guessmap svg").tap({ position: { x: 150, y: 200 } });
+  await expect(page.locator(".guessmap svg")).toHaveClass("close");
+  await expect(go).toBeInViewport({ ratio: 1 });
+  await go.tap();
+  await miss(page, 4);
+  await expect(page.locator(".puzzle .viewer")).toBeInViewport({ ratio: 0.9 });
+});
+
+test("a new puzzle arrives at midnight in Manila while the page is open", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-24T15:59:00Z") });
+  await page.goto("/saan-ito");
+  await expect(page.locator("h1")).toContainText("#2, 24 December 2026");
+  await page.clock.runFor(90_000);
+  await expect(page.locator("h1")).toContainText("#3, 25 December 2026");
+});
+
+test("midnight does not interrupt a puzzle that someone is playing", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-24T15:59:00Z") });
+  await page.goto("/saan-ito");
+  await miss(page, 1);
+  await page.clock.runFor(90_000);
+  await expect(page.locator("h1")).toContainText("#2, ");
+  await page.getByRole("button", { name: "Go to today's puzzle" }).click();
+  await expect(page.locator("h1")).toContainText("#3, ");
+  await expect(page.locator(".tries li")).toHaveCount(0);
+});
+
+test("two open tabs share the same guesses", async ({ page, context }) => {
+  await page.goto("/saan-ito");
+  const second = await context.newPage();
+  await second.goto("/saan-ito");
+  await miss(page, 1);
+  await expect(second.locator(".tries li")).toHaveCount(1);
+  await miss(second, 1);
+  await expect(page.locator(".tries li")).toHaveCount(2);
+});
+
+test("a damaged save does not stop the game", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dati-saan-ito", "null"));
+  await page.goto("/saan-ito");
+  await expect(page.locator(".guessmap")).toBeVisible();
+});
+
+test("no page is wider than a 320 px screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/", "/saan-ito", "/about"]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
 

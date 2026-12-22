@@ -123,6 +123,13 @@ button:disabled {
   pointer-events: none;
 }
 
+.developing.failed {
+  padding: 24px;
+  background: rgb(14 15 12 / 72%);
+  color: var(--paper);
+  text-align: center;
+}
+
 /* Viewer */
 
 .viewer {
@@ -139,6 +146,17 @@ button:disabled {
 
 .viewer:active {
   cursor: grabbing;
+}
+
+.viewer:focus-visible {
+  outline-offset: -3px;
+}
+
+.written {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .shot {
@@ -206,12 +224,13 @@ button:disabled {
   outline-offset: 3px;
 }
 
+/* The line passes under the dates, so it never cuts through their text. */
 .tag {
   position: absolute;
   top: 20px;
-  z-index: 4;
+  z-index: 7;
   padding: 7px 12px 8px;
-  background: rgb(14 15 12 / 84%);
+  background: rgb(14 15 12 / 92%);
   font-size: 14px;
   line-height: 1.35;
   pointer-events: none;
@@ -241,9 +260,7 @@ button:disabled {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
   opacity: 0;
-  pointer-events: none;
   transition: opacity 0.25s;
 }
 
@@ -345,9 +362,11 @@ button:disabled {
   flex-direction: column;
   gap: 12px;
   overflow: auto;
-  padding: 14px 28px 20px 24px;
+  padding: 14px 28px 48px 24px;
   font-size: 15px;
   scrollbar-color: var(--rule) transparent;
+  /* The text fades at the bottom edge, which shows that more of it follows. */
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
 }
 
 .story h1 {
@@ -480,6 +499,7 @@ button:disabled {
 
 .film {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 100%;
@@ -495,7 +515,7 @@ button:disabled {
 
 .play {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(300px, 1fr) auto auto;
   gap: 14px;
   min-height: 0;
   padding: 0 24px 24px;
@@ -507,14 +527,24 @@ button:disabled {
   color: var(--pencil);
 }
 
+.play h1 span {
+  color: var(--soft);
+  font: 400 20px/1 var(--mono);
+}
+
 .play header p {
   margin-top: 6px;
   font-size: 15px;
 }
 
+/* After the game, the answer needs the room more than the map does. */
+.over .play {
+  grid-template-rows: auto minmax(220px, 1fr) auto auto;
+}
+
 .guessmap {
   position: relative;
-  min-height: 300px;
+  min-height: 220px;
   background: #1b2624;
 }
 
@@ -526,9 +556,15 @@ button:disabled {
   touch-action: manipulation;
 }
 
+/* A closer map moves under the finger, so the page must not scroll with it. */
+.guessmap svg.close {
+  touch-action: none;
+}
+
 .guessmap .zoom {
   right: 10px;
-  bottom: 10px;
+  top: 10px;
+  bottom: auto;
 }
 
 .land {
@@ -540,21 +576,21 @@ button:disabled {
   stroke: #1b2624;
 }
 
-.pin circle,
 .pin path {
   fill: none;
   stroke: var(--film);
   stroke-width: 6;
 }
 
-.pin circle + path {
+.pin path + path {
   stroke: var(--pencil);
   stroke-width: 3;
 }
 
-.pin circle {
+/* The ring shows how close a guess must be to win. */
+.reach {
+  fill: rgb(245 207 61 / 26%);
   stroke: var(--pencil);
-  stroke-width: 3;
 }
 
 .past circle {
@@ -629,6 +665,10 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.game:not(.over) .acts > button {
+  flex: 1 1 100%;
 }
 
 .acts p {
@@ -789,6 +829,7 @@ button:disabled {
   .story {
     order: 2;
     overflow: visible;
+    mask-image: none;
     padding: 8px 16px 40px;
     font-size: 16px;
   }
@@ -799,7 +840,7 @@ button:disabled {
 
   .tag {
     top: 12px;
-    max-width: 46%;
+    max-width: 34%;
     font-size: 12px;
   }
 
@@ -856,6 +897,7 @@ button:disabled {
   .play {
     display: flex;
     flex-direction: column;
+    overflow: visible;
     padding: 14px 16px 40px;
   }
 
@@ -863,11 +905,21 @@ button:disabled {
     height: 62dvh;
   }
 
-  .go {
+  /* The guess button stays on the screen while the map scrolls. */
+  .game:not(.over) .acts {
     position: sticky;
     bottom: 12px;
     z-index: 9;
-    width: 100%;
+  }
+
+  /* After the game, the answer comes first, right under the photo. */
+  .over .play header,
+  .over .play .talk {
+    order: -1;
+  }
+
+  .acts .go {
+    flex: 1 1 100%;
   }
 
   .about h1 {
@@ -876,6 +928,17 @@ button:disabled {
 
   .about table {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .top {
+    padding: 0 10px;
+  }
+
+  .top nav a {
+    padding: 0 6px;
+    font-size: 13px;
   }
 }
 

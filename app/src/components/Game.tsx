@@ -1,6 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { longDate } from "../lib/dates";
-import { bearing, dayNumber, distanceKm, grade, order, shareText, TRIES, WIN_KM, type Spot } from "../lib/game";
+import {
+  addGuess,
+  bearing,
+  dayDate,
+  dayNumber,
+  distanceKm,
+  grade,
+  isOver,
+  order,
+  readSaved,
+  shareText,
+  TRIES,
+  WIN_KM,
+  type Saved,
+  type Spot,
+} from "../lib/game";
 import type { Shapes } from "../lib/map";
 import type { Scene } from "../types";
 import { GuessMap } from "./GuessMap";
@@ -14,11 +29,9 @@ const GROUP: Record<Scene["group"], string> = {
   Mindanao: "It is in Mindanao.",
 };
 
-type Saved = Record<string, Spot[]>;
-
 function load(): Saved {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Saved;
+    return readSaved(localStorage.getItem(KEY));
   } catch {
     return {};
   }
@@ -34,37 +47,70 @@ function save(day: number, guesses: Spot[]) {
 
 const kmText = (km: number) => (km < 10 ? "under 10 km" : `${Math.round(km / 5) * 5} km`);
 
-export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
-  const today = dayNumber(new Date());
-  const [day, setDay] = useState(today);
-  const [guesses, setGuesses] = useState<Spot[]>(() => load()[today] ?? []);
-  const [pin, setPin] = useState<Spot | null>(null);
-  const [copied, setCopied] = useState("");
+/** Follows the date in Manila while the page stays open. */
+function useToday(): number {
+  const [today, setToday] = useState(() => dayNumber(new Date()));
+  useEffect(() => {
+    const check = () => setToday(dayNumber(new Date()));
+    const timer = setInterval(check, 20_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
+  return today;
+}
 
+export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
+  const today = useToday();
+  const [day, setDay] = useState(today);
   const scene = useMemo(() => {
     const ids = order(scenes.map((s) => s.id));
     const id = ids[(day - 1) % ids.length];
     return scenes.find((s) => s.id === id)!;
   }, [scenes, day]);
+  // The key gives each day its own guesses, pin and map view.
+  return <Round key={day} day={day} today={today} scene={scene} shapes={shapes} onDay={setDay} />;
+}
+
+type RoundProps = { day: number; today: number; scene: Scene; shapes: Shapes; onDay: (day: number) => void };
+
+function Round({ day, today, scene, shapes, onDay }: RoundProps) {
+  const [guesses, setGuesses] = useState<Spot[]>(() => load()[day] ?? []);
+  const [pin, setPin] = useState<Spot | null>(null);
+  const [copied, setCopied] = useState("");
+  const photo = useRef<HTMLElement>(null);
+  const startedToday = useRef(day === today);
 
   useEffect(() => {
-    setGuesses(load()[day] ?? []);
-    setPin(null);
-    setCopied("");
+    const other = (e: StorageEvent) => e.key === KEY && setGuesses(load()[day] ?? []);
+    addEventListener("storage", other);
+    return () => removeEventListener("storage", other);
   }, [day]);
+
+  // Midnight passed on a puzzle that nobody touched, so show the new one.
+  useEffect(() => {
+    if (startedToday.current && day < today && !guesses.length && !pin) onDay(today);
+  }, [day, today, guesses.length, pin, onDay]);
 
   const kms = guesses.map((g) => distanceKm(g, scene));
   const won = kms.some((k) => k <= WIN_KM);
-  const over = won || guesses.length >= TRIES;
+  const over = isOver(guesses, scene);
   const misses = guesses.length - (won ? 1 : 0);
   const taken = longDate(scene.date);
 
   const guess = () => {
     if (!pin || over) return;
-    const next = [...guesses, pin];
+    const next = addGuess(guesses, load()[day] ?? [], pin, scene);
     setGuesses(next);
     save(day, next);
     setPin(null);
+    // On a phone the photo sits above the map. Bring it back when the comparison opens.
+    if (isOver(next, scene) && photo.current!.getBoundingClientRect().top < 0) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      photo.current!.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    }
   };
 
   const share = async () => {
@@ -91,9 +137,15 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
     alt: over ? `${scene.label} from space on ${taken}` : "The mystery place, seen from space",
   };
 
+  const toToday = day < today && (
+    <button type="button" onClick={() => onDay(today)}>
+      Go to today's puzzle
+    </button>
+  );
+
   return (
-    <main className="game">
-      <section className="puzzle" aria-label="The photo">
+    <main className={over ? "game over" : "game"}>
+      <section className="puzzle" aria-label="The photo" ref={photo}>
         {over && scene.today ? (
           <Viewer
             left={old}
@@ -115,16 +167,32 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
 
       <section className="play" aria-label="Your guess">
         <header>
-          <h1>Saan ito?</h1>
-          <p>
-            Where is this? A US spy satellite took the photo in {scene.date.slice(0, 4)}. It shows 12 by 9 km, with north
-            up. You have {TRIES} tries, and a guess within {WIN_KM} km wins.
-          </p>
+          <h1>
+            Saan ito?{" "}
+            <span>
+              #{day}, {longDate(dayDate(day))}
+            </span>
+          </h1>
+          {!over && (
+            <p>
+              Where is this? A US spy satellite took the photo in {scene.date.slice(0, 4)}. It shows 12 by 9 km, with
+              north up. You have {TRIES} tries, and a guess within {WIN_KM} km wins.
+            </p>
+          )}
         </header>
 
         <GuessMap shapes={shapes} pin={pin} past={guesses} answer={over ? scene : null} onPin={setPin} />
 
         <div className="talk" aria-live="polite">
+          {over && (
+            <div className="result">
+              {!won && <p>No tries left. The answer is:</p>}
+              <h2>{scene.label}</h2>
+              <p>
+                {scene.province}, photographed on {taken}. {scene.hint}
+              </p>
+            </div>
+          )}
           {guesses.length > 0 && (
             <ol className="tries">
               {guesses.map((g, i) => (
@@ -133,7 +201,7 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
                     <b>You found it, {kmText(kms[i]!)} from the centre.</b>
                   ) : (
                     <>
-                      <b>{kmText(kms[i]!)} off.</b> Go {bearing(g, scene)}.
+                      <b>{kmText(kms[i]!)} off.</b> {i < TRIES - 1 && `Go ${bearing(g, scene)}.`}
                     </>
                   )}
                 </li>
@@ -141,43 +209,36 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
             </ol>
           )}
           {hints.length > 0 && <p className="hint">{hints[hints.length - 1]}</p>}
-          {over && (
-            <div className="result">
-              <h2>{scene.label}</h2>
-              <p>
-                {scene.province}, photographed on {taken}. {scene.hint}
-              </p>
-            </div>
-          )}
         </div>
 
-        {over ? (
-          <div className="acts">
-            <button type="button" className="go" onClick={share}>
-              Copy your result
-            </button>
-            {day > 1 && (
-              <button type="button" onClick={() => setDay(day - 1)}>
-                Play the puzzle before this
+        <div className="acts">
+          {over ? (
+            <>
+              <button type="button" className="go" onClick={share}>
+                Copy your result
               </button>
-            )}
-            {day < today && (
-              <button type="button" onClick={() => setDay(today)}>
-                Go to today's puzzle
+              {day > 1 && (
+                <button type="button" onClick={() => onDay(day - 1)}>
+                  Play the puzzle before this
+                </button>
+              )}
+              {toToday}
+              {copied && (
+                <p role="status" className="copied">
+                  {copied}
+                </p>
+              )}
+              {day === today && <p className="next">The next photo comes at midnight, Manila time.</p>}
+            </>
+          ) : (
+            <>
+              <button type="button" className="go" disabled={!pin} onClick={guess}>
+                {pin ? `Guess here (${guesses.length + 1} of ${TRIES})` : "Tap the map to place your pin"}
               </button>
-            )}
-            {copied && (
-              <p role="status" className="copied">
-                {copied}
-              </p>
-            )}
-            {day === today && <p className="next">The next photo comes at midnight, Manila time.</p>}
-          </div>
-        ) : (
-          <button type="button" className="go" disabled={!pin} onClick={guess}>
-            {pin ? `Guess here (${guesses.length + 1} of ${TRIES})` : "Tap the map to place your pin"}
-          </button>
-        )}
+              {toToday}
+            </>
+          )}
+        </div>
       </section>
     </main>
   );

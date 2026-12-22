@@ -17,7 +17,7 @@
 | Mount Pinatubo | 20 February 1984 | The mountain before its crater lake. Pick 1992 to see the ash, seven months after the eruption. |
 | Manila Bay | 21 February 1984 | Open water where city blocks and new islands stand today. |
 | Subic Bay | 20 February 1984 | The US naval base, with a runway in the same place as today's. |
-| Taal Volcano | 11 July 1979 | The island in the lake. Compare 1990 with 2026. |
+| Taal Volcano | 11 July 1979 | The volcano's island in 43 quiet years, and six years after the 2020 eruption. |
 | Bulacan coast | 21 February 1984 | Fishponds that reached the bay. Open water covers many of them today. |
 
 ## The photos come from a declassified spy satellite
@@ -26,17 +26,15 @@ KH-9 HEXAGON satellites photographed the world on film from 1971 to 1984. The [U
 
 ## The old photos sit within about 14 to 32 metres of later pictures
 
-The archive's corner positions can be off by kilometres. The build finds hundreds of features that appear in both the spy photo and a Landsat picture, and bends the photo until they meet. It then measures the gap against a 2001 or 2002 picture that the fit did not use.
+The archive's corner positions can be off by kilometres. The build finds hundreds of features that appear in both the spy photo and a Landsat picture, and bends the photo until they meet. It then measures the gap against a 2001 or 2002 picture that the fit did not use. The check works only where the ground still looks alike, so it covers part of each picture.
 
-<!-- accuracy:start -->
-| Place | Typical gap | Patches compared |
-|---|---:|---:|
-| Mount Pinatubo | 32 m | 150 |
-| Manila Bay | 14 m | 29 |
-| Subic Bay | 22 m | 641 |
-| Taal Volcano | 32 m | 139 |
-| Bulacan coast | 22 m | 76 |
-<!-- accuracy:end -->
+| Place | Typical gap | Patches compared | Picture within 1.5 km of a patch |
+|---|---:|---:|---:|
+| Mount Pinatubo | 32 m | 150 | 50% |
+| Manila Bay | 14 m | 29 | 31% |
+| Subic Bay | 22 m | 641 | 83% |
+| Taal Volcano | 32 m | 139 | 65% |
+| Bulacan coast | 22 m | 76 | 46% |
 
 [docs/methodology.md](docs/methodology.md) gives every step and its limits.
 

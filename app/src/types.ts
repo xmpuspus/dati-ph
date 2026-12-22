@@ -17,7 +17,7 @@ export type Place = {
   corners: [number, number][];
   stops: Stop[];
   spy_cover: number;
-  check_2001: { patches: number; median_m: number; p80_m: number } | null;
+  check_2001: { patches: number; median_m: number; p80_m: number; wide_median_m: number; near_share: number } | null;
 };
 
 export type Mark = {
@@ -25,6 +25,8 @@ export type Mark = {
   x: number;
   y: number;
   side: "then" | "now";
+  /** The later picture that this label belongs to. Without it, the label belongs to the newest one. */
+  on?: string;
   label: string;
 };
 

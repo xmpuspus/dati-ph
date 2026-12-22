@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { Spot } from "../lib/game";
-import { boxToMap, drawMap, MAP, type Shapes } from "../lib/map";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { WIN_KM, type Spot } from "../lib/game";
+import { boxToMap, drawMap, keepOnMap, kmToMap, MAP, type Shapes } from "../lib/map";
 
 type Props = {
   shapes: Shapes;
@@ -10,21 +10,59 @@ type Props = {
   onPin: (s: Spot) => void;
 };
 
+type Zoom = { k: number; x: number; y: number };
+
 const { w: W, h: H } = MAP;
+const WHOLE: Zoom = { k: 1, x: 0, y: 0 };
+const TOUCH_ZOOM = 3;
+
+function inFrame({ k, x, y }: Zoom): Zoom {
+  return { k, x: Math.min(0, Math.max(W - W * k, x)), y: Math.min(0, Math.max(H - H * k, y)) };
+}
+
+const around = (k: number, [x, y]: [number, number]) => inFrame({ k, x: W / 2 - x * k, y: H / 2 - y * k });
 
 export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
   const svg = useRef<SVGSVGElement>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
+  const press = useRef<{ x: number; y: number; from: Zoom; dragged: boolean } | null>(null);
+  const [zoom, setZoom] = useState(WHOLE);
   const { project, land, borders } = useMemo(() => drawMap(shapes), [shapes]);
+
+  // The answer to a guess can point anywhere, so show the whole country again.
+  useEffect(() => setZoom(WHOLE), [past.length]);
 
   const at = (s: Spot) => project([s.lon, s.lat])!;
 
-  const place = (e: PointerEvent<SVGSVGElement>) => {
+  const onMap = (e: PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
-    const p = boxToMap({ x: e.clientX - r.left, y: e.clientY - r.top }, r);
-    const spot = project.invert!([(p.x - zoom.x) / zoom.k, (p.y - zoom.y) / zoom.k]);
-    if (spot) onPin({ lon: spot[0], lat: spot[1] });
+    return boxToMap({ x: e.clientX - r.left, y: e.clientY - r.top }, r);
+  };
+
+  const down = (e: PointerEvent) => {
+    press.current = { ...onMap(e), from: zoom, dragged: false };
+  };
+
+  const move = (e: PointerEvent) => {
+    const p = press.current;
+    if (!p) return;
+    const now = onMap(e);
+    if (!p.dragged && Math.hypot(now.x - p.x, now.y - p.y) < 10) return;
+    if (!p.dragged) svg.current!.setPointerCapture(e.pointerId);
+    p.dragged = true;
+    setZoom(inFrame({ k: p.from.k, x: p.from.x + now.x - p.x, y: p.from.y + now.y - p.y }));
+  };
+
+  const up = (e: PointerEvent) => {
+    const p = press.current;
+    press.current = null;
+    if (!p || p.dragged || answer) return;
+    const now = onMap(e);
+    const spot = project.invert!([(now.x - zoom.x) / zoom.k, (now.y - zoom.y) / zoom.k]);
+    if (!spot) return;
+    const kept = keepOnMap({ lon: spot[0], lat: spot[1] }, project);
+    onPin(kept);
+    // A finger covers more than the winning distance, so the first tap moves in closer.
+    if (e.pointerType === "touch" && zoom.k === 1) setZoom(around(TOUCH_ZOOM, at(kept)));
   };
 
   const keys = (e: KeyboardEvent) => {
@@ -38,15 +76,15 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
     }[e.key];
     if (!to || answer) return;
     e.preventDefault();
-    onPin(to);
+    const kept = keepOnMap(to, project);
+    onPin(kept);
+    if (zoom.k > 1) setZoom(around(zoom.k, at(kept)));
   };
 
-  const zoomTo = (k: number) => {
-    const next = Math.min(4, Math.max(1, k));
-    const c = pin ? at(pin) : [W / 2, H / 2];
-    const x = Math.min(0, Math.max(W - W * next, W / 2 - c[0]! * next));
-    const y = Math.min(0, Math.max(H - H * next, H / 2 - c[1]! * next));
-    setZoom({ k: next, x, y });
+  const zoomBy = (by: number) => {
+    const k = Math.min(6, Math.max(1, zoom.k * by));
+    const middle: [number, number] = [(W / 2 - zoom.x) / zoom.k, (H / 2 - zoom.y) / zoom.k];
+    setZoom(around(k, pin ? at(pin) : middle));
   };
 
   const size = 1 / zoom.k;
@@ -59,12 +97,12 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
         role="application"
         aria-label="Map of the Philippines. Tap to place your pin, or move it with the arrow keys."
         tabIndex={0}
+        className={zoom.k > 1 ? "close" : undefined}
         onKeyDown={keys}
-        onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
-        onPointerUp={(e) => {
-          const s = start.current;
-          if (s && !answer && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12) place(e);
-        }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => (press.current = null)}
       >
         <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
           <path className="land" d={land} />
@@ -79,10 +117,19 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
             );
           })}
           {pin && !answer && (
-            <g className="pin" transform={`translate(${at(pin).join(" ")}) scale(${size})`}>
-              <circle r={13} />
-              <path d="M-19 0H-5M5 0H19M0-19V-5M0 5V19" />
-            </g>
+            <>
+              <circle
+                className="reach"
+                cx={at(pin)[0]}
+                cy={at(pin)[1]}
+                r={kmToMap(WIN_KM, pin.lat, project)}
+                strokeWidth={1.5 * size}
+              />
+              <g className="pin" transform={`translate(${at(pin).join(" ")}) scale(${size})`}>
+                <path d="M-15 0H-4M4 0H15M0-15V-4M0 4V15" />
+                <path d="M-15 0H-4M4 0H15M0-15V-4M0 4V15" />
+              </g>
+            </>
           )}
           {answer && (
             <g className="answer" transform={`translate(${at(answer).join(" ")}) scale(${size})`}>
@@ -92,10 +139,10 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
         </g>
       </svg>
       <div className="zoom" role="group" aria-label="Map zoom">
-        <button type="button" aria-label="Zoom the map in" disabled={zoom.k >= 4} onClick={() => zoomTo(zoom.k * 2)}>
+        <button type="button" aria-label="Zoom the map in" disabled={zoom.k >= 6} onClick={() => zoomBy(2)}>
           +
         </button>
-        <button type="button" aria-label="Zoom the map out" disabled={zoom.k <= 1} onClick={() => zoomTo(zoom.k / 2)}>
+        <button type="button" aria-label="Zoom the map out" disabled={zoom.k <= 1} onClick={() => zoomBy(1 / 2)}>
           −
         </button>
       </div>

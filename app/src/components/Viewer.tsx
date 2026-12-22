@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { clampPan, coverScale, MAX_ZOOM, toStage, zoomAt, type Point, type Size, type View } from "../lib/view";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  clampPan,
+  coverScale,
+  homeView,
+  MAX_ZOOM,
+  restSplit,
+  toStage,
+  zoomAt,
+  type Point,
+  type Size,
+  type View,
+} from "../lib/view";
 import type { Mark } from "../types";
 
 export type Side = { src: string; label: string; detail: string; alt: string };
@@ -9,24 +20,30 @@ type Props = {
   right: Side;
   image: Size;
   marks?: Mark[];
-  /** Plays the opening wipe once for each new key. */
+  /** Plays the opening move once for each new key. */
   introKey?: string;
   children?: ReactNode;
 };
 
-const HOME: View = { x: 0, y: 0, zoom: 1 };
+const NO_MARKS: Mark[] = [];
+const HOLD_MS = 1300;
+const MOVE_MS = 1900;
+const PAN = 70;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Viewer({ left, right, image, marks = [], introKey = "", children }: Props) {
+export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Size>({ w: 0, h: 0 });
-  const [view, setView] = useState<View>(HOME);
+  const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
   const [split, setSplit] = useState(() => (introKey && !still() ? 1 : 0.5));
-  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const [loaded, setLoaded] = useState<Record<string, "yes" | "failed">>({});
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);
+  const holding = useRef<number | null>(null);
   const intro = useRef(0);
-  const played = useRef("");
+  const opened = useRef<string | null>(null);
+  const notes = useRef(marks);
+  notes.current = marks;
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -41,45 +58,59 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
     if (stage.w) setView((v) => clampPan(v, stage, image));
   }, [stage, image]);
 
-  const bothReady = ready[left.src] && ready[right.src];
+  const bothReady = loaded[left.src] === "yes" && loaded[right.src] === "yes";
+  const failed = loaded[left.src] === "failed" || loaded[right.src] === "failed";
 
-  useEffect(() => {
-    setView(HOME);
-    if (!introKey || still()) {
-      setSplit(0.5);
-      return;
-    }
-    setSplit(1);
-  }, [introKey]);
-
-  // The opening move: the past fills the screen, then the present slides in to the middle.
+  // The opening move: the past fills the screen, then the present slides in and stops beside its labels.
   useEffect(() => {
     // Another year loads a new picture. The move must not play again and take the line away from the visitor.
-    if (!bothReady || !introKey || still() || played.current === introKey) return;
-    const t0 = performance.now() + 700;
+    if (!stage.w || opened.current === introKey) return;
+    const home = homeView(notes.current, stage, image);
+    const rest = restSplit(notes.current, home, stage, image);
+    const finish = () => {
+      opened.current = introKey;
+      setSplit(rest);
+    };
+    setView(home);
+    if (!introKey || still()) return finish();
+    setSplit(1);
+    if (!bothReady) return;
+    let moving = false;
+    const t0 = performance.now() + HOLD_MS;
     const run = (t: number) => {
-      const k = Math.min(1, Math.max(0, (t - t0) / 1900));
-      if (k > 0) played.current = introKey;
-      const ease = 1 - (1 - k) ** 3;
-      setSplit(1 - ease * 0.5);
-      if (k < 1) intro.current = requestAnimationFrame(run);
+      const k = Math.min(1, Math.max(0, (t - t0) / MOVE_MS));
+      if (k === 1) return finish();
+      moving = k > 0;
+      setSplit(1 - (1 - (1 - k) ** 3) * (1 - rest));
+      intro.current = requestAnimationFrame(run);
     };
     intro.current = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(intro.current);
-  }, [introKey, bothReady]);
+    return () => {
+      cancelAnimationFrame(intro.current);
+      if (moving && opened.current !== introKey) finish();
+    };
+  }, [introKey, bothReady, stage, image]);
 
   const here = (e: { clientX: number; clientY: number }): Point => {
     const r = box.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  const slide = useCallback((next: number) => {
+  const takeOver = () => {
     cancelAnimationFrame(intro.current);
+    opened.current = introKey;
+  };
+
+  const slide = (next: number) => {
+    takeOver();
     setSplit(Math.min(1, Math.max(0, next)));
-  }, []);
+  };
 
   const zoomBy = (k: number, at: Point = { x: stage.w / 2, y: stage.h / 2 }) =>
     setView((v) => zoomAt(v, v.zoom * k, at, stage, image));
+
+  const panBy = (dx: number, dy: number) =>
+    setView((v) => clampPan({ ...v, x: v.x + dx, y: v.y + dy }, stage, image));
 
   useEffect(() => {
     const el = box.current!;
@@ -94,10 +125,16 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
   }, [stage, image]);
 
   const down = (e: PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button, a, [role=slider]")) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a")) return;
     box.current!.setPointerCapture(e.pointerId);
     fingers.current.set(e.pointerId, here(e));
     pinch.current = 0;
+    if (fingers.current.size > 1) holding.current = null;
+    else if (target.closest("[role=slider]")) {
+      holding.current = e.pointerId;
+      slide(here(e).x / stage.w);
+    }
   };
 
   const move = (e: PointerEvent) => {
@@ -109,29 +146,28 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
     if (all.length === 2) {
       const gap = Math.hypot(all[0]!.x - all[1]!.x, all[0]!.y - all[1]!.y);
       const mid = { x: (all[0]!.x + all[1]!.x) / 2, y: (all[0]!.y + all[1]!.y) / 2 };
-      if (pinch.current) {
-        const k = gap / pinch.current;
-        setView((v) => zoomAt(v, v.zoom * k, mid, stage, image));
-      }
+      if (pinch.current) zoomBy(gap / pinch.current, mid);
       pinch.current = gap;
-      return;
-    }
-    setView((v) => clampPan({ ...v, x: v.x + now.x - last.x, y: v.y + now.y - last.y }, stage, image));
+    } else if (holding.current === e.pointerId) slide(now.x / stage.w);
+    else panBy(now.x - last.x, now.y - last.y);
   };
 
   const up = (e: PointerEvent) => {
     fingers.current.delete(e.pointerId);
+    if (holding.current === e.pointerId) holding.current = null;
     pinch.current = 0;
   };
 
-  const grab = (e: PointerEvent) => {
-    e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    slide(here(e).x / stage.w);
-  };
-
-  const pull = (e: PointerEvent) => {
-    if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) slide(here(e).x / stage.w);
+  const photoKeys = (e: KeyboardEvent) => {
+    if (e.target !== box.current) return;
+    if (e.key === "ArrowLeft") panBy(PAN, 0);
+    else if (e.key === "ArrowRight") panBy(-PAN, 0);
+    else if (e.key === "ArrowUp") panBy(0, PAN);
+    else if (e.key === "ArrowDown") panBy(0, -PAN);
+    else if (e.key === "+" || e.key === "=") zoomBy(1.5);
+    else if (e.key === "-") zoomBy(1 / 1.5);
+    else return;
+    e.preventDefault();
   };
 
   const s = stage.w ? coverScale(stage, image) * view.zoom : 0;
@@ -141,37 +177,33 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
     transform: `translate(${stage.w / 2 + view.x - (image.w * s) / 2}px, ${stage.h / 2 + view.y - (image.h * s) / 2}px)`,
   };
   const cut = split * 100;
+  const labelRoom = stage.w < 700 ? 160 : 235;
 
-  return (
-    <div className="viewer" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <img
-        className="shot"
-        src={left.src}
-        alt={left.alt}
-        style={placed}
-        draggable={false}
-        onLoad={() => setReady((r) => ({ ...r, [left.src]: true }))}
-      />
-      <div className="reveal" style={{ clipPath: `inset(0 0 0 ${cut}%)` }}>
-        <img
-          className="shot"
-          src={right.src}
-          alt={right.alt}
-          style={placed}
-          draggable={false}
-          onLoad={() => setReady((r) => ({ ...r, [right.src]: true }))}
-        />
-      </div>
+  const shot = (side: Side) => (
+    <img
+      className="shot"
+      src={side.src}
+      alt={side.alt}
+      style={placed}
+      draggable={false}
+      onLoad={() => setLoaded((r) => ({ ...r, [side.src]: "yes" }))}
+      onError={() => setLoaded((r) => ({ ...r, [side.src]: "failed" }))}
+    />
+  );
 
-      {!bothReady && <p className="developing">Developing the photo…</p>}
-
-      {marks.map((m) => {
+  /** Labels belong to their own photo, so the line hides them together with it. */
+  const written = (side: Mark["side"]) => {
+    const [from, to] = side === "then" ? [0, split * stage.w] : [split * stage.w, stage.w];
+    return marks
+      .filter((m) => m.side === side)
+      .map((m) => {
         const p = toStage(m, view, stage, image);
-        const shown = m.side === "then" ? p.x < split * stage.w - 6 : p.x > split * stage.w + 6;
+        const shown = p.x > from + 24 && p.x < to - 24;
+        const flip = p.x + labelRoom > to && p.x - from > to - p.x;
         return (
           <span
-            key={`${m.side}-${m.label}`}
-            className={`mark ${m.side} ${shown ? "on" : ""} ${p.x > stage.w * 0.72 ? "flip" : ""}`}
+            key={m.label}
+            className={`mark ${side} ${shown ? "on" : ""} ${flip ? "flip" : ""}`}
             style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
             aria-hidden={!shown}
           >
@@ -181,7 +213,41 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
             <em>{m.label}</em>
           </span>
         );
-      })}
+      });
+  };
+
+  return (
+    <div
+      className="viewer"
+      ref={box}
+      role="group"
+      tabIndex={0}
+      aria-label={`Photos from ${left.label} and ${right.label}. Move them with the arrow keys, and zoom with plus and minus.`}
+      onKeyDown={photoKeys}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+    >
+      {shot(left)}
+      <div className="reveal" style={{ clipPath: `inset(0 0 0 ${cut}%)` }}>
+        {shot(right)}
+      </div>
+
+      {failed ? (
+        <p className="developing failed" role="alert">
+          This photo did not load. Check your connection, then load the page again.
+        </p>
+      ) : (
+        !bothReady && <p className="developing">Developing the photo…</p>
+      )}
+
+      <div className="written" style={{ clipPath: `inset(0 ${100 - cut}% 0 0)` }}>
+        {written("then")}
+      </div>
+      <div className="written" style={{ clipPath: `inset(0 0 0 ${cut}%)` }}>
+        {written("now")}
+      </div>
 
       <p className="tag left" style={{ opacity: split > 0.12 ? 1 : 0 }}>
         <b>{left.label}</b> <span>{left.detail}</span>
@@ -200,8 +266,6 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
         aria-valuemax={100}
         aria-valuenow={Math.round(cut)}
         aria-valuetext={`${Math.round(cut)}% ${left.label}`}
-        onPointerDown={grab}
-        onPointerMove={pull}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 0.1 : 0.02;
           if (e.key === "ArrowLeft" || e.key === "ArrowDown") slide(split - step);

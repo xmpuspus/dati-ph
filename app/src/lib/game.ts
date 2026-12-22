@@ -29,10 +29,46 @@ export function bearing(from: Spot, to: Spot): string {
   return WAYS[Math.round(((deg + 360) % 360) / 45) % 8]!;
 }
 
+export type Saved = Record<string, Spot[]>;
+
+const isSpot = (s: unknown): s is Spot => {
+  const p = s as Spot | null;
+  return typeof p === "object" && p !== null && Number.isFinite(p.lon) && Number.isFinite(p.lat);
+};
+
+/** Reads the stored guesses and drops anything that is not a guess. */
+export function readSaved(raw: string | null): Saved {
+  let all: unknown;
+  try {
+    all = JSON.parse(raw ?? "{}");
+  } catch {
+    return {};
+  }
+  if (typeof all !== "object" || all === null || Array.isArray(all)) return {};
+  return Object.fromEntries(
+    Object.entries(all).map(([day, list]) => [day, Array.isArray(list) ? list.filter(isSpot).slice(0, TRIES) : []]),
+  );
+}
+
+export function isOver(guesses: Spot[], answer: Spot): boolean {
+  return guesses.length >= TRIES || guesses.some((g) => distanceKm(g, answer) <= WIN_KM);
+}
+
+/** Adds a guess to the longer of the two lists, because another tab can be ahead of this one. */
+export function addGuess(here: Spot[], stored: Spot[], pin: Spot, answer: Spot): Spot[] {
+  const have = stored.length > here.length ? stored : here;
+  return isOver(have, answer) ? have : [...have, pin];
+}
+
 /** Counts puzzles from the first day. A new one starts at midnight in Manila. */
 export function dayNumber(now: Date): number {
   const day = Math.floor((now.getTime() + MANILA - FIRST_DAY) / DAY);
   return Math.max(1, day + 1);
+}
+
+/** Returns the date of a puzzle in Manila, as year-month-day. */
+export function dayDate(day: number): string {
+  return new Date(FIRST_DAY + (day - 1) * DAY).toISOString().slice(0, 10);
 }
 
 /** Puts the scenes in a fixed mixed order, so that every visitor gets the same one each day. */

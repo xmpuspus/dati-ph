@@ -12,7 +12,7 @@ All pictures of a place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 
 
 ## Open pictures
 
-`pipeline/fetch_open.py` picks one day for each period. It uses only scenes that cover the whole box.
+`pipeline/fetch_open.py` picks one day for each period. It uses only scenes that cover the whole box. If the script cannot read a scene, it stops with an error and keeps the earlier files.
 
 - Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
 - The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
@@ -24,11 +24,11 @@ The archive gives four corner positions for each strip. They can be off by sever
 
 1. Remove the tone steps and thin lines where the scanner joined its tiles.
 2. Place the strip on the grid with the archive's rough corners.
-3. Cut a Landsat picture from about 1990 into patches, and search for each patch in the strip.
+3. Cut a Landsat picture from 1988 to 1996 into patches, and search for each patch in the strip.
 4. Keep the matches that fall near one smooth curve, first at 40 m and then at 10 m.
 5. Bend the strip along that curve.
 
-A strip fails if fewer than 100 matches fall near the curve.
+A strip fails if fewer than 100 matches fall near the curve. It also fails if the curve folds or stretches the ground too much anywhere in the picture. One failed strip stops the whole build.
 
 `pipeline/merge.py` joins the strips of one pass. The satellite had two cameras. One looked forward and one looked back. Where a cloud hides the ground in the main photo, the script uses the other camera's photo if it saw the ground. It also evens out haze and raises the contrast.
 
@@ -36,7 +36,9 @@ A strip fails if fewer than 100 matches fall near the curve.
 
 The build compares each finished photo with the 2001 or 2002 Landsat picture, which the fit did not use. A patch counts only if it has one clear best position. `place.json` holds the result for each place, and the About page shows it.
 
-This check has a limit. It measures only the ground that still looks alike 17 or more years later.
+The first search reaches 250 m around each patch. Ground that moved farther drops out of that result, so a second search reaches 1 km. A test checks that the typical gaps of the two searches agree within 10 m.
+
+This check has a limit. It measures only the ground that still looks alike 17 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 31% at Manila Bay to 83% at Subic Bay. The field is `near_share` in `place.json`.
 
 ## Game scenes
 

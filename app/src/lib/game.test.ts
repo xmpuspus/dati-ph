@@ -1,9 +1,33 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bearing, dayNumber, distanceKm, grade, order, shareText, WIN_KM } from "./game";
+import { addGuess, bearing, dayDate, dayNumber, distanceKm, grade, order, readSaved, shareText, WIN_KM } from "./game";
 
 const manila = { lon: 120.98, lat: 14.59 };
 const cebu = { lon: 123.9, lat: 10.3 };
+
+describe("saved guesses", () => {
+  it.each(["null", "[]", "7", "{broken", '{"1":null}', '{"1":[{"lon":"x","lat":2}]}', '{"1":[null]}'])(
+    "treats %s as no guesses",
+    (raw) => {
+      expect(readSaved(raw)["1"] ?? []).toEqual([]);
+    },
+  );
+
+  it("keeps good guesses, at most five", () => {
+    expect(readSaved(JSON.stringify({ "3": [manila] }))).toEqual({ "3": [manila] });
+    expect(readSaved(JSON.stringify({ "3": Array(9).fill(manila) }))["3"]).toHaveLength(5);
+  });
+
+  it("keeps a guess that another tab made first", () => {
+    expect(addGuess([], [manila], cebu, cebu)).toEqual([manila, cebu]);
+    expect(addGuess([manila], [], cebu, cebu)).toEqual([manila, cebu]);
+  });
+
+  it("adds nothing after the other tab has finished the puzzle", () => {
+    expect(addGuess([], [cebu], manila, cebu)).toEqual([cebu]);
+    expect(addGuess([], Array(5).fill(manila), manila, cebu)).toHaveLength(5);
+  });
+});
 
 describe("distance and direction", () => {
   it("measures Manila to Cebu at about 570 km", () => {
@@ -23,6 +47,12 @@ describe("daily puzzle", () => {
     const before = new Date("2026-12-23T15:59:00Z");
     const after = new Date("2026-12-23T16:01:00Z");
     expect(dayNumber(after) - dayNumber(before)).toBe(1);
+  });
+
+  it("knows the date of each puzzle", () => {
+    expect(dayDate(1)).toBe("2026-12-23");
+    expect(dayDate(10)).toBe("2027-01-01");
+    expect(dayDate(dayNumber(new Date("2027-01-04T17:00:00Z")))).toBe("2027-01-05");
   });
 
   it("starts at 1 and never goes below it", () => {
