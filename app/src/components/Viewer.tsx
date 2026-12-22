@@ -208,13 +208,15 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   const cut = split * 100;
   const ring = narrow ? 23 : 32;
   const rim = narrow ? 12 : 24;
-  const tag = { y: rim, w: narrow ? stage.w * 0.34 : 235, h: 66 };
+  /** Each date box stays on its own side of the line while it can. A narrow box needs more lines of text. */
+  const room = (side: number) => Math.min(narrow ? stage.w * 0.34 : 260, Math.max(104, side * stage.w - rim - 8));
+  const dates = [room(split), room(1 - split)].map((w) => ({ w, h: w < 235 ? 90 : 66 }));
   /** The parts that a label must not cover: zoom buttons, the handle on the line, and the two date tags. */
   const controls: Rect[] = [
     { x: stage.w - rim - 44, y: stage.h - (narrow ? 38 : 44) - 88, w: 44, h: 88 },
     { x: split * stage.w - 26, y: stage.h / 2 - 26, w: 52, h: 52 },
-    { ...tag, x: rim },
-    { ...tag, x: stage.w - rim - tag.w },
+    { ...dates[0]!, x: rim, y: rim },
+    { ...dates[1]!, x: stage.w - rim - dates[1]!.w, y: rim },
   ];
 
   const shot = (side: Side) => (
@@ -297,10 +299,10 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
         {written("now")}
       </div>
 
-      <p className="tag left" style={{ opacity: split > 0.12 ? 1 : 0 }}>
+      <p className="tag left" style={{ opacity: split > 0.12 ? 1 : 0, maxWidth: dates[0]!.w }}>
         <b>{left.label}</b> <span>{left.detail}</span>
       </p>
-      <p className="tag right" style={{ opacity: split < 0.88 ? 1 : 0 }}>
+      <p className="tag right" style={{ opacity: split < 0.88 ? 1 : 0, maxWidth: dates[1]!.w }}>
         <b>{right.label}</b> <span>{right.detail}</span>
       </p>
 

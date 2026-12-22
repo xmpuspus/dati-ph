@@ -450,11 +450,12 @@ button:disabled {
   scrollbar-width: none;
 }
 
+/* The small pictures shrink before the row runs out of room. */
 .strip a {
-  flex: none;
+  flex: 0 1 132px;
   position: relative;
   display: block;
-  width: 132px;
+  min-width: 60px;
   text-decoration: none;
   font-size: 13px;
   line-height: 1.3;
@@ -463,7 +464,7 @@ button:disabled {
 
 .strip img {
   display: block;
-  width: 132px;
+  width: 100%;
   height: 78px;
   object-fit: cover;
   opacity: 0.72;
@@ -770,9 +771,14 @@ button:disabled {
     gap: 20px;
   }
 
-  .strip a,
-  .strip img {
-    width: 104px;
+  .times .fixed,
+  .times button {
+    min-width: 58px;
+    padding: 0 6px;
+  }
+
+  .strip a {
+    flex-basis: 104px;
   }
 
   .strip img {
@@ -849,7 +855,7 @@ button:disabled {
   }
 
   .strip a {
-    flex: none;
+    flex: 0 0 104px;
   }
 
   .story {

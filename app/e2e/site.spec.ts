@@ -421,6 +421,23 @@ test("both rows of years fit every window width", async ({ page, isMobile }) => 
     await page.setViewportSize({ width, height: 768 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
     for (const b of await page.getByRole("radio").all()) await expect(b).toBeInViewport({ ratio: 1 });
+    // On a phone the row of places scrolls by touch. A mouse user must see all of them.
+    if (!isMobile)
+      expect(await page.locator(".strip").evaluate((e) => e.scrollWidth - e.clientWidth), `${width} px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("each date box stays on its own side of the line at rest", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const id of PLACES) {
+    await page.goto(`/${id}`);
+    await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
+    const edge = (await line(page).boundingBox())!;
+    const cut = edge.x + edge.width / 2;
+    const old = (await page.locator(".tag.left").boundingBox())!;
+    const recent = (await page.locator(".tag.right").boundingBox())!;
+    expect(old.x + old.width, id).toBeLessThanOrEqual(cut);
+    expect(recent.x, id).toBeGreaterThanOrEqual(cut);
   }
 });
 
