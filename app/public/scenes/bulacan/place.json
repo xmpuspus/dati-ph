@@ -85,6 +85,8 @@
  "check_2001": {
   "patches": 76,
   "median_m": 22,
-  "p80_m": 41
+  "p80_m": 41,
+  "wide_median_m": 22,
+  "near_share": 0.46
  }
 }

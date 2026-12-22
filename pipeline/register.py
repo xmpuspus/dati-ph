@@ -21,6 +21,8 @@ from rasterio.warp import transform
 
 Image.MAX_IMAGE_PIXELS = None
 SPY = ROOT / "data" / "spy"
+ALIGNED = ROOT / "data" / "aligned"
+REFERENCES = ("1990", "1994")  # merge.py keeps the 2001 picture for its accuracy check
 MARGIN = 700  # extra pixels around the box, because the corners are off by up to 7 km
 FRAME_ROWS = 1840  # the rows below this hold the film edge and its label
 MIN_MATCHES = 100
@@ -180,12 +182,32 @@ def held_out_error(m, degree, folds=5):
     return np.concatenate(out) if out else np.array([np.inf])
 
 
+def keeps_shape(k):
+    """Tell whether the cubic fit stays smooth over the whole picture, not only near the matches.
+
+    A cubic can fold back on itself where no match holds it. There, the area of a
+    ground pixel in the photo shrinks to zero or turns negative.
+    """
+    yy, xx = np.mgrid[0 : CONFIG["height"] : 20, 0 : CONFIG["width"] : 20]
+    pos = terms(xx, yy, 3) @ k
+    across, down = np.gradient(pos, 20, axis=1), np.gradient(pos, 20, axis=0)
+    area = across[..., 0] * down[..., 1] - across[..., 1] * down[..., 0]
+    return bool(area.min() > 0.5 and area.max() < 2)
+
+
 def run(place, frame):
+    """Line up one strip. A failed strip leaves no earlier result behind."""
+    for end in (".png", "-seen.png", ".json"):
+        (ALIGNED / place["id"] / f"{frame}{end}").unlink(missing_ok=True)
+    return line_up(place, frame)
+
+
+def line_up(place, frame):
     photo = load_photo(frame)
     h, size = rough_map(frame, place, (photo.shape[1], photo.shape[0]))
     wide = cv2.warpPerspective(photo, h, size, flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP)
     best = None
-    for period in ("1990", "1994", "2001"):
+    for period in REFERENCES:
         ref = np.asarray(Image.open(ROOT / "data" / "open" / place["id"] / f"{period}.png").convert("L"))
         rs, ws = (cv2.resize(a, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA) for a in (ref, wide))
         q = MARGIN / 4
@@ -215,6 +237,8 @@ def run(place, frame):
     err = held_out_error(m, 3) * CONFIG["pixel_m"]
     if len(m) < MIN_MATCHES or not np.isfinite(err).all():
         return {"place": place["id"], "frame": frame, "ok": False, "coarse": (n, total, period), "fine_matches": len(m)}
+    if not keeps_shape(k):
+        return {"place": place["id"], "frame": frame, "ok": False, "folds": True, "fine_matches": len(m)}
     gw, gh = CONFIG["width"], CONFIG["height"]
     yy, xx = np.mgrid[0:gh, 0:gw]
     pos = terms(xx, yy, 3) @ k
@@ -223,7 +247,7 @@ def run(place, frame):
     out = cv2.remap(photo, sx, sy, cv2.INTER_CUBIC, borderValue=0)
     first, last = film_rows(photo)
     seen = (sx > 2) & (sy > first) & (sx < photo.shape[1] - 3) & (sy < last)
-    folder = ROOT / "data" / "aligned" / place["id"]
+    folder = ALIGNED / place["id"]
     folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.where(seen, out, 0).astype("u1")).save(folder / f"{frame}.png")
     Image.fromarray((seen * 255).astype("u1")).save(folder / f"{frame}-seen.png")
@@ -248,4 +272,6 @@ def run(place, frame):
 
 if __name__ == "__main__":
     spot = next(p for p in CONFIG["places"] if p["id"] == sys.argv[1])
-    print(json.dumps(run(spot, sys.argv[2])))
+    result = run(spot, sys.argv[2])
+    print(json.dumps(result))
+    sys.exit(0 if result["ok"] else 1)

@@ -1,19 +1,23 @@
 """Read the USGS frame records and keep what the game needs.
 
-Also prints a map of the ground that the frames cover.
+Also prints a map of the ground that the frames cover. The input is the same raw
+search result that photo_index.py reads. Run this only to look for new frames,
+because data/game/frames.json already holds the result.
+
+Usage: frames.py DECLASS3.json
 """
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "data" / "game"
-DETAIL = Path("/tmp/sat-1222/detail.json")
 
 
-def load():
+def load(path):
     rows = {}
-    for r in json.loads(DETAIL.read_text())["declassiii"]:
+    for r in json.loads(Path(path).read_text())["declassiii"]:
         m = {f["fieldName"]: f["value"] for f in r["metadata"]}
         rows[r["entityId"]] = {
             "date": m["Acquisition Date"].replace("/", "-"),
@@ -50,7 +54,7 @@ def locate(corners, lon, lat):
 
 
 def main():
-    rows = load()
+    rows = load(sys.argv[1])
     GAME.mkdir(parents=True, exist_ok=True)
     (GAME / "frames.json").write_text(json.dumps(rows, indent=1) + "\n")
     cells = set()

@@ -31,19 +31,32 @@ KEEP = {
 }
 
 
+def known(scene):
+    """Return the saved note for this spot, or None.
+
+    A change to the picks renumbers the scenes, so the id alone does not prove the place.
+    """
+    note = RAW / "today" / f"{scene['id']}.json"
+    saved = json.loads(note.read_text()) if note.exists() else {}
+    if (saved.get("lon"), saved.get("lat")) != (scene["lon"], scene["lat"]):
+        return None
+    return {k: saved[k] for k in ("date", "satellite")}
+
+
 def today(scene):
     """Return the date and satellite of the clearest recent picture, or None."""
     out = SITE / "today" / f"{scene['id']}.webp"
     note = RAW / "today" / f"{scene['id']}.json"
-    if out.exists() and note.exists():
-        return json.loads(note.read_text())
-    place = {"id": f"game-{scene['id']}", "lon": scene["lon"], "lat": scene["lat"]}
+    spot = {"lon": scene["lon"], "lat": scene["lat"]}
+    if out.exists() and (info := known(scene)):
+        return info
+    place = {"id": f"game-{scene['id']}", **spot}
     row = fo.build(place, PERIOD, None)
     if "error" in row or row["clear_share"] < 0.8:
         return None
     Image.open(fo.OUT / place["id"] / "now.png").save(out, quality=74, method=6)
     info = {"date": row["date"], "satellite": row["satellite"]}
-    note.write_text(json.dumps(info) + "\n")
+    note.write_text(json.dumps({**info, **spot}) + "\n")
     return info
 
 
@@ -59,8 +72,7 @@ def main():
     rows = []
     for s in scenes:
         shutil.copy(RAW / "scenes" / f"{s['id']}.webp", SITE / "scenes" / f"{s['id']}.webp")
-        note = RAW / "today" / f"{s['id']}.json"
-        now = found.get(s["id"]) or (json.loads(note.read_text()) if note.exists() else None)
+        now = found[s["id"]] if s["id"] in found else known(s)
         rows.append({**{new: s[old] for old, new in KEEP.items() if s.get(old) is not None}, "today": now})
     (SITE / "scenes.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(len(rows), "scenes,", sum(bool(r["today"]) for r in rows), "with a recent picture")

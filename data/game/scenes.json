@@ -36,7 +36,7 @@
   "province": "Metro Manila",
   "town": "Quezon City",
   "place": "La Mesa reservoir",
-  "hint": "A branching lake sits in a green patch near a big city.",
+  "hint": "A branching lake sits in a patch of forest near a big city.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686F033",
   "error_m": 17.3
@@ -627,7 +627,7 @@
   "province": "Cagayan",
   "town": "Santa Ana",
   "place": "Palaui Island",
-  "hint": "A green island sits just off the far north-east tip of a main island.",
+  "hint": "An island sits just off the far north-east tip of a main island.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958A006",
   "error_m": 16.9

@@ -5,7 +5,6 @@ The thumbnails are about 1.6 km per pixel, so the score only drops the bad cases
 
 import concurrent.futures as cf
 import json
-import shutil
 import urllib.request
 from pathlib import Path
 
@@ -13,7 +12,6 @@ import numpy as np
 from frames import GAME, at, locate
 from PIL import Image
 
-OLD = Path("/tmp/sat-1222/thumbs")
 THUMBS = GAME / "thumbs"
 HERE = Path(__file__).resolve().parent
 CUT = HERE.parents[1] / "tmp" / "game" / "cut"
@@ -23,16 +21,12 @@ def thumb(item):
     frame, row = item
     path = THUMBS / f"{frame}.jpg"
     if not path.exists():
-        old = OLD / f"{frame}.jpg"
-        if old.exists():
-            shutil.copy(old, path)
-        else:
-            req = urllib.request.Request(row["thumb"], headers={"User-Agent": "dati-ph/0.1"})
-            try:
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    path.write_bytes(r.read())
-            except OSError:
-                return frame, None
+        req = urllib.request.Request(row["thumb"], headers={"User-Agent": "dati-ph/0.1"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                path.write_bytes(r.read())
+        except OSError:
+            return frame, None
     a = np.asarray(Image.open(path).convert("L"), "f4")
     return frame, a[: int(a.shape[0] * 0.96)]
 

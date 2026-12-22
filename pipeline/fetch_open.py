@@ -11,6 +11,7 @@ import concurrent.futures
 import json
 import os
 import sys
+import time
 import urllib.request
 from itertools import pairwise
 from pathlib import Path
@@ -46,6 +47,7 @@ CLOUD_CLASSES = (3, 8, 9, 10)  # Sentinel-2 SCL: shadow, two cloud levels, cirru
 HAZY_BLUE = 0.17
 COLD_TOP = 13  # degrees Celsius; cloud tops are colder than any ground here
 TRIES = 24
+MIN_VALID = 0.97
 
 
 def grid(place):
@@ -91,7 +93,9 @@ def candidates(place, period):
         link = next((x for x in found.get("links", []) if x.get("rel") == "next"), None)
         if not link or page == 3:
             break
-        body = {**body, **(link.get("body") or {})}
+        # Some catalogues put the cursor in the address, others in the body.
+        url = link.get("href") or url
+        body = {**body, **(link.get("body") or {})} if link.get("method", "GET") == "POST" else None
     whole = [kv for kv in days.items() if covers(kv[1], box)]
     return sorted(whole, key=lambda kv: min(f["properties"]["eo:cloud_cover"] for f in kv[1]))
 
@@ -105,14 +109,14 @@ def inside(x, y, ring):
 
 
 def covers(items, box):
-    """Tell whether a day's scenes together hold all four corners of the box."""
+    """Tell whether a day's scenes together hold the box, at a grid of points."""
     rings = []
     for f in items:
         g = f["geometry"]
         polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
         rings += [[tuple(p[:2]) for p in poly[0]] for poly in polys]
     w, s, e, n = box
-    return all(any(inside(x, y, r) for r in rings) for x in (w, e) for y in (s, n))
+    return all(any(inside(x, y, r) for r in rings) for x in np.linspace(w, e, 9) for y in np.linspace(s, n, 9))
 
 
 def read(items, asset, place, token, scale=1, nearest=False):
@@ -193,11 +197,17 @@ def build(place, period, token):
     if pin:
         days = [d for d in days if d[0] == pin]
 
+    unread = []
+
     def look(entry):
-        try:
-            return clear_share(entry[1], place, source, tok, pinned=bool(pin))
-        except rasterio.errors.RasterioError:
-            return 0.0
+        for wait in (3, None):
+            try:
+                return clear_share(entry[1], place, source, tok, pinned=bool(pin))
+            except rasterio.errors.RasterioError:
+                if wait is None:
+                    unread.append(entry[0])
+                    return 0.0
+                time.sleep(wait)
 
     enough = period.get("enough", 0.99)
     for i in range(0, min(period.get("tries", TRIES), len(days)), 6):
@@ -209,9 +219,13 @@ def build(place, period, token):
         if best[0] > enough:
             break
     share, day, items = best
+    failed = {"place": place["id"], "period": period["id"]}
     if not items:
-        return {"place": place["id"], "period": period["id"], "error": f"no scene in {len(days)} days"}
+        why = f"could not read {len(unread)} of {len(days)} days" if unread else f"no scene in {len(days)} days"
+        return {**failed, "error": why}
     img, valid = picture(items, place, source, tok)
+    if valid < MIN_VALID:
+        return {**failed, "error": f"{day} covers only {valid:.0%} of the box"}
     folder = OUT / place["id"]
     folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray(img).save(folder / f"{period['id']}.png")
@@ -235,13 +249,16 @@ def main():
     jobs = [(p, q) for p in places for q in CONFIG["periods"]]
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         rows = list(pool.map(lambda j: build(j[0], j[1], token), jobs))
+    for r in rows:
+        print(*(f"{k}={v}" for k, v in r.items() if k != "scenes"))
+    if any("error" in r for r in rows):
+        return 1
     for p in places:
         mine = [r for r in rows if r["place"] == p["id"]]
         (OUT / p["id"]).mkdir(parents=True, exist_ok=True)
         (OUT / p["id"] / "scenes.json").write_text(json.dumps(mine, indent=1) + "\n")
-    for r in rows:
-        print(*(f"{k}={v}" for k, v in r.items() if k != "scenes"))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

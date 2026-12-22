@@ -209,15 +209,19 @@ def work(item):
     skip = json.loads((Path(__file__).with_name("skip.json")).read_text()).get(name, [])
     ranked = [f for _, f in c["frames"] if f not in skip]
     why = []
+    unread = False
     for frame in ranked[:3]:
         try:
             got = attempt(spot, frame, frames[frame])
         except Exception as e:  # noqa: BLE001 -- one bad download or scene must not stop the batch
             got = f"{type(e).__name__}: {e}"
+            unread = True
         if isinstance(got, dict):
             done.write_text(json.dumps(got) + "\n")
             return name, f"ok {got['error_m']} m"
         why.append(f"{frame} {got}")
+    if unread:
+        return name, f"not read, so the next run tries again: {'; '.join(why)}"
     done.write_text(json.dumps({"spot": name, "failed": why}) + "\n")
     return name, "failed"
 

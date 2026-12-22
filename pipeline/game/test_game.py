@@ -2,9 +2,13 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import align
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "data" / "game"
@@ -46,6 +50,27 @@ def test_the_site_list_matches_and_recent_pictures_exist():
 
 def test_file_names_give_nothing_away():
     assert all(re.fullmatch(r"g\d{3}", s["id"]) for s in SCENES)
+
+
+def test_hints_name_no_colour_because_the_photo_is_grey():
+    for s in SCENES:
+        assert not re.search(r"\b(green|blue|brown|red|yellow)\b", s["hint"], re.IGNORECASE), s["id"]
+
+
+def test_a_download_failure_is_tried_again_later(tmp_path, monkeypatch):
+    monkeypatch.setattr(align, "WORK", tmp_path)
+    (tmp_path / "fit").mkdir()
+
+    def offline(*a):
+        raise TimeoutError("offline")
+
+    monkeypatch.setattr(align, "attempt", offline)
+    item = ("spot", {"lon": 121, "lat": 14, "frames": [[1, "F1"]]}, {"F1": {}})
+    assert align.work(item)[1].startswith("not read")
+    assert not (tmp_path / "fit" / "spot.json").exists()
+    monkeypatch.setattr(align, "attempt", lambda *a: "no match")
+    assert align.work(item)[1] == "failed"
+    assert align.work(item)[1] == "have"
 
 
 def test_hints_are_short_and_name_neither_town_nor_province():

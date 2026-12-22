@@ -21,6 +21,7 @@ FRAMES = json.loads((ROOT / "pipeline" / "frames.json").read_text())["places"]
 META = json.loads((ROOT / "data" / "spy" / "corners.json").read_text())
 SITE = ROOT / "app" / "public" / "scenes"
 FEATHER = 60
+CHECK = "2001"  # register.py never fits to this picture
 
 
 def level(add, base, both):
@@ -59,10 +60,7 @@ def merge(place):
     base = seen = None
     used = []
     for frame in FRAMES[place]:
-        note = folder / f"{frame}.json"
-        if not note.exists():
-            continue
-        report = json.loads(note.read_text())
+        report = json.loads((folder / f"{frame}.json").read_text())
         img = np.asarray(Image.open(folder / f"{frame}.png")).astype("f4")
         ok = np.asarray(Image.open(folder / f"{frame}-seen.png")) > 0
         if base is None:
@@ -91,16 +89,36 @@ def tone(a, seen):
     return np.where(seen, z, 0).astype("u1")
 
 
-def leftover(pic, place):
-    """Measure the shift against the 2001 picture with fresh patches."""
-    ref = np.asarray(Image.open(ROOT / "data" / "open" / place / "2001.png").convert("L"))
-    pad = 40
+def shifts(pic, ref, reach):
+    """Search this many pixels each way for every patch of the check picture."""
+    pad = reach + 15
     wide = cv2.copyMakeBorder(pic, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
-    m = match(flatten(ref, 30), flatten(wide, 30), lambda x, y: (x + pad, y + pad), 40, 25, 30, 0.4, clear_by=0.12)
+    m = match(flatten(ref, 30), flatten(wide, 30), lambda x, y: (x + pad, y + pad), 40, reach, 30, 0.4, clear_by=0.12)
+    return m, np.hypot(m[:, 2] - pad - m[:, 0], m[:, 3] - pad - m[:, 1]) * CONFIG["pixel_m"]
+
+
+def leftover(pic, place):
+    """Measure the shift against the check picture with fresh patches.
+
+    A patch that moved farther than the search reaches would go missing without a
+    trace. So a second search reaches 1 km, and near_share tells how much of the
+    picture lies within 1.5 km of a patch.
+    """
+    ref = np.asarray(Image.open(ROOT / "data" / "open" / place / f"{CHECK}.png").convert("L"))
+    m, d = shifts(pic, ref, 25)
     if len(m) < 25:
         return None
-    d = np.hypot(m[:, 2] - pad - m[:, 0], m[:, 3] - pad - m[:, 1]) * CONFIG["pixel_m"]
-    return {"patches": len(m), "median_m": round(float(np.median(d))), "p80_m": round(float(np.percentile(d, 80)))}
+    _, far = shifts(pic, ref, 100)
+    near = np.zeros(pic.shape, "u1")
+    for x, y in m[:, :2].astype(int):
+        cv2.circle(near, (int(x), int(y)), 150, 1, -1)
+    return {
+        "patches": len(m),
+        "median_m": round(float(np.median(d))),
+        "p80_m": round(float(np.percentile(d, 80))),
+        "wide_median_m": round(float(np.median(far))),
+        "near_share": round(float(near.mean()), 2),
+    }
 
 
 def place_box(place):
