@@ -528,6 +528,7 @@ button:disabled {
 }
 
 .play h1 span {
+  white-space: nowrap;
   color: var(--soft);
   font: 400 20px/1 var(--mono);
 }
@@ -554,6 +555,11 @@ button:disabled {
   height: 100%;
   cursor: crosshair;
   touch-action: manipulation;
+}
+
+/* The browser outlines a tapped map. Only the keyboard needs that. */
+.guessmap svg:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* A closer map moves under the finger, so the page must not scroll with it. */

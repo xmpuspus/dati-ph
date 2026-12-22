@@ -7,6 +7,11 @@ export function longDate(iso: string): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+export function dayMonth(iso: string): string {
+  const [, m, d] = parts(iso);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
 /** The style printed on the film edge. */
 export function shortDate(iso: string): string {
   const [y, m, d] = parts(iso);

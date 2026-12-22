@@ -150,11 +150,27 @@ async function record(name, viewport, script, { speed, width, colors, fps }) {
 
 const heading = (page) => page.getByRole("heading", { level: 1 });
 
+/** Waits until the opening move has ended. Each place stops the line somewhere else. */
+async function atRest(page) {
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const now = await page.getByRole("slider").getAttribute("aria-valuenow");
+        const same = now === last && Number(now) < 90;
+        last = now;
+        return same;
+      },
+      { timeout: 9000, intervals: [250] },
+    )
+    .toBe(true);
+}
+
 async function openPlace(page, press, name, title) {
   await press(page.getByRole("link", { name }));
   await expect(heading(page)).toContainText(title);
   await expect(page.locator(".developing")).toHaveCount(0);
-  await expect(page.getByRole("slider")).toHaveAttribute("aria-valuenow", "50", { timeout: 6000 });
+  await atRest(page);
 }
 
 async function solve({ page, say, wait, press }) {
@@ -182,7 +198,8 @@ async function solve({ page, say, wait, press }) {
 
 async function walkthrough({ page, say, wait, press, drag }) {
   await say("Mount Pinatubo in 1984. Drag the line to see today");
-  await wait(3000);
+  await atRest(page);
+  await wait(900);
   await drag(0.82, 0.22);
   await say("Pick 1992 to see the ash, seven months after the eruption");
   await press(page.getByRole("radio", { name: "1992" }));
@@ -195,14 +212,15 @@ async function walkthrough({ page, say, wait, press, drag }) {
   await wait(700);
   await say("Saan ito? A new photo to guess every day");
   await press(page.getByRole("link", { name: "Saan ito?" }));
-  await expect(heading(page)).toHaveText("Saan ito?");
+  await expect(heading(page)).toContainText("Saan ito?");
   await wait(1300);
   await solve({ page, say, wait, press });
 }
 
 async function phone({ page, say, wait, press, drag }) {
   await say("Drag the line");
-  await wait(2800);
+  await atRest(page);
+  await wait(900);
   await drag(0.85, 0.2);
   await say("Pick another year");
   await press(page.getByRole("radio", { name: "1992" }));

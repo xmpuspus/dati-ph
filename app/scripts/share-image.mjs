@@ -8,11 +8,13 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, red
 await page.goto(`${base}/pinatubo`);
 await page.waitForFunction(() => !document.querySelector(".developing"));
 await page.getByRole("slider").focus();
-for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+await page.keyboard.press("Home");
+for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowRight");
+await page.keyboard.press("ArrowRight");
 await page.evaluate(() => document.activeElement.blur());
 await page.addStyleTag({
   content: `
-    .top, .dock, .story, .zoom, .edge, .mark { display: none !important; }
+    .top, .dock, .story, .zoom, .edge, .written { display: none !important; }
     .place { display: block !important; height: 630px !important; min-height: 0 !important; }
     .tag { top: auto !important; bottom: 28px; }
     .tag b { font-size: 46px !important; }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { longDate } from "../lib/dates";
+import { dayMonth, longDate } from "../lib/dates";
 import {
   addGuess,
   bearing,
@@ -170,7 +170,7 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
           <h1>
             Saan ito?{" "}
             <span>
-              #{day}, {longDate(dayDate(day))}
+              #{day}, {dayMonth(dayDate(day))}
             </span>
           </h1>
           {!over && (

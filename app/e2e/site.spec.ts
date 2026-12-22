@@ -258,9 +258,9 @@ test("on a phone the guess button stays in sight, and the comparison comes into 
 test("a new puzzle arrives at midnight in Manila while the page is open", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-24T15:59:00Z") });
   await page.goto("/saan-ito");
-  await expect(page.locator("h1")).toContainText("#2, 24 December 2026");
+  await expect(page.locator("h1")).toContainText("#2, 24 December");
   await page.clock.runFor(90_000);
-  await expect(page.locator("h1")).toContainText("#3, 25 December 2026");
+  await expect(page.locator("h1")).toContainText("#3, 25 December");
 });
 
 test("midnight does not interrupt a puzzle that someone is playing", async ({ page }) => {
