@@ -16,7 +16,8 @@ All pictures of a place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 
 
 - Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
 - The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
-- Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992, and `places.json` holds that date.
+- Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992.
+- `places.json` holds that date and three others that must not change, because the stories describe those pictures.
 
 ## Spy photos
 
@@ -30,7 +31,11 @@ The archive gives four corner positions for each strip. They can be off by sever
 
 A strip fails if fewer than 100 matches fall near the curve. It also fails if the curve folds or stretches the ground too much anywhere in the picture. One failed strip stops the whole build.
 
-`pipeline/merge.py` joins the strips of one pass. The satellite had two cameras. One looked forward and one looked back. Where a cloud hides the ground in the main photo, the script uses the other camera's photo if it saw the ground. It also evens out haze and raises the contrast.
+`pipeline/merge.py` joins the strips of one pass. The satellite had two cameras. One looked forward and one looked back. Where a cloud hides the ground in the main photo, the script uses the other camera's photo if it saw the ground. The added part takes the brightness of the main photo around it.
+
+The published photo is cleaned only at the real scanner joins, which sit 725 columns apart. A wider cleaning step also smeared mountain ridges. The script then evens out haze and raises the contrast. Subic gets less contrast than the others, because its hills turned white.
+
+A few dark patches are marks on the film itself, and they stay in the pictures.
 
 ## Accuracy
 
@@ -38,7 +43,7 @@ The build compares each finished photo with the 2001 or 2002 Landsat picture, wh
 
 The first search reaches 250 m around each patch. Ground that moved farther drops out of that result, so a second search reaches 1 km. A test checks that the typical gaps of the two searches agree within 10 m.
 
-This check has a limit. It measures only the ground that still looks alike 17 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 31% at Manila Bay to 83% at Subic Bay. The field is `near_share` in `place.json`.
+This check has a limit. It measures only the ground that still looks alike 17 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 31% at Manila Bay to 84% at Subic Bay. The field is `near_share` in `place.json`.
 
 ## Game scenes
 

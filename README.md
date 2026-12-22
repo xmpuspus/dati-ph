@@ -30,11 +30,11 @@ The archive's corner positions can be off by kilometres. The build finds hundred
 
 | Place | Typical gap | Patches compared | Picture within 1.5 km of a patch |
 |---|---:|---:|---:|
-| Mount Pinatubo | 32 m | 150 | 50% |
+| Mount Pinatubo | 32 m | 152 | 51% |
 | Manila Bay | 14 m | 29 | 31% |
-| Subic Bay | 22 m | 641 | 83% |
-| Taal Volcano | 32 m | 139 | 65% |
-| Bulacan coast | 22 m | 76 | 46% |
+| Subic Bay | 22 m | 659 | 84% |
+| Taal Volcano | 30 m | 139 | 66% |
+| Bulacan coast | 22 m | 74 | 48% |
 
 [docs/methodology.md](docs/methodology.md) gives every step and its limits.
 
