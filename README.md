@@ -17,7 +17,7 @@
 | Mount Pinatubo | 20 February 1984 | The mountain before its crater lake. Pick 1992 to see the ash, seven months after the eruption. |
 | Manila Bay | 21 February 1984 | Open water where city blocks and new islands stand today. |
 | Subic Bay | 20 February 1984 | The US naval base, with a runway in the same place as today's. |
-| Taal Volcano | 11 July 1979 | The volcano's island in 43 quiet years, and six years after the 2020 eruption. |
+| Taal Volcano | 11 July 1979 | The volcano's island, green in 1990 and mostly brown six years after the 2020 eruption. |
 | Bulacan coast | 21 February 1984 | Fishponds that reached the bay. Open water covers many of them today. |
 
 ## The photos come from a declassified spy satellite
