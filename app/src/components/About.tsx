@@ -58,11 +58,12 @@ export function About({ places }: { places: Place[] }) {
         <li>A change you see here does not show who or what caused it.</li>
       </ul>
 
-      <h2>The game uses 60 photos from Luzon and Mindanao</h2>
+      <h2>The game uses 60 photos from Luzon, Mindoro, Palawan and Mindanao</h2>
       <p>
         Every visitor gets the same photo each day, and the set starts again after 60 days. None of the photos shows the
         Visayas, because the archive's few previews of that area are blank. The Mindanao photos look softer, because they
-        come from wider and coarser strips. The game counts a guess within 25 km of the centre as correct.
+        come from wider and coarser strips. We compared each photo with a Landsat picture at the same coordinates, and
+        each one sits within 100 m of its place. A guess within 25 km of the centre wins.
       </p>
 
       <h2>The site keeps your guesses on your device</h2>

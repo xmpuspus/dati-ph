@@ -8,6 +8,13 @@ const readme = readFileSync("../README.md", "utf8");
 const method = readFileSync("../docs/methodology.md", "utf8");
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 
+it("the method text gives the real count and offset of the game photos", () => {
+  const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { offset_m: number; blocks: number }[];
+  const worst = Math.max(...scenes.map((s) => s.offset_m));
+  expect(method).toContain(`All ${scenes.length} photos pass, and the largest offset is ${worst} m.`);
+  expect(Math.min(...scenes.map((s) => s.blocks))).toBeGreaterThanOrEqual(3);
+});
+
 describe("the README repeats the measured numbers", () => {
   it.each(places.map((p) => ({ name: p.name, p })))("$name", ({ name, p }) => {
     const c = p.check_2001!;
