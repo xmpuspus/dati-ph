@@ -43,7 +43,13 @@ def main():
         "source": "USGS EROS Archive",
         "sets": {
             "hexagon": {"name": "Declassified Satellite Imagery 3 (KH-9 HEXAGON)", "scan_detail_m": 1.2, "preview_detail_m": 10},
-            "orbview3": {"name": "OrbView-3", "scan_detail_m": 1.0, "preview_detail_m": 30},
+            # The ninth character of an OrbView-3 id is P for grey or M for colour.
+            "orbview3": {
+                "name": "OrbView-3",
+                "scan_detail_m": 1.0,
+                "colour_scan_detail_m": 4.0,
+                "preview_detail_m": 30,
+            },
         },
         "corner_error_km": 7,
         "photos": rows,
