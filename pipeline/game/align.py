@@ -52,7 +52,10 @@ def preview(frame, url):
             path.with_suffix(".part").write_bytes(data)
             path.with_suffix(".part").rename(path)
     raw = np.asarray(Image.open(path).convert("L"))[: register.FRAME_ROWS]
-    return register.load_photo(frame), raw, film_edge(raw)
+    # The fit reads the first two. The player sees the third, which keeps real ridges sharp.
+    # Dark sea can clean to zero, and a zero pixel counts as outside the film.
+    paint = np.clip(register.clean(register.film(frame)), 5, 255).astype("u1")
+    return register.load_photo(frame), raw, paint, film_edge(raw)
 
 
 def reference(spot, period):
@@ -80,7 +83,7 @@ def ground_share(corners, lon, lat):
     return u, v
 
 
-def rough_map(corners, spot, size, shift=(0, 0)):
+def rough_map(corners, spot, size, shift=(0, 0), flat=False):
     """Return the rough photo pixel of each pixel of the wide grid, as two maps.
 
     A narrow frame is close to a flat view of its four corners. A wide frame covers
@@ -93,7 +96,7 @@ def rough_map(corners, spot, size, shift=(0, 0)):
     t = t * t.translation(shift[0] * 100, shift[1] * 100)
     out_w, out_h = gw + 2 * MARGIN, gh + 2 * MARGIN
     c = np.array(corners, "f8")
-    if c[:, 0].max() - c[:, 0].min() < WIDE_DEG:
+    if flat or c[:, 0].max() - c[:, 0].min() < WIDE_DEG:
         xs, ys = register.transform("EPSG:4326", fetch_open.CONFIG["crs"], c[:, 0], c[:, 1])
         dst = np.column_stack([(np.array(xs) - t.c) / t.a + MARGIN, (np.array(ys) - t.f) / t.e + MARGIN]).astype("f4")
         src = np.array([[0, 0], [w, 0], [w, h], [0, h]], "f4")
@@ -177,48 +180,27 @@ def film_edge(photo):
     return np.isin(labels, edge).astype("u1")
 
 
-def deseam(photo):
-    """Even out the tone steps of the scanner joins, without any drift along the strip.
-
-    The wide frames need this. register.load_photo adds up the steps, so on those
-    frames it drifts far enough to spoil the match.
-    """
-    a = photo.astype("f4")
-    body = a[60:-60]
-    jump = np.zeros(a.shape[1], "f4")
-    jump[3:-3] = np.median(body[:, 6:] - body[:, :-6], axis=0)
-    step = np.zeros(a.shape[1], "f4")
-    left = np.abs(jump)
-    while left.max() > 2.5:
-        x = int(left.argmax())
-        step[x:] -= jump[x]
-        left[max(0, x - 12) : x + 13] = 0
-    wide = cv2.blur(step[None], (1201, 1), borderType=cv2.BORDER_REPLICATE)[0]
-    return np.clip(a + step - wide, 0, 255).astype("u1")
-
-
 def attempt(spot, frame, row):
     """Try the preview with its scanner joins removed, then as it came.
 
     The corners can be further off than the first search reaches, so later rounds
     start the search a few kilometres to each side. The check guards every round.
     """
-    joined, raw, edge = preview(frame, row["preview"])
-    plain = None
+    joined, raw, paint, edge = preview(frame, row["preview"])
     first = None
-    for shift in SHIFTS_KM:
-        got = fit_photo(spot, frame, row, joined, joined, edge, shift)
+    # A few spots on wide frames fit only as a flat view, so that comes last.
+    for shift, flat in [(s, False) for s in SHIFTS_KM] + [((0, 0), True)]:
+        got = fit_photo(spot, frame, row, joined, paint, edge, shift, flat)
         if not isinstance(got, dict):
-            plain = deseam(raw) if plain is None else plain
-            got = fit_photo(spot, frame, row, raw, plain, edge, shift)
+            got = fit_photo(spot, frame, row, raw, paint, edge, shift, flat)
         if isinstance(got, dict):
             return got
         first = first or got
     return first
 
 
-def fit_photo(spot, frame, row, photo, paint, edge, shift):
-    mx, my = rough_map(row["corners"], spot, (photo.shape[1], photo.shape[0]), shift)
+def fit_photo(spot, frame, row, photo, paint, edge, shift, flat=False):
+    mx, my = rough_map(row["corners"], spot, (photo.shape[1], photo.shape[0]), shift, flat)
     wide = cv2.remap(photo, mx, my, cv2.INTER_LINEAR, borderValue=0)
     found = None
     for period in PERIODS:

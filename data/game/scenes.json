@@ -11,9 +11,9 @@
   "hint": "Mountains and a few flat fields face the open southern sea.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A018",
-  "error_m": 33.0,
-  "offset_m": 45,
-  "blocks": 3
+  "error_m": 24.1,
+  "offset_m": 20,
+  "blocks": 7
  },
  {
   "id": "g002",
@@ -92,7 +92,7 @@
   "hint": "A half-moon bay on the north coast takes in a bright river.",
   "difficulty": 2,
   "source_photo": "D3C1215-100136F024",
-  "error_m": 21.6,
+  "error_m": 21.9,
   "offset_m": 0,
   "blocks": 7
  },
@@ -287,7 +287,7 @@
   "source_photo": "D3C1215-300958F034",
   "error_m": 22.9,
   "offset_m": 0,
-  "blocks": 6
+  "blocks": 5
  },
  {
   "id": "g019",
@@ -317,7 +317,7 @@
   "hint": "A looping river crosses a flat plain to a curved eastern shore.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F023",
-  "error_m": 22.6,
+  "error_m": 22.7,
   "offset_m": 0,
   "blocks": 5
  },
@@ -333,9 +333,9 @@
   "hint": "A narrow strait separates an island from a pointed peninsula.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958A037",
-  "error_m": 23.9,
-  "offset_m": 45,
-  "blocks": 5
+  "error_m": 23.4,
+  "offset_m": 28,
+  "blocks": 4
  },
  {
   "id": "g022",
@@ -445,7 +445,7 @@
   "hint": "A flat northern coast with a river, a road and a small cape.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F038",
-  "error_m": 21.2,
+  "error_m": 21.3,
   "offset_m": 0,
   "blocks": 4
  },
@@ -493,8 +493,8 @@
   "hint": "Only a scalloped coastline and dark sea. Which gulf is this?",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A009",
-  "error_m": 31.8,
-  "offset_m": 20,
+  "error_m": 34.5,
+  "offset_m": 0,
   "blocks": 3
  },
  {
@@ -509,9 +509,9 @@
   "hint": "A long island with a reef edge ends in a blunt southern tip.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A011",
-  "error_m": 50.9,
-  "offset_m": 71,
-  "blocks": 4
+  "error_m": 25.2,
+  "offset_m": 0,
+  "blocks": 6
  },
  {
   "id": "g033",
@@ -525,7 +525,7 @@
   "hint": "Two round shallow bays on a long island's western side.",
   "difficulty": 3,
   "source_photo": "D3C1218-401653A016",
-  "error_m": 29.0,
+  "error_m": 28.9,
   "offset_m": 0,
   "blocks": 5
  },
@@ -574,7 +574,7 @@
   "difficulty": 3,
   "source_photo": "D3C1218-401675A021",
   "error_m": 29.6,
-  "offset_m": 67,
+  "offset_m": 85,
   "blocks": 6
  },
  {
@@ -589,7 +589,7 @@
   "hint": "A winding river comes down from hills to a sheltered shore.",
   "difficulty": 3,
   "source_photo": "D3C1217-401890A019",
-  "error_m": 32.8,
+  "error_m": 33.0,
   "offset_m": 0,
   "blocks": 8
  },
@@ -637,7 +637,7 @@
   "hint": "A river pushes muddy water into a bay beside a busy town.",
   "difficulty": 2,
   "source_photo": "D3C1217-401890A003",
-  "error_m": 20.0,
+  "error_m": 21.2,
   "offset_m": 0,
   "blocks": 8
  },
@@ -670,8 +670,8 @@
   "difficulty": 1,
   "source_photo": "D3C1218-401686A036",
   "error_m": 29.8,
-  "offset_m": 0,
-  "blocks": 5
+  "offset_m": 10,
+  "blocks": 6
  },
  {
   "id": "g043",
@@ -717,8 +717,8 @@
   "hint": "An island sits just off the far north-east tip of a main island.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958A006",
-  "error_m": 16.9,
-  "offset_m": 0,
+  "error_m": 16.8,
+  "offset_m": 20,
   "blocks": 9
  },
  {
@@ -877,9 +877,9 @@
   "hint": "A broad river of sand and water crosses a farming valley.",
   "difficulty": 3,
   "source_photo": "D3C1215-300958F016",
-  "error_m": 27.6,
+  "error_m": 28.1,
   "offset_m": 0,
-  "blocks": 4
+  "blocks": 3
  },
  {
   "id": "g056",
@@ -893,7 +893,7 @@
   "hint": "A very large river makes sharp bends around a city.",
   "difficulty": 2,
   "source_photo": "D3C1215-300958F012",
-  "error_m": 22.1,
+  "error_m": 22.0,
   "offset_m": 0,
   "blocks": 9
  },
@@ -910,7 +910,7 @@
   "difficulty": 3,
   "source_photo": "D3C1218-401653A019",
   "error_m": 17.6,
-  "offset_m": 0,
+  "offset_m": 10,
   "blocks": 6
  },
  {
@@ -925,7 +925,7 @@
   "hint": "A river snakes through bare hills into a big dam lake.",
   "difficulty": 2,
   "source_photo": "D3C1218-401686A026",
-  "error_m": 22.3,
+  "error_m": 22.4,
   "offset_m": 0,
   "blocks": 8
  },
@@ -958,7 +958,7 @@
   "difficulty": 3,
   "source_photo": "D3C1218-401675A027",
   "error_m": 21.4,
-  "offset_m": 0,
+  "offset_m": 20,
   "blocks": 3
  }
 ]
