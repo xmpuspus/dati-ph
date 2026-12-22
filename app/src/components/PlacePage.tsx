@@ -27,12 +27,8 @@ export function PlacePage({ places, stories, id, go }: Props) {
   const later = place.stops.slice(1);
   const last = later[later.length - 1]!;
   const [pick, setPick] = useState(last.id);
-  const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setPick(last.id);
-    setOpen(false);
-  }, [place.id, last.id]);
+  useEffect(() => setPick(last.id), [place.id, last.id]);
 
   const right = later.find((s) => s.id === pick) ?? last;
   const image = useMemo(() => ({ w: place.width, h: place.height }), [place.width, place.height]);
@@ -46,31 +42,24 @@ export function PlacePage({ places, stories, id, go }: Props) {
         </p>
       </Viewer>
 
-      <section className={`story ${open ? "open" : ""}`} aria-label={`About ${place.name}`}>
+      <section className="story" aria-label={`About ${place.name}`} tabIndex={0} key={place.id}>
         <h1>{story.title}</h1>
         <p className="lead">{story.lead}</p>
-        <button type="button" className="more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Hide the story" : "Read the story"}
-        </button>
-        {open && (
-          <div className="full">
-            {story.body.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-            <p className="limits">{story.limits}</p>
-            <p className="from">
-              Sources:{" "}
-              {story.sources.map((s, i) => (
-                <span key={s.url}>
-                  {i > 0 && ", "}
-                  <a href={s.url} target="_blank" rel="noreferrer">
-                    {s.name}
-                  </a>
-                </span>
-              ))}
-            </p>
-          </div>
-        )}
+        {story.body.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        <p className="limits">{story.limits}</p>
+        <p className="from">
+          Sources:{" "}
+          {story.sources.map((s, i) => (
+            <span key={s.url}>
+              {i > 0 && ", "}
+              <a href={s.url} target="_blank" rel="noreferrer">
+                {s.name}
+              </a>
+            </span>
+          ))}
+        </p>
       </section>
 
       <div className="dock">

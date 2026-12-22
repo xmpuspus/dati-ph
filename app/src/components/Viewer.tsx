@@ -21,7 +21,7 @@ export function Viewer({ left, right, image, marks = [], introKey = "", children
   const box = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Size>({ w: 0, h: 0 });
   const [view, setView] = useState<View>(HOME);
-  const [split, setSplit] = useState(0.5);
+  const [split, setSplit] = useState(() => (introKey && !still() ? 1 : 0.5));
   const [ready, setReady] = useState<Record<string, boolean>>({});
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);

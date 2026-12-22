@@ -329,50 +329,35 @@ button:disabled {
 /* Place page */
 
 .place {
-  position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template: "story photo" minmax(0, 1fr) "dock dock" auto / 392px minmax(0, 1fr);
   height: calc(100dvh - 60px);
   min-height: 620px;
 }
 
+.place > .viewer {
+  grid-area: photo;
+}
+
 .story {
-  position: absolute;
-  left: 24px;
-  bottom: 188px;
-  z-index: 8;
-  width: 400px;
-  max-height: calc(100% - 300px);
+  grid-area: story;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   overflow: auto;
-  padding: 20px 22px 16px;
-  background: rgb(14 15 12 / 93%);
+  padding: 14px 28px 20px 24px;
+  font-size: 15px;
+  scrollbar-color: var(--rule) transparent;
 }
 
 .story h1 {
-  font-size: 25px;
-  line-height: 1.22;
+  font-size: 29px;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 .story .lead {
-  margin-top: 8px;
-}
-
-.story .more {
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pencil);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.story .full {
-  display: grid;
-  gap: 12px;
-  padding-bottom: 8px;
+  font-size: 17px;
 }
 
 .limits {
@@ -387,6 +372,7 @@ button:disabled {
 }
 
 .dock {
+  grid-area: dock;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -714,6 +700,14 @@ button:disabled {
 /* Medium screens */
 
 @media (max-width: 1180px) {
+  .place {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  .story h1 {
+    font-size: 25px;
+  }
+
   .dock {
     gap: 20px;
   }
@@ -793,12 +787,14 @@ button:disabled {
   }
 
   .story {
-    position: static;
     order: 2;
-    width: auto;
-    max-height: none;
+    overflow: visible;
     padding: 8px 16px 40px;
-    background: none;
+    font-size: 16px;
+  }
+
+  .story h1 {
+    font-size: 26px;
   }
 
   .tag {
