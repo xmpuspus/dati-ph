@@ -19,6 +19,7 @@ If one tile does not cover the box, the script adds the tile beside it. The seco
 - Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
 - The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
 - Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992.
+- The 1989 picture of Pinatubo had 202 bad values in its red band, in 32 rows. The script replaces each one with the value that the pixel's green and blue bands call for.
 - `places.json` holds that date and three others that must not change, because the stories describe those pictures.
 
 ## Spy photos
