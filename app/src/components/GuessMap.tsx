@@ -43,6 +43,8 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
   };
 
   const move = (e: PointerEvent) => {
+    // A mouse can let go outside the map, and then the map does not hear about it.
+    if (!e.buttons) press.current = null;
     const p = press.current;
     if (!p) return;
     const now = onMap(e);

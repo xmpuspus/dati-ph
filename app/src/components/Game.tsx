@@ -8,6 +8,7 @@ import {
   distanceKm,
   grade,
   isOver,
+  kmText,
   order,
   readSaved,
   shareText,
@@ -44,8 +45,6 @@ function save(day: number, guesses: Spot[]) {
     // Private windows can refuse storage. The game still works for this visit.
   }
 }
-
-const kmText = (km: number) => (km < 10 ? "under 10 km" : `${Math.round(km / 5) * 5} km`);
 
 /** Follows the date in Manila while the page stays open. */
 function useToday(): number {

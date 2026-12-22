@@ -201,6 +201,47 @@ test("two fingers zoom the photo when one of them starts on the line", async ({ 
   expect(await value(page)).toBe(held);
 });
 
+test("a slow photo does not undo the visitor's zoom", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/scenes/subic/now.webp", async (r) => {
+    await held;
+    await r.continue();
+  });
+  await page.goto("/subic");
+  await expect(page.locator(".shot").first()).toBeVisible();
+  const before = (await at(page)).width;
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const zoomed = (await at(page)).width;
+  expect(zoomed).toBeGreaterThan(before * 1.3);
+  release();
+  await expect(page.locator(".developing")).toHaveCount(0);
+  expect(await rest(page)).toBeLessThan(90);
+  expect((await at(page)).width).toBeCloseTo(zoomed, 0);
+});
+
+test("the game map moves only while the mouse button is down", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a mouse");
+  await page.goto("/saan-ito");
+  const map = page.locator(".guessmap svg");
+  await page.getByRole("button", { name: "Zoom the map in" }).click();
+  const place = () => map.locator("> g").getAttribute("transform");
+  const start = await place();
+  const b = (await map.boundingBox())!;
+  const y = b.y + b.height * 0.7;
+  await page.mouse.move(b.x + b.width - 4, y);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width + 60, y);
+  await page.mouse.up();
+  await page.mouse.move(b.x + b.width * 0.5, y, { steps: 5 });
+  await page.mouse.move(b.x + b.width * 0.2, y, { steps: 5 });
+  expect(await place()).toBe(start);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.5, y, { steps: 5 });
+  await page.mouse.up();
+  expect(await place()).not.toBe(start);
+});
+
 test("a photo that fails to load says so", async ({ page }) => {
   await page.route("**/scenes/pinatubo/now.webp", (r) => r.fulfill({ status: 404 }));
   await page.goto("/pinatubo");

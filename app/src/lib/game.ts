@@ -18,6 +18,13 @@ export function distanceKm(a: Spot, b: Spot): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+/** Rounds a distance for reading. A near miss must not read as the winning distance. */
+export function kmText(km: number): string {
+  if (km < 10) return "under 10 km";
+  const round = Math.round(km / 5) * 5;
+  return km > WIN_KM && round === WIN_KM ? `just over ${WIN_KM} km` : `${round} km`;
+}
+
 /** Names the way from the guess to the answer. */
 export function bearing(from: Spot, to: Spot): string {
   const dLon = rad(to.lon - from.lon);

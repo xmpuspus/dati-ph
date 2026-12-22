@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addGuess, bearing, dayDate, dayNumber, distanceKm, grade, order, readSaved, shareText, WIN_KM } from "./game";
+import { addGuess, bearing, dayDate, dayNumber, distanceKm, grade, kmText, order, readSaved, shareText, WIN_KM } from "./game";
 
 const manila = { lon: 120.98, lat: 14.59 };
 const cebu = { lon: 123.9, lat: 10.3 };
@@ -73,6 +73,16 @@ describe("daily puzzle", () => {
     const first = order(scenes.map((s) => s.id)).slice(0, 6);
     expect(first[0]).toBe("g042");
     for (const id of first) expect(scenes.find((s) => s.id === id)!.difficulty).toBeLessThan(3);
+  });
+});
+
+describe("distance in words", () => {
+  it("never calls a miss the winning distance", () => {
+    expect(kmText(25.72)).toBe("just over 25 km");
+    expect(kmText(27.6)).toBe("30 km");
+    expect(kmText(24.9)).toBe("25 km");
+    expect(kmText(9)).toBe("under 10 km");
+    expect(kmText(973)).toBe("975 km");
   });
 });
 

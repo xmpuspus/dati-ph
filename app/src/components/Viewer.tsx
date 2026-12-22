@@ -45,6 +45,9 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   const holding = useRef<number | null>(null);
   const intro = useRef(0);
   const opened = useRef<string | null>(null);
+  const steered = useRef<string | null>(null);
+  const viewNow = useRef(view);
+  viewNow.current = view;
   const notes = useRef(marks);
   notes.current = marks;
 
@@ -83,7 +86,8 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
   useEffect(() => {
     // Another year loads a new picture. The move must not play again and take the line away from the visitor.
     if (!stage.w || opened.current === introKey) return;
-    const home = homeView(notes.current, stage, image);
+    // A visitor who already zoomed or moved the photo keeps that view.
+    const home = steered.current === introKey ? viewNow.current : homeView(notes.current, stage, image);
     const rest = restSplit(notes.current, home, stage, image);
     const finish = () => {
       opened.current = introKey;
@@ -124,11 +128,15 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
     setSplit(Math.min(1, Math.max(0, next)));
   };
 
-  const zoomBy = (k: number, at: Point = { x: stage.w / 2, y: stage.h / 2 }) =>
+  const zoomBy = (k: number, at: Point = { x: stage.w / 2, y: stage.h / 2 }) => {
+    steered.current = introKey;
     setView((v) => zoomAt(v, v.zoom * k, at, stage, image));
+  };
 
-  const panBy = (dx: number, dy: number) =>
+  const panBy = (dx: number, dy: number) => {
+    steered.current = introKey;
     setView((v) => clampPan({ ...v, x: v.x + dx, y: v.y + dy }, stage, image));
+  };
 
   useEffect(() => {
     const el = box.current!;
@@ -136,11 +144,12 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
       e.preventDefault();
       const r = el.getBoundingClientRect();
       const at = { x: e.clientX - r.left, y: e.clientY - r.top };
+      steered.current = introKey;
       setView((v) => zoomAt(v, v.zoom * Math.exp(-e.deltaY * 0.0016), at, stage, image));
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
-  }, [stage, image]);
+  }, [stage, image, introKey]);
 
   const down = (e: PointerEvent) => {
     const target = e.target as HTMLElement;

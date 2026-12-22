@@ -8,6 +8,7 @@ const stories = JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) a
 
 describe("where the line comes to rest", () => {
   const stages = [
+    { w: 844, h: 226 },
     { w: 390, h: 490 },
     { w: 704, h: 560 },
     { w: 1048, h: 730 },
@@ -24,6 +25,8 @@ describe("where the line comes to rest", () => {
       expect(split).toBeLessThanOrEqual(0.7);
       expect(key.x - split * stage.w).toBeGreaterThan(30);
       expect(key.x).toBeLessThan(stage.w - 30);
+      expect(key.y).toBeGreaterThan(stage.h * 0.2);
+      expect(key.y).toBeLessThan(stage.h * 0.8);
     },
   );
 

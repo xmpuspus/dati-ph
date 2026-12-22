@@ -30,12 +30,16 @@ export function toStage(p: Point, v: View, stage: Size, image: Size): Point {
 
 type Note = Point & { side: "then" | "now" };
 
-/** A narrow stage crops the picture. This start position keeps the first label of today's picture in sight. */
+/** A small stage crops the picture. This start position keeps the first label of today's picture in sight. */
 export function homeView(notes: Note[], stage: Size, image: Size): View {
   const key = notes.find((n) => n.side === "now");
   if (!key) return { x: 0, y: 0, zoom: 1 };
-  const x = stage.w * 0.04 - (key.x - image.w / 2) * coverScale(stage, image);
-  return clampPan({ x, y: 0, zoom: 1 }, stage, image);
+  const s = coverScale(stage, image);
+  const down = (key.y - image.h / 2) * s;
+  // Move up or down only as far as the label needs.
+  const reach = stage.h * 0.2;
+  const y = Math.min(reach, Math.max(-reach, down)) - down;
+  return clampPan({ x: stage.w * 0.04 - (key.x - image.w / 2) * s, y, zoom: 1 }, stage, image);
 }
 
 /** Stops the line just left of today's labels, so that the change shows before anyone touches it. */
