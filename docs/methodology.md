@@ -1,0 +1,49 @@
+# How Dati lines up a spy photo with today
+
+## Sources
+
+| Picture | Years used | Detail | Source |
+|---|---|---|---|
+| KH-9 HEXAGON preview | 1979 and 1984 for the five places | About 10 m across the strip | USGS, Declassified Satellite Imagery 3 |
+| Landsat 5 and 7 | 1988 to 2002 | 30 m | USGS Collection 2, through Microsoft Planetary Computer |
+| Sentinel-2 | 2025 and 2026 | 10 m | Copernicus, through Earth Search on AWS |
+
+All pictures of a place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 pixels.
+
+## Open pictures
+
+`pipeline/fetch_open.py` picks one day for each period. It uses only scenes that cover the whole box.
+
+- Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
+- The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
+- Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992, and `places.json` holds that date.
+
+## Spy photos
+
+The archive gives four corner positions for each strip. They can be off by several kilometres. `pipeline/register.py` corrects them in five steps:
+
+1. Remove the tone steps and thin lines where the scanner joined its tiles.
+2. Place the strip on the grid with the archive's rough corners.
+3. Cut a Landsat picture from about 1990 into patches, and search for each patch in the strip.
+4. Keep the matches that fall near one smooth curve, first at 40 m and then at 10 m.
+5. Bend the strip along that curve.
+
+A strip fails if fewer than 100 matches fall near the curve.
+
+`pipeline/merge.py` joins the strips of one pass. The satellite had two cameras. One looked forward and one looked back. Where a cloud hides the ground in the main photo, the script uses the other camera's photo if it saw the ground. It also evens out haze and raises the contrast.
+
+## Accuracy
+
+The build compares each finished photo with the 2001 or 2002 Landsat picture, which the fit did not use. A patch counts only if it has one clear best position. `place.json` holds the result for each place, and the About page shows it.
+
+This check has a limit. It measures only the ground that still looks alike 17 or more years later.
+
+## Game scenes
+
+`pipeline/game/` finds the true centre of each game photo with the same matching step. `pipeline/game_today.py` adds a recent Sentinel-2 picture of the same spot. A guess wins within 25 km of the centre.
+
+## Limits
+
+- Each picture shows one day. Tide, season and flood change what looks like land.
+- The free preview is far coarser than the film. Buildings are not visible as separate shapes.
+- A change in the pictures does not show its cause.
