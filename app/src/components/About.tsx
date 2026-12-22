@@ -33,7 +33,6 @@ export function About({ places }: { places: Place[] }) {
           <tr>
             <th scope="col">Place</th>
             <th scope="col">Old photo</th>
-            <th scope="col">Newest picture</th>
             <th scope="col">Typical gap</th>
             <th scope="col">Checked area</th>
           </tr>
@@ -43,7 +42,6 @@ export function About({ places }: { places: Place[] }) {
             <tr key={p.id}>
               <th scope="row">{p.name}</th>
               <td>{longDate(p.stops[0]!.date)}</td>
-              <td>{longDate(p.stops[p.stops.length - 1]!.date)}</td>
               <td>{p.check_2001 ? `${p.check_2001.median_m} m` : "Not measured"}</td>
               <td>{p.check_2001 ? `${Math.round(p.check_2001.near_share * 100)}%` : "None"}</td>
             </tr>
