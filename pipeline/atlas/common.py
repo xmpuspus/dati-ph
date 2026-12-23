@@ -20,7 +20,7 @@ SITE = ROOT / "app" / "public" / "atlas"
 GAME_SITE = ROOT / "app" / "public" / "game"
 CRS = "EPSG:32651"
 WIDTH_M, HEIGHT_M = 12000, 9000
-MAX_OVERLAP = 0.4
+MAX_OVERLAP = 0.6
 VISAYAS = {
     "Aklan", "Antique", "Biliran", "Bohol", "Capiz", "Cebu", "Eastern Samar", "Guimaras", "Iloilo", "Leyte",
     "Negros Occidental", "Negros Oriental", "Northern Samar", "Samar", "Siquijor", "Southern Leyte",

@@ -254,7 +254,7 @@
   "source_photo": "D3C1215-300958A032",
   "error_m": 25.0,
   "offset_m": 0,
-  "blocks": 6
+  "blocks": 7
  },
  {
   "id": "g017",
@@ -511,7 +511,7 @@
   "source_photo": "D3C1217-401890A011",
   "error_m": 25.2,
   "offset_m": 0,
-  "blocks": 6
+  "blocks": 5
  },
  {
   "id": "g033",
@@ -718,7 +718,7 @@
   "difficulty": 2,
   "source_photo": "D3C1215-300958A006",
   "error_m": 16.8,
-  "offset_m": 20,
+  "offset_m": 0,
   "blocks": 9
  },
  {

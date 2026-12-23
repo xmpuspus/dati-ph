@@ -1,1213 +1,1122 @@
 {
-"bacnotan-la-union": {
-"key": "bacnotan-la-union",
-"lon": 120.37925,
-"lat": 16.72235,
-"frame": "D3C1217-401517F013",
-"tone": 3
-},
-"quirino-ilocos-sur": {
-"key": "quirino-ilocos-sur",
-"lon": 120.65876,
-"lat": 17.15587,
-"frame": "D3C1217-401517F010",
-"tone": 3
-},
-"galimuyod-ilocos-sur": {
-"key": "galimuyod-ilocos-sur",
-"lon": 120.47197,
-"lat": 17.18397,
-"frame": "D3C1217-401517F010",
-"tone": 3
-},
-"santa-maria-ilocos-sur": {
-"key": "santa-maria-ilocos-sur",
-"lon": 120.49601,
-"lat": 17.36617,
-"frame": "D3C1217-100119A009",
-"tone": 3
-},
-"baguio-loakan-airport-benguet": {
-"key": "baguio-loakan-airport-benguet",
-"lon": 120.62001,
-"lat": 16.37504,
-"frame": "D3C1217-401517F015",
-"tone": 3
-},
-"pinili-ilocos-norte": {
-"key": "pinili-ilocos-norte",
-"lon": 120.52799,
-"lat": 17.95203,
-"frame": "D3C1217-401517F005",
-"tone": 3
-},
-"solsona-ilocos-norte": {
-"key": "solsona-ilocos-norte",
-"lon": 120.76998,
-"lat": 18.09299,
-"frame": "D3C1217-401517F004",
-"tone": 3
-},
-"dingras-ilocos-norte": {
-"key": "dingras-ilocos-norte",
-"lon": 120.69703,
-"lat": 18.10297,
-"frame": "D3C1217-401517F004",
-"tone": 3
-},
-"san-juan-ilocos-sur": {
-"key": "san-juan-ilocos-sur",
-"lon": 120.45804,
-"lat": 17.74196,
-"frame": "D3C1217-100119F006",
-"tone": 3
-},
-"narvacan-ilocos-sur": {
-"key": "narvacan-ilocos-sur",
-"lon": 120.49756,
-"lat": 17.41831,
-"frame": "D3C1217-100119F008",
-"tone": 3
-},
-"maria-aurora-aurora": {
-"key": "maria-aurora-aurora",
-"lon": 121.474,
-"lat": 15.79697,
-"frame": "D3C1215-300958F023",
-"tone": 3
-},
-"francisco-b-reyes-airport-palawan": {
-"key": "francisco-b-reyes-airport-palawan",
-"lon": 120.10003,
-"lat": 12.12098,
-"frame": "D3C1215-100137F010",
-"tone": 3
-},
-"mabini-pangasinan": {
-"key": "mabini-pangasinan",
-"lon": 119.92033,
-"lat": 16.06972,
-"frame": "D3C1218-401666A009",
-"tone": 3
-},
-"adams-ilocos-norte": {
-"key": "adams-ilocos-norte",
-"lon": 120.89999,
-"lat": 18.46699,
-"frame": "D3C1215-100136F025",
-"tone": 3
-},
-"bamban-tarlac": {
-"key": "bamban-tarlac-84",
-"lon": 120.33199,
-"lat": 15.67503,
-"frame": "D3C1218-401675A026",
-"tone": 3
-},
-"dinalongan-aurora": {
-"key": "dinalongan-aurora",
-"lon": 121.94946,
-"lat": 16.15078,
-"frame": "D3C1215-300958A021",
-"tone": 3
-},
 "coron-palawan": {
 "key": "coron-palawan",
 "lon": 120.20402,
 "lat": 11.99901,
 "frame": "D3C1215-300958F047",
-"tone": 3
-},
-"lagangilang-abra": {
-"key": "lagangilang-abra",
-"lon": 120.73602,
-"lat": 17.61303,
-"frame": "D3C1217-401517F007",
-"tone": 3
-},
-"santa-ilocos-sur": {
-"key": "santa-ilocos-sur",
-"lon": 120.4651,
-"lat": 17.48636,
-"frame": "D3C1218-301143A013",
-"tone": 3
-},
-"santo-domingo-ilocos-sur": {
-"key": "santo-domingo-ilocos-sur",
-"lon": 120.41103,
-"lat": 17.63504,
-"frame": "D3C1218-401675F013",
-"tone": 3
-},
-"abra-de-ilog-occidental-mindoro": {
-"key": "abra-de-ilog-occidental-mindoro",
-"lon": 120.72903,
-"lat": 13.444,
-"frame": "D3C1218-401686A042",
-"tone": 3
-},
-"bacarra-ilocos-norte": {
-"key": "bacarra-ilocos-norte",
-"lon": 120.61196,
-"lat": 18.25304,
-"frame": "D3C1217-401517F003",
-"tone": 3
-},
-"kabayan-benguet": {
-"key": "kabayan-benguet",
-"lon": 120.83997,
-"lat": 16.62397,
-"frame": "D3C1218-401675F019",
-"tone": 3
-},
-"mount-olong-amo-nueva-ecija": {
-"key": "mount-olong-amo-nueva-ecija",
-"lon": 121.15703,
-"lat": 15.96096,
-"frame": "D3C1218-401686A025",
-"tone": 3
-},
-"balbalan-kalinga": {
-"key": "balbalan-kalinga",
-"lon": 121.20215,
-"lat": 17.42293,
-"frame": "D3C1215-300958F013",
-"tone": 3
-},
-"jones-isabela": {
-"key": "jones-isabela",
-"lon": 121.67299,
-"lat": 16.55685,
-"frame": "D3C1218-401686F020",
-"tone": 3
-},
-"caba-la-union": {
-"key": "caba-la-union",
-"lon": 120.3712,
-"lat": 16.43232,
-"frame": "D3C1217-401517F015",
-"tone": 3
-},
-"baguio-benguet": {
-"key": "mount-mirador-benguet",
-"lon": 120.583,
-"lat": 16.41698,
-"frame": "D3C1217-401517F015",
-"tone": 3
-},
-"licuan-abra": {
-"key": "licuan-abra",
-"lon": 120.906,
-"lat": 17.60903,
-"frame": "D3C1217-401517F007",
-"tone": 3
-},
-"tayum-abra": {
-"key": "tayum-abra",
-"lon": 120.65401,
-"lat": 17.61704,
-"frame": "D3C1217-401517F007",
-"tone": 3
-},
-"magsingal-ilocos-sur": {
-"key": "magsingal-ilocos-sur",
-"lon": 120.42775,
-"lat": 17.68502,
-"frame": "D3C1217-401517F007",
-"tone": 3
-},
-"hermosa-bataan": {
-"key": "hermosa-bataan",
-"lon": 120.52659,
-"lat": 14.83122,
-"frame": "D3C1218-401686A033",
-"tone": 3
-},
-"bagong-silangan-metro-manila": {
-"key": "montalban-memorial-park",
-"lon": 121.14688,
-"lat": 14.74388,
-"frame": "D3C1218-401686A033",
-"tone": 3
-},
-"balayan-batangas": {
-"key": "balayan-batangas",
-"lon": 120.73183,
-"lat": 13.95148,
-"frame": "D3C1215-300958F035",
-"tone": 3
-},
-"calaca-batangas": {
-"key": "calaca-batangas",
-"lon": 120.81283,
-"lat": 13.94644,
-"frame": "D3C1215-300958F035",
-"tone": 3
-},
-"sudipen-la-union": {
-"key": "bangar-la-union",
-"lon": 120.4465,
-"lat": 16.89426,
-"frame": "D3C1217-401517F012",
-"tone": 3
-},
-"luna-la-union": {
-"key": "luna-la-union",
-"lon": 120.38346,
-"lat": 16.85309,
-"frame": "D3C1217-401517F012",
-"tone": 3
-},
-"paoay-ilocos-norte": {
-"key": "paoay-ilocos-norte",
-"lon": 120.52202,
-"lat": 18.06196,
-"frame": "D3C1217-100119F004",
-"tone": 3
-},
-"bangui-ilocos-norte": {
-"key": "pagudpud-ilocos-norte",
-"lon": 120.78725,
-"lat": 18.54031,
-"frame": "D3C1217-401517F001",
-"tone": 3
-},
-"santa-cruz-ilocos-sur": {
-"key": "santa-cruz-ilocos-sur",
-"lon": 120.48203,
-"lat": 17.08636,
-"frame": "D3C1218-401675A017",
-"tone": 3
-},
-"sigay-ilocos-sur": {
-"key": "sigay-ilocos-sur",
-"lon": 120.60003,
-"lat": 17.08301,
-"frame": "D3C1218-401675A017",
-"tone": 3
-},
-"abucay-bataan": {
-"key": "abucay-bataan",
-"lon": 120.55992,
-"lat": 14.74051,
-"frame": "D3C1218-401686F033",
-"tone": 3
-},
-"pulong-santa-cruz-laguna": {
-"key": "pulong-santa-cruz-laguna",
-"lon": 121.07601,
-"lat": 14.27301,
-"frame": "D3C1218-401686F036",
-"tone": 3
-},
-"naic-cavite": {
-"key": "naic-cavite",
-"lon": 120.76621,
-"lat": 14.29633,
-"frame": "D3C1218-401686F036",
-"tone": 3
-},
-"general-trias-cavite": {
-"key": "tanza-cavite",
-"lon": 120.8847,
-"lat": 14.39826,
-"frame": "D3C1215-300958F032",
-"tone": 3
-},
-"san-juan-rizal": {
-"key": "san-juan-rizal",
-"lon": 121.13401,
-"lat": 14.56403,
-"frame": "D3C1218-401686F034",
-"tone": 3
-},
-"tubao-la-union": {
-"key": "pugo-la-union",
-"lon": 120.43685,
-"lat": 16.33613,
-"frame": "D3C1218-401675F021",
-"tone": 3
-},
-"nueva-era-ilocos-norte": {
-"key": "nueva-era-ilocos-norte",
-"lon": 120.66393,
-"lat": 17.91957,
-"frame": "D3C1217-401517F005",
-"tone": 3
-},
-"espiritu-ilocos-norte": {
-"key": "espiritu-ilocos-norte",
-"lon": 120.65704,
-"lat": 17.97739,
-"frame": "D3C1217-401517F005",
-"tone": 3
-},
-"mount-cayudungan-abra": {
-"key": "mount-cayudungan-abra",
-"lon": 120.74106,
-"lat": 17.90883,
-"frame": "D3C1217-401517F005",
-"tone": 3
-},
-"lucena-quezon": {
-"key": "tayabas-bay-spot",
-"lon": 121.59267,
-"lat": 13.91188,
-"frame": "D3C1215-300958A035",
-"tone": 3
-},
-"norzagaray-bulacan": {
-"key": "norzagaray-bulacan",
-"lon": 121.04899,
-"lat": 14.91098,
-"frame": "D3C1215-300958F029",
-"tone": 3
-},
-"carasi-ilocos-norte": {
-"key": "carasi-ilocos-norte",
-"lon": 120.86788,
-"lat": 18.2062,
-"frame": "D3C1217-401517F003",
-"tone": 3
-},
-"iguig-cagayan": {
-"key": "iguig-cagayan",
-"lon": 121.73596,
-"lat": 17.75102,
-"frame": "D3C1215-300958F011",
-"tone": 3
-},
-"mount-masadsadoc-ilocos-norte": {
-"key": "mount-masadsadoc-ilocos-norte",
-"lon": 120.77305,
-"lat": 18.27576,
-"frame": "D3C1217-401517F003",
-"tone": 3
-},
-"piat-cagayan": {
-"key": "piat-cagayan",
-"lon": 121.47797,
-"lat": 17.79102,
-"frame": "D3C1215-300958F011",
-"tone": 3
-},
-"dinalupihan-bataan": {
-"key": "dinalupihan-bataan",
-"lon": 120.45203,
-"lat": 14.87802,
-"frame": "D3C1218-401675A031",
-"tone": 3
-},
-"subic-zambales": {
-"key": "subic-zambales",
-"lon": 120.23199,
-"lat": 14.87899,
-"frame": "D3C1218-401675A031",
-"tone": 3
-},
-"salcedo-ilocos-sur": {
-"key": "salcedo-ilocos-sur",
-"lon": 120.53898,
-"lat": 17.15499,
-"frame": "D3C1217-401517F010",
-"tone": 3
-},
-"mount-balintigon-nueva-ecija": {
-"key": "mount-balintigon-nueva-ecija",
-"lon": 121.21406,
-"lat": 15.28765,
-"frame": "D3C1218-401686F029",
-"tone": 3
-},
-"mangaldan-pangasinan": {
-"key": "dagupan-spot",
-"lon": 120.36965,
-"lat": 16.07842,
-"frame": "D3C1217-401517F017",
-"tone": 3
-},
-"san-gabriel-la-union": {
-"key": "san-gabriel-la-union",
-"lon": 120.3732,
-"lat": 16.66483,
-"frame": "D3C1218-401675F019",
-"tone": 3
-},
-"bokod-benguet": {
-"key": "bokod-benguet",
-"lon": 120.83099,
-"lat": 16.48899,
-"frame": "D3C1218-401675F020",
-"tone": 3
-},
-"villaviciosa-abra": {
-"key": "villaviciosa-abra",
-"lon": 120.62601,
-"lat": 17.43804,
-"frame": "D3C1217-100119F008",
-"tone": 3
-},
-"pinamalayan-oriental-mindoro": {
-"key": "pinamalayan-spot",
-"lon": 121.45048,
-"lat": 13.02986,
-"frame": "D3C1215-300958F040",
-"tone": 3
+"tone": 4
 },
 "roxas-isabela": {
 "key": "roxas-isabela",
 "lon": 121.62,
 "lat": 17.119,
 "frame": "D3C1215-300958F015",
-"tone": 3
+"tone": 4
 },
-"lian-batangas": {
-"key": "lian-batangas",
-"lon": 120.67123,
-"lat": 14.03421,
-"frame": "D3C1218-401686A038",
-"tone": 3
+"piat-cagayan": {
+"key": "piat-cagayan",
+"lon": 121.47797,
+"lat": 17.79102,
+"frame": "D3C1215-300958F011",
+"tone": 4
 },
-"mount-batulao-batangas": {
-"key": "mount-batulao-batangas",
-"lon": 120.80503,
-"lat": 14.04703,
-"frame": "D3C1218-401686A038",
-"tone": 3
+"balayan-batangas": {
+"key": "balayan-batangas",
+"lon": 120.73183,
+"lat": 13.95148,
+"frame": "D3C1215-300958F035",
+"tone": 4
 },
-"san-quintin-abra": {
-"key": "north-tetas-de-santa-ilocos-sur",
-"lon": 120.46504,
-"lat": 17.53802,
-"frame": "D3C1218-301143F012",
-"tone": 3
-},
-"marcos-ilocos-norte": {
-"key": "marcos-ilocos-norte",
-"lon": 120.69004,
-"lat": 18.05203,
-"frame": "D3C1217-100119F004",
-"tone": 3
-},
-"guimba-nueva-ecija": {
-"key": "guimba-nueva-ecija",
-"lon": 120.76796,
-"lat": 15.66103,
-"frame": "D3C1218-401686F027",
-"tone": 3
-},
-"victoria-oriental-mindoro": {
-"key": "victoria-oriental-mindoro",
-"lon": 121.27439,
-"lat": 13.16252,
-"frame": "D3C1215-300958F039",
-"tone": 3
-},
-"laur-nueva-ecija": {
-"key": "laur-nueva-ecija",
-"lon": 121.18297,
-"lat": 15.58598,
-"frame": "D3C1218-401686F027",
-"tone": 3
-},
-"penarrubia-abra": {
-"key": "penarrubia-abra",
-"lon": 120.65195,
-"lat": 17.56498,
-"frame": "D3C1218-401675A014",
-"tone": 3
-},
-"bucay-abra": {
-"key": "bucay-abra",
-"lon": 120.71903,
-"lat": 17.54002,
-"frame": "D3C1218-401675A014",
-"tone": 3
-},
-"illultuk-bay-palawan": {
-"key": "illultuk-bay-palawan",
-"lon": 119.91667,
-"lat": 12.26928,
-"frame": "D3C1215-100137F009",
-"tone": 3
-},
-"pamplona-cagayan": {
-"key": "pamplona-cagayan",
-"lon": 121.34099,
-"lat": 18.46603,
-"frame": "D3C1218-401686A008",
-"tone": 3
-},
-"pasuquin-ilocos-norte": {
-"key": "pasuquin-ilocos-norte",
-"lon": 120.64066,
-"lat": 18.33324,
-"frame": "D3C1218-401675A009",
-"tone": 3
-},
-"barobo-surigao-del-sur": {
-"key": "barobo-surigao-del-sur",
-"lon": 126.1211,
-"lat": 8.54942,
-"frame": "D3C1217-401890A002",
-"tone": 3
-},
-"sablayan-occidental-mindoro": {
-"key": "sablayan-occidental-mindoro",
-"lon": 120.79844,
-"lat": 12.83528,
-"frame": "D3C1218-401686A046",
-"tone": 3
-},
-"lemery-batangas": {
-"key": "lemery-batangas",
-"lon": 120.91762,
-"lat": 13.88826,
-"frame": "D3C1218-401686A039",
-"tone": 3
-},
-"mount-arayat-national-park-pampanga": {
-"key": "mount-arayat-national-park-pampanga",
-"lon": 120.73798,
-"lat": 15.20104,
-"frame": "D3C1218-401675F028",
-"tone": 3
-},
-"bansud-oriental-mindoro": {
-"key": "bansud-oriental-mindoro",
-"lon": 121.43388,
-"lat": 12.86849,
-"frame": "D3C1215-300958F041",
-"tone": 3
-},
-"bolinao-pangasinan": {
-"key": "bolinao-pangasinan",
-"lon": 119.89227,
-"lat": 16.36997,
-"frame": "D3C1218-401666A007",
-"tone": 3
-},
-"cabugao-ilocos-sur": {
-"key": "cabugao-ilocos-sur",
-"lon": 120.45798,
-"lat": 17.79298,
-"frame": "D3C1217-401517F006",
-"tone": 3
-},
-"cagayan-north-international-airport-cagayan": {
-"key": "cagayan-north-international-airport-cagayan",
-"lon": 121.745,
-"lat": 18.18096,
-"frame": "D3C1215-300958F008",
-"tone": 3
-},
-"mabini-batangas": {
-"key": "mabini-batangas",
-"lon": 120.93999,
-"lat": 13.75298,
-"frame": "D3C1215-300958F036",
-"tone": 3
-},
-"dalupiri-island-cagayan": {
-"key": "dalupiri-island-cagayan",
-"lon": 121.22702,
-"lat": 19.08901,
-"frame": "D3C1218-401675A004",
-"tone": 3
-},
-"san-quintin-pangasinan": {
-"key": "san-quintin-pangasinan",
-"lon": 120.81297,
-"lat": 15.98503,
-"frame": "D3C1218-401686A025",
-"tone": 3
-},
-"currimao-ilocos-norte": {
-"key": "currimao-ilocos-norte",
-"lon": 120.51452,
-"lat": 18.01111,
-"frame": "D3C1218-301143F009",
-"tone": 3
-},
-"lamut-ifugao": {
-"key": "lamut-ifugao",
-"lon": 121.225,
-"lat": 16.64903,
-"frame": "D3C1215-300958F018",
-"tone": 3
-},
-"calatagan-batangas": {
-"key": "calatagan-batangas",
-"lon": 120.64304,
-"lat": 13.83932,
-"frame": "D3C1215-300958A036",
-"tone": 3
-},
-"san-jose-south-west-occidental-mindoro": {
-"key": "dongon-island-occidental-mindoro",
-"lon": 121.03444,
-"lat": 12.32225,
-"frame": "D3C1215-300958A045",
-"tone": 3
-},
-"danglas-abra": {
-"key": "danglas-abra",
-"lon": 120.65604,
-"lat": 17.70098,
-"frame": "D3C1218-401675A013",
-"tone": 3
-},
-"banayoyo-ilocos-sur": {
-"key": "banayoyo-ilocos-sur",
-"lon": 120.48296,
-"lat": 17.23297,
-"frame": "D3C1218-401675A016",
-"tone": 3
-},
-"sadanga-mountain-province": {
-"key": "sadanga-mountain-province",
-"lon": 121.01704,
-"lat": 17.15781,
-"frame": "D3C1217-100119A010",
-"tone": 3
-},
-"sinait-ilocos-sur": {
-"key": "sinait-ilocos-sur",
-"lon": 120.48061,
-"lat": 17.86625,
-"frame": "D3C1218-401675A012",
-"tone": 3
-},
-"raton-island-pangasinan": {
-"key": "raton-island-pangasinan",
-"lon": 119.89484,
-"lat": 15.81445,
-"frame": "D3C1218-401666F010",
-"tone": 3
-},
-"santa-cruz-zambales": {
-"key": "santa-cruz-zambales",
-"lon": 119.91275,
-"lat": 15.76505,
-"frame": "D3C1218-301143F024",
-"tone": 3
-},
-"bakun-benguet": {
-"key": "bakun-benguet",
-"lon": 120.66301,
-"lat": 16.78998,
-"frame": "D3C1218-401675F018",
-"tone": 3
-},
-"aglipay-quirino": {
-"key": "aglipay-quirino",
-"lon": 121.62999,
-"lat": 16.48888,
-"frame": "D3C1218-401686A021",
-"tone": 3
-},
-"marasi-bay-palawan": {
-"key": "marasi-bay-palawan",
-"lon": 117.408,
-"lat": 8.76497,
-"frame": "D3C1215-100160F025",
-"tone": 3
-},
-"magalang-pampanga": {
-"key": "magalang-pampanga",
-"lon": 120.65995,
-"lat": 15.21496,
-"frame": "D3C1218-401686F030",
-"tone": 3
-},
-"san-fabian-pangasinan": {
-"key": "san-fabian-pangasinan",
-"lon": 120.42465,
-"lat": 16.12326,
-"frame": "D3C1218-401675A023",
-"tone": 3
-},
-"dona-remedios-trinidad-bulacan": {
-"key": "dona-remedios-trinidad-bulacan",
-"lon": 121.08296,
-"lat": 15.00001,
-"frame": "D3C1218-401686F031",
-"tone": 3
-},
-"irirum-bay-occidental-mindoro": {
-"key": "irirum-bay-occidental-mindoro",
-"lon": 120.9533,
-"lat": 12.63427,
-"frame": "D3C1215-300958F043",
-"tone": 3
-},
-"badoc-ilocos-norte": {
-"key": "badoc-ilocos-norte",
-"lon": 120.4799,
-"lat": 17.91619,
-"frame": "D3C1217-100119F005",
-"tone": 3
-},
-"cabanatuan-city-nueva-ecija": {
-"key": "cabanatuan-city-nueva-ecija",
-"lon": 120.96598,
-"lat": 15.48604,
-"frame": "D3C1218-401686F028",
-"tone": 3
-},
-"aguilar-pangasinan": {
-"key": "aguilar-pangasinan",
-"lon": 120.23803,
-"lat": 15.88801,
-"frame": "D3C1218-301143F023",
-"tone": 3
-},
-"agno-pangasinan": {
-"key": "agno-pangasinan",
-"lon": 119.8065,
-"lat": 16.11608,
-"frame": "D3C1218-401666A009",
-"tone": 3
-},
-"tubo-abra": {
-"key": "tubo-abra",
-"lon": 120.72468,
-"lat": 17.26683,
-"frame": "D3C1217-100119F009",
-"tone": 3
+"iguig-cagayan": {
+"key": "iguig-cagayan",
+"lon": 121.73596,
+"lat": 17.75102,
+"frame": "D3C1215-300958F011",
+"tone": 4
 },
 "tumauini-isabela": {
 "key": "tumauini-isabela",
 "lon": 121.80904,
 "lat": 17.27701,
 "frame": "D3C1215-300958A014",
-"tone": 3
-},
-"bauang-la-union": {
-"key": "bauang-la-union",
-"lon": 120.34795,
-"lat": 16.5312,
-"frame": "D3C1218-301143A019",
-"tone": 3
+"tone": 4
 },
 "marilao-bulacan": {
 "key": "marilao-bulacan",
 "lon": 120.94803,
 "lat": 14.75802,
 "frame": "D3C1215-300958F030",
-"tone": 3
+"tone": 4
 },
-"burgos-ilocos-norte": {
-"key": "burgos-ilocos-norte",
-"lon": 120.64511,
-"lat": 18.50617,
-"frame": "D3C1218-401675A008",
-"tone": 3
+"raton-island-pangasinan": {
+"key": "raton-island-pangasinan",
+"lon": 119.89484,
+"lat": 15.81445,
+"frame": "D3C1218-401666F010",
+"tone": 4
 },
-"atok-benguet": {
-"key": "atok-benguet",
-"lon": 120.69896,
-"lat": 16.58397,
-"frame": "D3C1218-401675A020",
-"tone": 3
+"nueva-era-ilocos-norte": {
+"key": "nueva-era-ilocos-norte",
+"lon": 120.66393,
+"lat": 17.91957,
+"frame": "D3C1217-401517F005",
+"tone": 4
 },
-"angeles-city-pampanga": {
-"key": "angeles-city-pampanga",
-"lon": 120.58681,
-"lat": 15.14282,
-"frame": "D3C1218-401686A031",
-"tone": 3
+"san-quintin-pangasinan": {
+"key": "san-quintin-pangasinan",
+"lon": 120.81297,
+"lat": 15.98503,
+"frame": "D3C1218-401686A025",
+"tone": 4
 },
-"solano-nueva-vizcaya": {
-"key": "solano-nueva-vizcaya",
-"lon": 121.18105,
-"lat": 16.51898,
-"frame": "D3C1215-300958F019",
-"tone": 3
+"mount-masadsadoc-ilocos-norte": {
+"key": "mount-masadsadoc-ilocos-norte",
+"lon": 120.77305,
+"lat": 18.27576,
+"frame": "D3C1217-401517F003",
+"tone": 4
 },
-"culion-airstrip-palawan": {
-"key": "culion-airstrip-palawan",
-"lon": 119.93801,
-"lat": 11.85398,
-"frame": "D3C1215-100137F012",
-"tone": 3
+"guimba-nueva-ecija": {
+"key": "guimba-nueva-ecija",
+"lon": 120.76796,
+"lat": 15.66103,
+"frame": "D3C1218-401686F027",
+"tone": 4
+},
+"pulong-santa-cruz-laguna": {
+"key": "pulong-santa-cruz-laguna",
+"lon": 121.07601,
+"lat": 14.27301,
+"frame": "D3C1218-401686F036",
+"tone": 4
+},
+"solsona-ilocos-norte": {
+"key": "solsona-ilocos-norte",
+"lon": 120.76998,
+"lat": 18.09299,
+"frame": "D3C1217-401517F004",
+"tone": 4
+},
+"abucay-bataan": {
+"key": "abucay-bataan",
+"lon": 120.55992,
+"lat": 14.74051,
+"frame": "D3C1218-401686F033",
+"tone": 4
+},
+"caba-la-union": {
+"key": "caba-la-union",
+"lon": 120.3712,
+"lat": 16.43232,
+"frame": "D3C1217-401517F015",
+"tone": 4
+},
+"galimuyod-ilocos-sur": {
+"key": "galimuyod-ilocos-sur",
+"lon": 120.47197,
+"lat": 17.18397,
+"frame": "D3C1217-401517F010",
+"tone": 4
+},
+"calaca-batangas": {
+"key": "calaca-batangas",
+"lon": 120.81283,
+"lat": 13.94644,
+"frame": "D3C1215-300958F035",
+"tone": 4
+},
+"norzagaray-bulacan": {
+"key": "norzagaray-bulacan",
+"lon": 121.04899,
+"lat": 14.91098,
+"frame": "D3C1215-300958F029",
+"tone": 4
+},
+"bolinao-pangasinan": {
+"key": "bolinao-pangasinan",
+"lon": 119.89227,
+"lat": 16.36997,
+"frame": "D3C1218-401666A007",
+"tone": 4
+},
+"marasi-bay-palawan": {
+"key": "marasi-bay-palawan",
+"lon": 117.408,
+"lat": 8.76497,
+"frame": "D3C1215-100160F025",
+"tone": 4
+},
+"jones-isabela": {
+"key": "jones-isabela",
+"lon": 121.67299,
+"lat": 16.55685,
+"frame": "D3C1218-401686F020",
+"tone": 4
 },
 "bagac-bataan": {
 "key": "bagac-bataan",
 "lon": 120.42265,
 "lat": 14.5963,
 "frame": "D3C1218-401675A033",
-"tone": 3
+"tone": 4
 },
-"sigaboy-island-davao-oriental": {
-"key": "sigaboy-island-davao-oriental",
-"lon": 126.06693,
-"lat": 6.62182,
-"frame": "D3C1217-401890A014",
-"tone": 3
+"espiritu-ilocos-norte": {
+"key": "espiritu-ilocos-norte",
+"lon": 120.65704,
+"lat": 17.97739,
+"frame": "D3C1217-401517F005",
+"tone": 4
 },
-"apalit-pampanga": {
-"key": "apalit-pampanga",
-"lon": 120.76986,
-"lat": 14.96382,
-"frame": "D3C1215-300958F029",
-"tone": 3
+"laur-nueva-ecija": {
+"key": "laur-nueva-ecija",
+"lon": 121.18297,
+"lat": 15.58598,
+"frame": "D3C1218-401686F027",
+"tone": 4
 },
-"bautista-pangasinan": {
-"key": "bautista-pangasinan",
-"lon": 120.49797,
-"lat": 15.78765,
-"frame": "D3C1218-401675A025",
-"tone": 3
+"marcos-ilocos-norte": {
+"key": "marcos-ilocos-norte",
+"lon": 120.69004,
+"lat": 18.05203,
+"frame": "D3C1217-100119F004",
+"tone": 4
 },
-"cuyapo-nueva-ecija": {
-"key": "cuyapo-nueva-ecija",
-"lon": 120.66504,
-"lat": 15.78201,
-"frame": "D3C1218-401675A025",
-"tone": 3
+"pinili-ilocos-norte": {
+"key": "pinili-ilocos-norte",
+"lon": 120.52799,
+"lat": 17.95203,
+"frame": "D3C1217-401517F005",
+"tone": 4
 },
-"mangatarem-pangasinan": {
-"key": "mangatarem-pangasinan",
-"lon": 120.29172,
-"lat": 15.80866,
-"frame": "D3C1218-401675A025",
-"tone": 3
+"subic-zambales": {
+"key": "subic-zambales",
+"lon": 120.23199,
+"lat": 14.87899,
+"frame": "D3C1218-401675A031",
+"tone": 4
 },
-"pateros-metro-manila": {
-"key": "pateros-metro-manila",
-"lon": 121.06688,
-"lat": 14.55842,
+"magsingal-ilocos-sur": {
+"key": "magsingal-ilocos-sur",
+"lon": 120.42775,
+"lat": 17.68502,
+"frame": "D3C1217-401517F007",
+"tone": 4
+},
+"narvacan-ilocos-sur": {
+"key": "narvacan-ilocos-sur",
+"lon": 120.49756,
+"lat": 17.41831,
+"frame": "D3C1217-100119F008",
+"tone": 4
+},
+"sinait-ilocos-sur": {
+"key": "sinait-ilocos-sur",
+"lon": 120.48061,
+"lat": 17.86625,
+"frame": "D3C1218-401675A012",
+"tone": 4
+},
+"agno-pangasinan": {
+"key": "agno-pangasinan",
+"lon": 119.8065,
+"lat": 16.11608,
+"frame": "D3C1218-401666A009",
+"tone": 4
+},
+"santo-domingo-ilocos-sur": {
+"key": "santo-domingo-ilocos-sur",
+"lon": 120.41103,
+"lat": 17.63504,
+"frame": "D3C1218-401675F013",
+"tone": 4
+},
+"bacarra-ilocos-norte": {
+"key": "bacarra-ilocos-norte",
+"lon": 120.61196,
+"lat": 18.25304,
+"frame": "D3C1217-401517F003",
+"tone": 4
+},
+"cabugao-ilocos-sur": {
+"key": "cabugao-ilocos-sur",
+"lon": 120.45798,
+"lat": 17.79298,
+"frame": "D3C1217-401517F006",
+"tone": 4
+},
+"adams-ilocos-norte": {
+"key": "adams-ilocos-norte",
+"lon": 120.89999,
+"lat": 18.46699,
+"frame": "D3C1215-100136F025",
+"tone": 4
+},
+"dingras-ilocos-norte": {
+"key": "dingras-ilocos-norte",
+"lon": 120.69703,
+"lat": 18.10297,
+"frame": "D3C1217-401517F004",
+"tone": 4
+},
+"pasuquin-ilocos-norte": {
+"key": "pasuquin-ilocos-norte",
+"lon": 120.64066,
+"lat": 18.33324,
+"frame": "D3C1218-401675A009",
+"tone": 4
+},
+"danglas-abra": {
+"key": "danglas-abra",
+"lon": 120.65604,
+"lat": 17.70098,
+"frame": "D3C1218-401675A013",
+"tone": 4
+},
+"bacnotan-la-union": {
+"key": "bacnotan-la-union",
+"lon": 120.37925,
+"lat": 16.72235,
+"frame": "D3C1217-401517F013",
+"tone": 4
+},
+"solano-nueva-vizcaya": {
+"key": "solano-nueva-vizcaya",
+"lon": 121.18105,
+"lat": 16.51898,
+"frame": "D3C1215-300958F019",
+"tone": 4
+},
+"luna-la-union": {
+"key": "luna-la-union",
+"lon": 120.38346,
+"lat": 16.85309,
+"frame": "D3C1217-401517F012",
+"tone": 4
+},
+"santa-ilocos-sur": {
+"key": "santa-ilocos-sur",
+"lon": 120.4651,
+"lat": 17.48636,
+"frame": "D3C1218-301143A013",
+"tone": 4
+},
+"mabini-pangasinan": {
+"key": "mabini-pangasinan",
+"lon": 119.92033,
+"lat": 16.06972,
+"frame": "D3C1218-401666A009",
+"tone": 4
+},
+"paoay-ilocos-norte": {
+"key": "paoay-ilocos-norte",
+"lon": 120.52202,
+"lat": 18.06196,
+"frame": "D3C1217-100119F004",
+"tone": 4
+},
+"santa-cruz-ilocos-sur": {
+"key": "santa-cruz-ilocos-sur",
+"lon": 120.48203,
+"lat": 17.08636,
+"frame": "D3C1218-401675A017",
+"tone": 4
+},
+"baguio-loakan-airport-benguet": {
+"key": "baguio-loakan-airport-benguet",
+"lon": 120.62001,
+"lat": 16.37504,
+"frame": "D3C1217-401517F015",
+"tone": 4
+},
+"angeles-city-pampanga": {
+"key": "angeles-city-pampanga",
+"lon": 120.58681,
+"lat": 15.14282,
+"frame": "D3C1218-401686A031",
+"tone": 4
+},
+"kabayan-benguet": {
+"key": "kabayan-benguet",
+"lon": 120.83997,
+"lat": 16.62397,
+"frame": "D3C1218-401675F019",
+"tone": 4
+},
+"cabanatuan-city-nueva-ecija": {
+"key": "cabanatuan-city-nueva-ecija",
+"lon": 120.96598,
+"lat": 15.48604,
+"frame": "D3C1218-401686F028",
+"tone": 4
+},
+"culion-airstrip-palawan": {
+"key": "culion-airstrip-palawan",
+"lon": 119.93801,
+"lat": 11.85398,
+"frame": "D3C1215-100137F012",
+"tone": 4
+},
+"pamplona-cagayan": {
+"key": "pamplona-cagayan",
+"lon": 121.34099,
+"lat": 18.46603,
+"frame": "D3C1218-401686A008",
+"tone": 4
+},
+"banayoyo-ilocos-sur": {
+"key": "banayoyo-ilocos-sur",
+"lon": 120.48296,
+"lat": 17.23297,
+"frame": "D3C1218-401675A016",
+"tone": 4
+},
+"bucay-abra": {
+"key": "bucay-abra",
+"lon": 120.71903,
+"lat": 17.54002,
+"frame": "D3C1218-401675A014",
+"tone": 4
+},
+"currimao-ilocos-norte": {
+"key": "currimao-ilocos-norte",
+"lon": 120.51452,
+"lat": 18.01111,
+"frame": "D3C1218-301143F009",
+"tone": 4
+},
+"dalupiri-island-cagayan": {
+"key": "dalupiri-island-cagayan",
+"lon": 121.22702,
+"lat": 19.08901,
+"frame": "D3C1218-401675A004",
+"tone": 4
+},
+"lagangilang-abra": {
+"key": "lagangilang-abra",
+"lon": 120.73602,
+"lat": 17.61303,
+"frame": "D3C1217-401517F007",
+"tone": 4
+},
+"lian-batangas": {
+"key": "lian-batangas",
+"lon": 120.67123,
+"lat": 14.03421,
+"frame": "D3C1218-401686A038",
+"tone": 4
+},
+"bokod-benguet": {
+"key": "bokod-benguet",
+"lon": 120.83099,
+"lat": 16.48899,
+"frame": "D3C1218-401675F020",
+"tone": 4
+},
+"badoc-ilocos-norte": {
+"key": "badoc-ilocos-norte",
+"lon": 120.4799,
+"lat": 17.91619,
+"frame": "D3C1217-100119F005",
+"tone": 4
+},
+"san-juan-ilocos-sur": {
+"key": "san-juan-ilocos-sur",
+"lon": 120.45804,
+"lat": 17.74196,
+"frame": "D3C1217-100119F006",
+"tone": 4
+},
+"maria-aurora-aurora": {
+"key": "maria-aurora-aurora",
+"lon": 121.474,
+"lat": 15.79697,
+"frame": "D3C1215-300958F023",
+"tone": 4
+},
+"calatagan-batangas": {
+"key": "calatagan-batangas",
+"lon": 120.64304,
+"lat": 13.83932,
+"frame": "D3C1215-300958A036",
+"tone": 4
+},
+"francisco-b-reyes-airport-palawan": {
+"key": "francisco-b-reyes-airport-palawan",
+"lon": 120.10003,
+"lat": 12.12098,
+"frame": "D3C1215-100137F010",
+"tone": 4
+},
+"aguilar-pangasinan": {
+"key": "aguilar-pangasinan",
+"lon": 120.23803,
+"lat": 15.88801,
+"frame": "D3C1218-301143F023",
+"tone": 4
+},
+"balbalan-kalinga": {
+"key": "balbalan-kalinga",
+"lon": 121.20215,
+"lat": 17.42293,
+"frame": "D3C1215-300958F013",
+"tone": 4
+},
+"quirino-ilocos-sur": {
+"key": "quirino-ilocos-sur",
+"lon": 120.65876,
+"lat": 17.15587,
+"frame": "D3C1217-401517F010",
+"tone": 4
+},
+"bansud-oriental-mindoro": {
+"key": "bansud-oriental-mindoro",
+"lon": 121.43388,
+"lat": 12.86849,
+"frame": "D3C1215-300958F041",
+"tone": 4
+},
+"irirum-bay-occidental-mindoro": {
+"key": "irirum-bay-occidental-mindoro",
+"lon": 120.9533,
+"lat": 12.63427,
+"frame": "D3C1215-300958F043",
+"tone": 4
+},
+"aglipay-quirino": {
+"key": "aglipay-quirino",
+"lon": 121.62999,
+"lat": 16.48888,
+"frame": "D3C1218-401686A021",
+"tone": 4
+},
+"carasi-ilocos-norte": {
+"key": "carasi-ilocos-norte",
+"lon": 120.86788,
+"lat": 18.2062,
+"frame": "D3C1217-401517F003",
+"tone": 4
+},
+"bauang-la-union": {
+"key": "bauang-la-union",
+"lon": 120.34795,
+"lat": 16.5312,
+"frame": "D3C1218-301143A019",
+"tone": 4
+},
+"sadanga-mountain-province": {
+"key": "sadanga-mountain-province",
+"lon": 121.01704,
+"lat": 17.15781,
+"frame": "D3C1217-100119A010",
+"tone": 4
+},
+"mount-arayat-national-park-pampanga": {
+"key": "mount-arayat-national-park-pampanga",
+"lon": 120.73798,
+"lat": 15.20104,
+"frame": "D3C1218-401675F028",
+"tone": 4
+},
+"atok-benguet": {
+"key": "atok-benguet",
+"lon": 120.69896,
+"lat": 16.58397,
+"frame": "D3C1218-401675A020",
+"tone": 4
+},
+"mount-batulao-batangas": {
+"key": "mount-batulao-batangas",
+"lon": 120.80503,
+"lat": 14.04703,
+"frame": "D3C1218-401686A038",
+"tone": 4
+},
+"mount-olong-amo-nueva-ecija": {
+"key": "mount-olong-amo-nueva-ecija",
+"lon": 121.15703,
+"lat": 15.96096,
+"frame": "D3C1218-401686A025",
+"tone": 4
+},
+"naic-cavite": {
+"key": "naic-cavite",
+"lon": 120.76621,
+"lat": 14.29633,
+"frame": "D3C1218-401686F036",
+"tone": 4
+},
+"santa-maria-ilocos-sur": {
+"key": "santa-maria-ilocos-sur",
+"lon": 120.49601,
+"lat": 17.36617,
+"frame": "D3C1217-100119A009",
+"tone": 4
+},
+"mount-cayudungan-abra": {
+"key": "mount-cayudungan-abra",
+"lon": 120.74106,
+"lat": 17.90883,
+"frame": "D3C1217-401517F005",
+"tone": 4
+},
+"sigay-ilocos-sur": {
+"key": "sigay-ilocos-sur",
+"lon": 120.60003,
+"lat": 17.08301,
+"frame": "D3C1218-401675A017",
+"tone": 4
+},
+"san-juan-rizal": {
+"key": "san-juan-rizal",
+"lon": 121.13401,
+"lat": 14.56403,
 "frame": "D3C1218-401686F034",
-"tone": 3
+"tone": 4
 },
-"san-manuel-tarlac": {
-"key": "san-manuel-tarlac",
-"lon": 120.60904,
-"lat": 15.79902,
-"frame": "D3C1218-401675A025",
-"tone": 3
+"tubo-abra": {
+"key": "tubo-abra",
+"lon": 120.72468,
+"lat": 17.26683,
+"frame": "D3C1217-100119F009",
+"tone": 4
 },
-"general-tinio-nueva-ecija": {
-"key": "general-tinio-nueva-ecija",
-"lon": 121.0482,
-"lat": 15.33289,
+"mount-balintigon-nueva-ecija": {
+"key": "mount-balintigon-nueva-ecija",
+"lon": 121.21406,
+"lat": 15.28765,
 "frame": "D3C1218-401686F029",
-"tone": 3
+"tone": 4
 },
-"minalin-pampanga": {
-"key": "minalin-pampanga",
-"lon": 120.68301,
-"lat": 14.96801,
-"frame": "D3C1215-300958F029",
-"tone": 3
+"dinalongan-aurora": {
+"key": "dinalongan-aurora",
+"lon": 121.94946,
+"lat": 16.15078,
+"frame": "D3C1215-300958A021",
+"tone": 4
 },
-"san-leonardo-nueva-ecija": {
-"key": "san-leonardo-nueva-ecija",
-"lon": 120.96419,
-"lat": 15.34497,
-"frame": "D3C1218-401686F029",
-"tone": 3
+"lemery-batangas": {
+"key": "lemery-batangas",
+"lon": 120.91762,
+"lat": 13.88826,
+"frame": "D3C1218-401686A039",
+"tone": 4
 },
-"gerona-tarlac": {
-"key": "gerona-tarlac",
-"lon": 120.59787,
-"lat": 15.61425,
-"frame": "D3C1218-401675A026",
-"tone": 3
+"mabini-batangas": {
+"key": "mabini-batangas",
+"lon": 120.93999,
+"lat": 13.75298,
+"frame": "D3C1215-300958F036",
+"tone": 4
 },
-"mayantoc-tarlac": {
-"key": "mayantoc-tarlac",
-"lon": 120.37675,
-"lat": 15.63809,
-"frame": "D3C1218-401675A026",
-"tone": 3
+"penarrubia-abra": {
+"key": "penarrubia-abra",
+"lon": 120.65195,
+"lat": 17.56498,
+"frame": "D3C1218-401675A014",
+"tone": 4
 },
-"allacapan-cagayan": {
-"key": "allacapan-cagayan",
-"lon": 121.55603,
-"lat": 18.22599,
-"frame": "D3C1215-300958F008",
-"tone": 3
+"abra-de-ilog-occidental-mindoro": {
+"key": "abra-de-ilog-occidental-mindoro",
+"lon": 120.72903,
+"lat": 13.444,
+"frame": "D3C1218-401686A042",
+"tone": 4
 },
-"santa-ignacia-tarlac": {
-"key": "santa-ignacia-tarlac",
-"lon": 120.44702,
-"lat": 15.6316,
-"frame": "D3C1218-401675A026",
-"tone": 3
+"santa-cruz-zambales": {
+"key": "santa-cruz-zambales",
+"lon": 119.91275,
+"lat": 15.76505,
+"frame": "D3C1218-301143F024",
+"tone": 4
 },
-"camalaniugan-cagayan": {
-"key": "camalaniugan-cagayan",
-"lon": 121.67508,
-"lat": 18.26317,
-"frame": "D3C1215-300958F008",
-"tone": 3
+"bakun-benguet": {
+"key": "bakun-benguet",
+"lon": 120.66301,
+"lat": 16.78998,
+"frame": "D3C1218-401675F018",
+"tone": 4
+},
+"illultuk-bay-palawan": {
+"key": "illultuk-bay-palawan",
+"lon": 119.91667,
+"lat": 12.26928,
+"frame": "D3C1215-100137F009",
+"tone": 4
+},
+"licuan-abra": {
+"key": "licuan-abra",
+"lon": 120.906,
+"lat": 17.60903,
+"frame": "D3C1217-401517F007",
+"tone": 4
+},
+"san-gabriel-la-union": {
+"key": "san-gabriel-la-union",
+"lon": 120.3732,
+"lat": 16.66483,
+"frame": "D3C1218-401675F019",
+"tone": 4
+},
+"san-fabian-pangasinan": {
+"key": "san-fabian-pangasinan",
+"lon": 120.42465,
+"lat": 16.12326,
+"frame": "D3C1218-401675A023",
+"tone": 4
+},
+"tayum-abra": {
+"key": "tayum-abra",
+"lon": 120.65401,
+"lat": 17.61704,
+"frame": "D3C1217-401517F007",
+"tone": 4
 },
 "santa-marcela-apayao": {
 "key": "santa-marcela-apayao",
 "lon": 121.43297,
 "lat": 18.28303,
 "frame": "D3C1215-300958F008",
-"tone": 3
-},
-"mount-maburgos-batangas": {
-"key": "mount-maburgos-batangas",
-"lon": 120.64538,
-"lat": 13.99204,
-"frame": "D3C1215-300958F035",
-"tone": 3
-},
-"cabagan-isabela": {
-"key": "cabagan-isabela",
-"lon": 121.77003,
-"lat": 17.42797,
-"frame": "D3C1215-300958F013",
-"tone": 3
-},
-"mexico-pampanga": {
-"key": "mexico-pampanga",
-"lon": 120.71999,
-"lat": 15.06497,
-"frame": "D3C1218-401686F031",
-"tone": 3
-},
-"floridablanca-pampanga": {
-"key": "floridablanca-pampanga",
-"lon": 120.52786,
-"lat": 14.98779,
-"frame": "D3C1218-401675A030",
-"tone": 3
-},
-"bacolor-pampanga": {
-"key": "santa-rita-pampanga",
-"lon": 120.6341,
-"lat": 15.02091,
-"frame": "D3C1218-401686F031",
-"tone": 3
-},
-"bagong-silang-metro-manila": {
-"key": "bagong-silang-metro-manila",
-"lon": 121.03019,
-"lat": 14.77066,
-"frame": "D3C1215-300958F030",
-"tone": 3
-},
-"san-mateo-rizal": {
-"key": "santo-rosario-memorial-park-rizal",
-"lon": 121.13304,
-"lat": 14.69,
-"frame": "D3C1215-300958F030",
-"tone": 3
-},
-"bamban-south-tarlac": {
-"key": "bamban-tarlac",
-"lon": 120.56702,
-"lat": 15.27035,
-"frame": "D3C1218-401675F028",
-"tone": 3
-},
-"san-narciso-zambales": {
-"key": "san-narciso-zambales",
-"lon": 120.10582,
-"lat": 15.02879,
-"frame": "D3C1218-401675A030",
-"tone": 3
-},
-"bayombong-nueva-vizcaya": {
-"key": "bayombong-nueva-vizcaya",
-"lon": 121.1313,
-"lat": 16.48086,
-"frame": "D3C1215-300958F019",
-"tone": 3
-},
-"mabalacat-city-pampanga": {
-"key": "parade-grounds-pampanga",
-"lon": 120.52179,
-"lat": 15.19903,
-"frame": "D3C1218-401675F028",
-"tone": 3
-},
-"quezon-nueva-vizcaya": {
-"key": "quezon-nueva-vizcaya",
-"lon": 121.26702,
-"lat": 16.50001,
-"frame": "D3C1215-300958F019",
-"tone": 3
-},
-"conner-apayao": {
-"key": "conner-apayao",
-"lon": 121.32775,
-"lat": 17.81772,
-"frame": "D3C1215-300958F011",
-"tone": 3
-},
-"san-isidro-isabela": {
-"key": "san-isidro-isabela",
-"lon": 121.58699,
-"lat": 16.73279,
-"frame": "D3C1218-401686F019",
-"tone": 3
-},
-"lagawe-ifugao": {
-"key": "lagawe-ifugao",
-"lon": 121.11526,
-"lat": 16.79995,
-"frame": "D3C1215-300958F017",
-"tone": 3
-},
-"lubao-pampanga": {
-"key": "lubao-pampanga",
-"lon": 120.60097,
-"lat": 14.94097,
-"frame": "D3C1218-401686F032",
-"tone": 3
-},
-"luzon-nueva-ecija": {
-"key": "luzon",
-"lon": 121.0,
-"lat": 16.00004,
-"frame": "D3C1218-401686A025",
-"tone": 3
-},
-"tayug-pangasinan": {
-"key": "tayug-pangasinan",
-"lon": 120.74301,
-"lat": 16.02704,
-"frame": "D3C1218-401686A025",
-"tone": 3
-},
-"munoz-nueva-ecija": {
-"key": "munoz-nueva-ecija",
-"lon": 120.91396,
-"lat": 15.73783,
-"frame": "D3C1218-401686F026",
-"tone": 3
-},
-"rizal-nueva-ecija": {
-"key": "rizal-nueva-ecija",
-"lon": 121.10588,
-"lat": 15.72648,
-"frame": "D3C1218-401686F026",
-"tone": 3
-},
-"quirino-isabela": {
-"key": "quirino-isabela",
-"lon": 121.69625,
-"lat": 17.12936,
-"frame": "D3C1215-300958F015",
-"tone": 3
-},
-"pozorrubio-pangasinan": {
-"key": "pozorrubio-pangasinan",
-"lon": 120.54404,
-"lat": 16.11103,
-"frame": "D3C1218-401675A023",
-"tone": 3
-},
-"san-manuel-pangasinan": {
-"key": "san-manuel-pangasinan",
-"lon": 120.6687,
-"lat": 16.08668,
-"frame": "D3C1218-401675A023",
-"tone": 3
-},
-"umingan-pangasinan": {
-"key": "umingan-pangasinan",
-"lon": 120.77542,
-"lat": 15.91788,
-"frame": "D3C1218-401675A024",
-"tone": 3
-},
-"victoria-tarlac": {
-"key": "victoria-tarlac",
-"lon": 120.68199,
-"lat": 15.57802,
-"frame": "D3C1218-401675F026",
-"tone": 3
-},
-"balungao-pangasinan": {
-"key": "balungao-pangasinan",
-"lon": 120.71038,
-"lat": 15.89823,
-"frame": "D3C1218-401686A026",
-"tone": 3
-},
-"candaba-pampanga": {
-"key": "candaba-pampanga",
-"lon": 120.81575,
-"lat": 15.10314,
-"frame": "D3C1218-401686A031",
-"tone": 3
-},
-"cabiao-nueva-ecija": {
-"key": "cabiao-nueva-ecija",
-"lon": 120.85501,
-"lat": 15.24899,
-"frame": "D3C1218-401686A030",
-"tone": 3
-},
-"dasol-pangasinan": {
-"key": "dasol-pangasinan",
-"lon": 119.883,
-"lat": 15.98999,
-"frame": "D3C1218-401666F009",
-"tone": 3
-},
-"diffun-quirino": {
-"key": "diffun-quirino",
-"lon": 121.50603,
-"lat": 16.58997,
-"frame": "D3C1218-401686F020",
-"tone": 3
-},
-"gabaldon-nueva-ecija": {
-"key": "gabaldon-nueva-ecija",
-"lon": 121.33158,
-"lat": 15.44834,
-"frame": "D3C1218-401686F028",
-"tone": 3
-},
-"luba-abra": {
-"key": "luba-abra",
-"lon": 120.71756,
-"lat": 17.31824,
-"frame": "D3C1217-100119A009",
-"tone": 3
-},
-"lupao-nueva-ecija": {
-"key": "lupao-nueva-ecija",
-"lon": 120.89793,
-"lat": 15.88983,
-"frame": "D3C1218-401686F025",
-"tone": 3
+"tone": 4
 },
 "quezon-isabela": {
 "key": "quezon-isabela",
 "lon": 121.60699,
 "lat": 17.31303,
 "frame": "D3C1215-300958A014",
-"tone": 3
+"tone": 4
+},
+"mount-maburgos-batangas": {
+"key": "mount-maburgos-batangas",
+"lon": 120.64538,
+"lat": 13.99204,
+"frame": "D3C1215-300958F035",
+"tone": 4
+},
+"allacapan-cagayan": {
+"key": "allacapan-cagayan",
+"lon": 121.55603,
+"lat": 18.22599,
+"frame": "D3C1215-300958F008",
+"tone": 4
+},
+"cabagan-isabela": {
+"key": "cabagan-isabela",
+"lon": 121.77003,
+"lat": 17.42797,
+"frame": "D3C1215-300958F013",
+"tone": 4
+},
+"apalit-pampanga": {
+"key": "apalit-pampanga",
+"lon": 120.76986,
+"lat": 14.96382,
+"frame": "D3C1215-300958F029",
+"tone": 4
+},
+"lupao-nueva-ecija": {
+"key": "lupao-nueva-ecija",
+"lon": 120.89793,
+"lat": 15.88983,
+"frame": "D3C1218-401686F025",
+"tone": 4
+},
+"general-trias-cavite": {
+"key": "tanza-cavite",
+"lon": 120.8847,
+"lat": 14.39826,
+"frame": "D3C1215-300958F032",
+"tone": 4
+},
+"quirino-isabela": {
+"key": "quirino-isabela",
+"lon": 121.69625,
+"lat": 17.12936,
+"frame": "D3C1215-300958F015",
+"tone": 4
+},
+"munoz-nueva-ecija": {
+"key": "munoz-nueva-ecija",
+"lon": 120.91396,
+"lat": 15.73783,
+"frame": "D3C1218-401686F026",
+"tone": 4
+},
+"mexico-pampanga": {
+"key": "mexico-pampanga",
+"lon": 120.71999,
+"lat": 15.06497,
+"frame": "D3C1218-401686F031",
+"tone": 4
+},
+"general-tinio-nueva-ecija": {
+"key": "general-tinio-nueva-ecija",
+"lon": 121.0482,
+"lat": 15.33289,
+"frame": "D3C1218-401686F029",
+"tone": 4
+},
+"gerona-tarlac": {
+"key": "gerona-tarlac",
+"lon": 120.59787,
+"lat": 15.61425,
+"frame": "D3C1218-401675A026",
+"tone": 4
+},
+"santa-ignacia-tarlac": {
+"key": "santa-ignacia-tarlac",
+"lon": 120.44702,
+"lat": 15.6316,
+"frame": "D3C1218-401675A026",
+"tone": 4
+},
+"rizal-nueva-ecija": {
+"key": "rizal-nueva-ecija",
+"lon": 121.10588,
+"lat": 15.72648,
+"frame": "D3C1218-401686F026",
+"tone": 4
+},
+"sudipen-la-union": {
+"key": "bangar-la-union",
+"lon": 120.4465,
+"lat": 16.89426,
+"frame": "D3C1217-401517F012",
+"tone": 4
+},
+"bagong-silang-metro-manila": {
+"key": "bagong-silang-metro-manila",
+"lon": 121.03019,
+"lat": 14.77066,
+"frame": "D3C1215-300958F030",
+"tone": 4
 },
 "saguday-quirino": {
 "key": "saguday-quirino",
 "lon": 121.56402,
 "lat": 16.54302,
 "frame": "D3C1218-401686A021",
-"tone": 3
+"tone": 4
+},
+"bacolor-pampanga": {
+"key": "santa-rita-pampanga",
+"lon": 120.6341,
+"lat": 15.02091,
+"frame": "D3C1218-401686F031",
+"tone": 4
+},
+"bamban-tarlac": {
+"key": "bamban-tarlac-84",
+"lon": 120.33199,
+"lat": 15.67503,
+"frame": "D3C1218-401675A026",
+"tone": 4
+},
+"san-isidro-isabela": {
+"key": "san-isidro-isabela",
+"lon": 121.58699,
+"lat": 16.73279,
+"frame": "D3C1218-401686F019",
+"tone": 4
+},
+"mayantoc-tarlac": {
+"key": "mayantoc-tarlac",
+"lon": 120.37675,
+"lat": 15.63809,
+"frame": "D3C1218-401675A026",
+"tone": 4
+},
+"diffun-quirino": {
+"key": "diffun-quirino",
+"lon": 121.50603,
+"lat": 16.58997,
+"frame": "D3C1218-401686F020",
+"tone": 4
+},
+"balungao-pangasinan": {
+"key": "balungao-pangasinan",
+"lon": 120.71038,
+"lat": 15.89823,
+"frame": "D3C1218-401686A026",
+"tone": 4
+},
+"pinamalayan-oriental-mindoro": {
+"key": "pinamalayan-spot",
+"lon": 121.45048,
+"lat": 13.02986,
+"frame": "D3C1215-300958F040",
+"tone": 4
+},
+"burgos-ilocos-norte": {
+"key": "burgos-ilocos-norte",
+"lon": 120.64511,
+"lat": 18.50617,
+"frame": "D3C1218-401675A008",
+"tone": 4
+},
+"luzon-nueva-ecija": {
+"key": "luzon",
+"lon": 121.0,
+"lat": 16.00004,
+"frame": "D3C1218-401686A025",
+"tone": 4
+},
+"lagawe-ifugao": {
+"key": "lagawe-ifugao",
+"lon": 121.11526,
+"lat": 16.79995,
+"frame": "D3C1215-300958F017",
+"tone": 4
+},
+"quezon-nueva-vizcaya": {
+"key": "quezon-nueva-vizcaya",
+"lon": 121.26702,
+"lat": 16.50001,
+"frame": "D3C1215-300958F019",
+"tone": 4
+},
+"victoria-tarlac": {
+"key": "victoria-tarlac",
+"lon": 120.68199,
+"lat": 15.57802,
+"frame": "D3C1218-401675F026",
+"tone": 4
+},
+"bamban-south-tarlac": {
+"key": "bamban-tarlac",
+"lon": 120.56702,
+"lat": 15.27035,
+"frame": "D3C1218-401675F028",
+"tone": 4
 },
 "solana-cagayan": {
 "key": "solana-cagayan",
 "lon": 121.69102,
 "lat": 17.65303,
 "frame": "D3C1215-300958A012",
-"tone": 3
+"tone": 4
+},
+"san-manuel-pangasinan": {
+"key": "san-manuel-pangasinan",
+"lon": 120.6687,
+"lat": 16.08668,
+"frame": "D3C1218-401675A023",
+"tone": 4
+},
+"cuyapo-nueva-ecija": {
+"key": "cuyapo-nueva-ecija",
+"lon": 120.66504,
+"lat": 15.78201,
+"frame": "D3C1218-401675A025",
+"tone": 4
+},
+"conner-apayao": {
+"key": "conner-apayao",
+"lon": 121.32775,
+"lat": 17.81772,
+"frame": "D3C1215-300958F011",
+"tone": 4
+},
+"san-mateo-rizal": {
+"key": "santo-rosario-memorial-park-rizal",
+"lon": 121.13304,
+"lat": 14.69,
+"frame": "D3C1215-300958F030",
+"tone": 4
+},
+"tayug-pangasinan": {
+"key": "tayug-pangasinan",
+"lon": 120.74301,
+"lat": 16.02704,
+"frame": "D3C1218-401686A025",
+"tone": 4
+},
+"camalaniugan-cagayan": {
+"key": "camalaniugan-cagayan",
+"lon": 121.67508,
+"lat": 18.26317,
+"frame": "D3C1215-300958F008",
+"tone": 4
 },
 "20-km-south-west-of-lobo-batangas": {
 "key": "verde-island-spot",
 "lon": 121.07004,
 "lat": 13.55277,
 "frame": "D3C1215-300958F037",
-"tone": 3
+"tone": 4
+},
+"lucena-quezon": {
+"key": "tayabas-bay-spot",
+"lon": 121.59267,
+"lat": 13.91188,
+"frame": "D3C1215-300958A035",
+"tone": 4
+},
+"bayombong-nueva-vizcaya": {
+"key": "bayombong-nueva-vizcaya",
+"lon": 121.1313,
+"lat": 16.48086,
+"frame": "D3C1215-300958F019",
+"tone": 4
+},
+"pateros-metro-manila": {
+"key": "pateros-metro-manila",
+"lon": 121.06688,
+"lat": 14.55842,
+"frame": "D3C1218-401686F034",
+"tone": 4
+},
+"mangatarem-pangasinan": {
+"key": "mangatarem-pangasinan",
+"lon": 120.29172,
+"lat": 15.80866,
+"frame": "D3C1218-401675A025",
+"tone": 4
+},
+"san-manuel-tarlac": {
+"key": "san-manuel-tarlac",
+"lon": 120.60904,
+"lat": 15.79902,
+"frame": "D3C1218-401675A025",
+"tone": 4
+},
+"lubao-pampanga": {
+"key": "lubao-pampanga",
+"lon": 120.60097,
+"lat": 14.94097,
+"frame": "D3C1218-401686F032",
+"tone": 4
+},
+"hermosa-bataan": {
+"key": "hermosa-bataan",
+"lon": 120.5303,
+"lat": 14.83126,
+"frame": "D3C1218-401686A033",
+"tone": 4
+},
+"umingan-pangasinan": {
+"key": "umingan-pangasinan",
+"lon": 120.77542,
+"lat": 15.91788,
+"frame": "D3C1218-401675A024",
+"tone": 4
+},
+"bautista-pangasinan": {
+"key": "bautista-pangasinan",
+"lon": 120.49797,
+"lat": 15.78765,
+"frame": "D3C1218-401675A025",
+"tone": 4
+},
+"san-leonardo-nueva-ecija": {
+"key": "san-leonardo-nueva-ecija",
+"lon": 120.96419,
+"lat": 15.34497,
+"frame": "D3C1218-401686F029",
+"tone": 4
+},
+"dasol-pangasinan": {
+"key": "dasol-pangasinan",
+"lon": 119.883,
+"lat": 15.98999,
+"frame": "D3C1218-401666F009",
+"tone": 4
+},
+"san-quintin-abra": {
+"key": "north-tetas-de-santa-ilocos-sur",
+"lon": 120.46504,
+"lat": 17.53802,
+"frame": "D3C1218-301143F012",
+"tone": 4
+},
+"floridablanca-pampanga": {
+"key": "floridablanca-pampanga",
+"lon": 120.52786,
+"lat": 14.98779,
+"frame": "D3C1218-401675A030",
+"tone": 4
+},
+"candaba-pampanga": {
+"key": "candaba-pampanga",
+"lon": 120.81575,
+"lat": 15.10314,
+"frame": "D3C1218-401686A031",
+"tone": 4
+},
+"victoria-oriental-mindoro": {
+"key": "victoria-oriental-mindoro",
+"lon": 121.27439,
+"lat": 13.16252,
+"frame": "D3C1215-300958F039",
+"tone": 4
+},
+"tubao-la-union": {
+"key": "pugo-la-union",
+"lon": 120.43685,
+"lat": 16.33613,
+"frame": "D3C1218-401675F021",
+"tone": 4
+},
+"bangui-ilocos-norte": {
+"key": "pagudpud-ilocos-norte",
+"lon": 120.78725,
+"lat": 18.54031,
+"frame": "D3C1217-401517F001",
+"tone": 4
+},
+"pozorrubio-pangasinan": {
+"key": "pozorrubio-pangasinan",
+"lon": 120.54404,
+"lat": 16.11103,
+"frame": "D3C1218-401675A023",
+"tone": 4
+},
+"luba-abra": {
+"key": "luba-abra",
+"lon": 120.71756,
+"lat": 17.31824,
+"frame": "D3C1217-100119A009",
+"tone": 4
+},
+"cabiao-nueva-ecija": {
+"key": "cabiao-nueva-ecija",
+"lon": 120.85501,
+"lat": 15.24899,
+"frame": "D3C1218-401686A030",
+"tone": 4
+},
+"mabalacat-city-pampanga": {
+"key": "parade-grounds-pampanga",
+"lon": 120.52179,
+"lat": 15.19903,
+"frame": "D3C1218-401675F028",
+"tone": 4
+},
+"san-narciso-zambales": {
+"key": "san-narciso-zambales",
+"lon": 120.10582,
+"lat": 15.02879,
+"frame": "D3C1218-401675A030",
+"tone": 4
+},
+"baguio-benguet": {
+"key": "mount-mirador-benguet",
+"lon": 120.583,
+"lat": 16.41698,
+"frame": "D3C1217-401517F015",
+"tone": 4
+},
+"bagong-silangan-metro-manila": {
+"key": "montalban-memorial-park",
+"lon": 121.14688,
+"lat": 14.74388,
+"frame": "D3C1218-401686A033",
+"tone": 4
+},
+"gabaldon-nueva-ecija": {
+"key": "gabaldon-nueva-ecija",
+"lon": 121.33158,
+"lat": 15.44834,
+"frame": "D3C1218-401686F028",
+"tone": 4
 }
 }

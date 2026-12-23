@@ -15,7 +15,11 @@ from pathlib import Path
 import check
 import fetch_open
 import numpy as np
+import register
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "atlas"))
+import tone as atlas_tone
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -26,6 +30,7 @@ SOURCES = {
     "san_roque": "https://en.wikipedia.org/wiki/San_Roque_Dam_(Philippines)",
 }
 LIMIT = 250_000
+DARK_LAND = 60  # median grey of the ground below this is too dark to read
 
 
 def tone(img):
@@ -36,6 +41,18 @@ def tone(img):
     z = np.clip((a - lo) / (hi - lo), 0, 1)
     z = 0.8 * z + 0.2 * z * z * (3 - 2 * z)
     return Image.fromarray((6 + z * 242).astype("u1"))
+
+
+def readable(cut, spot, lon, lat):
+    """Tone a cut, and use the atlas tone step for one whose ground comes out too dark."""
+    t, _, _ = fetch_open.grid(spot)
+    x, y = register.transform("EPSG:4326", fetch_open.CONFIG["crs"], [lon], [lat])
+    x0, y0 = round((x[0] - t.c) / 10 - 600), round((t.f - y[0]) / 10 - 450)
+    path = next(p for p in (fetch_open.OUT / spot["id"] / f"{v}.png" for v in ("1990", "2001")) if p.exists())
+    ref = np.asarray(Image.open(path).convert("RGB").crop((x0, y0, x0 + 1200, y0 + 900)))
+    plain = tone(Image.fromarray(cut))
+    ground = atlas_tone.ground_mask(cut, ref)
+    return plain if np.median(np.asarray(plain)[ground]) >= DARK_LAND else atlas_tone.tone(cut, ref)
 
 
 def webp(img):
@@ -69,10 +86,15 @@ def main():
         }
         if spot in SOURCES:
             scene["source"] = SOURCES[spot]
-        data = webp(tone(Image.open(WORK / "cut" / f"{spot}.png")))
-        (GAME / "scenes" / f"{scene['id']}.webp").write_bytes(data)
         centre = {"id": spot, "lon": cands[spot]["lon"], "lat": cands[spot]["lat"]}
-        got = check.measure(np.asarray(Image.open(io.BytesIO(data)).convert("L")), centre, fit["lon"], fit["lat"])
+        cut = np.asarray(Image.open(WORK / "cut" / f"{spot}.png"))
+        # The lighter tone step must not change what the check sees. Where it does, the plain one stays.
+        for picture in (readable(cut, centre, fit["lon"], fit["lat"]), tone(Image.fromarray(cut))):
+            data = webp(picture)
+            got = check.measure(np.asarray(Image.open(io.BytesIO(data)).convert("L")), centre, fit["lon"], fit["lat"])
+            if check.passes(got):
+                break
+        (GAME / "scenes" / f"{scene['id']}.webp").write_bytes(data)
         scene["offset_m"], scene["blocks"] = got["offset_m"], got["blocks"]
         if not check.passes(got):
             failed.append(f"{scene['id']} {spot} blocks={got['blocks']} offset={got['offset_m']}")

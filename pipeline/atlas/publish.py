@@ -30,6 +30,11 @@ from PIL import Image, ImageDraw
 
 MIN_CLEAR = 0.85
 BUDGET = 112_000_000
+SHORT = {
+    "Bongo Island in the Moro Gulf": "Bongo Island",
+    "Agos River mouth at Infanta": "Agos River mouth",
+    "Malanut Bay near Quezon": "Malanut Bay",
+}
 # The median land colour (red, green, blue over their mean) of the first 75 places.
 LAND_COLOUR = np.array([0.95, 1.19, 0.86])
 CANDIDATES = {}
@@ -105,6 +110,7 @@ def unfit(cid, row, skip):
     ground = tone.ground_mask(cut, ref)
     spread = float(np.percentile(out[ground], 90) - np.percentile(out[ground], 10))
     detail = tone.detail(cut, ref)
+    got["detail"] = round(detail, 2)
     # A person who kept the pair outranks the measure.
     graded = f"{cid} {got['frame']} {got['lon']}" in graded_keep()
     if not graded and detail < screen.MIN_DETAIL and spread < screen.MIN_SPREAD:
@@ -113,13 +119,21 @@ def unfit(cid, row, skip):
 
 
 def drop_overlaps(shown):
-    """Keep the earlier of two places that overlap too much. Parallel workers can accept both.
+    """Keep the better of two places that overlap too much: a kept grade first, then the clearer photo.
 
     Only places that have their recent picture compete, so a loser never leaves a hole.
     """
     centres = [common.metres(s["lon"], s["lat"]) for s in common.game_scenes()]
     kept = []
-    for cid, row in sorted(shown, key=lambda kv: (kv[1].get("order", 1e9), kv[0])):
+    graded = graded_keep()
+
+    def worth(entry):
+        cid, row = entry
+        got = row["accepted"]
+        kept_by_eye = f"{cid} {got['frame']} {got['lon']}" in graded
+        return (not kept_by_eye, (got.get("cloud") or 0) - (got.get("detail") or 0) / 50, cid)
+
+    for cid, row in sorted(shown, key=worth):
         centre = common.metres(row["accepted"]["lon"], row["accepted"]["lat"])
         if common.crowded(centre, centres):
             row["reasons"].append("overlaps an accepted place")
@@ -163,6 +177,10 @@ def balance(picture, ref):
     spread = np.sqrt(np.maximum(cv2.blur(spread * spread, (7, 7)) - cv2.blur(spread, (7, 7)) ** 2, 0))
     water = cv2.resize((spread < 3).astype("f4"), (a.shape[1], a.shape[0]))
     out[..., 0] -= water * np.maximum(out[..., 0] - out[..., 1], 0)
+    # Violet is more blue than red, and more red than green. No ground looks like that.
+    red, green, blue = out[..., 0], out[..., 1], out[..., 2]
+    violet = cv2.GaussianBlur(((blue > red + 8) & (red > green - 4)).astype("f4"), (0, 0), 2)
+    out[..., 0] = red - violet * np.maximum(red - (green - 0.3 * np.maximum(blue - green, 0)), 0)
     return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
 
 
@@ -186,12 +204,25 @@ def refuse(cid, row, folder):
     print("shifted", cid, dx, dy, flush=True)
 
 
+def game_name(entry, scene, label):
+    """Use the scene's own place name where the town table only gives a distance."""
+    if " km " not in label and scene["id"] != "g017":
+        return None
+    name = "San Roque Dam" if scene["id"] == "g017" else SHORT.get(scene["place"], scene["place"])
+    return name, scene["province"], scene["town"]
+
+
 def names(entries, spots):
     """Give each entry its name, a direction or number where two share one, and a slug."""
     ids, used = set(), set()
     for e in entries:
         centre = common.metres(e["lon"], e["lat"])
         town, province = common.label(spots, centre)
+        own = None
+        if scene := e.get("scene"):
+            own = game_name(e, scene, town)
+        if own:
+            town, province = own[0], own[1]
         name, n = town, 1
         at = next((a for r, a in spots if r[0] == town and r[1] in (province, "")), None)
         if f"{name}|{province}" in used and at:
@@ -205,7 +236,10 @@ def names(entries, spots):
             n += 1
             cid = f"{base}-{n}"
         ids.add(cid)
-        e.update(id=cid, name=name, province=province, also=common.also(spots, centre, town))
+        also = common.also(spots, centre, town)
+        if own and own[2] != name and own[2] not in {a["name"] for a in also}:
+            also = sorted([*also, {"name": own[2], "province": province}], key=lambda a: a["name"])
+        e.update(id=cid, name=name, province=province, also=also)
 
 
 def graded_keep():
@@ -279,8 +313,9 @@ def main():
 
     shown = drop_overlaps([(cid, row) for cid, row in accepted if "accepted" in row and not stale(cid, row)])
     spots = common.placed(common.places())
+    checked = {s["id"]: s for s in json.loads((common.ROOT / "data" / "game" / "scenes.json").read_text())}
     game = {s["id"]: s for s in common.game_scenes()}
-    entries = [{"key": k, "lon": s["lon"], "lat": s["lat"]} for k, s in game.items()]
+    entries = [{"key": k, "lon": s["lon"], "lat": s["lat"], "scene": checked[k]} for k, s in game.items()]
     entries += [{"key": cid, "lon": r["accepted"]["lon"], "lat": r["accepted"]["lat"]} for cid, r in shown]
     names(entries, spots)
 
@@ -309,6 +344,8 @@ def main():
         if gate.judge(common.ROOT / "app" / "public" / "game" / "scenes" / f"{s['id']}.webp",
                       common.ROOT / "app" / "public" / "game" / "today" / f"{s['id']}.webp") != "same":  # fmt: skip
             unclear.append(f"game {key}")
+    seen_by_eye = json.loads((DATA / "seen.json").read_text()) if (DATA / "seen.json").exists() else {}
+    unclear = [u for u in unclear if u not in seen_by_eye]
     (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
     print("for a person to look at, no clear match:", len(unclear), flush=True)
     (DATA / "drawn.json").write_text(json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n")
@@ -341,7 +378,6 @@ def main():
                 then=f"/atlas/{e['id']}/then.webp", now=f"/atlas/{e['id']}/now.webp", today=state[e["key"]]["today"],
             )  # fmt: skip
         index.append(row)
-    checked = {s["id"]: s for s in json.loads((common.ROOT / "data" / "game" / "scenes.json").read_text())}
     for row in index:
         if "game" in row:
             row.update(offset_m=checked[row["game"]]["offset_m"], blocks=checked[row["game"]]["blocks"])

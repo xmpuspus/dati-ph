@@ -10,6 +10,7 @@ import numpy as np
 # measure matches about a quarter of the picture under cloud.
 MAX_CLOUD = 0.17
 MIN_LAND = 0.15
+RIM = 20
 # A photo is too hazy when the shapes on its ground hardly stand above the grain,
 # and the grey levels of the ground stay close together even after the new tone.
 # The limit comes from pairs that a checker graded. Other hazy ones are in data/atlas/skip.json.
@@ -38,8 +39,11 @@ def film_margin(raw):
     if textured.any():
         first = int(textured.argmax())
         last = raw.shape[1] - int(textured[::-1].argmax())
-        mask[:, : min(first, 1500)] = 1
-        mask[:, max(last, raw.shape[1] - 1500) :] = 1
+        # The film's faint rim runs a few columns into the picture.
+        if first:
+            mask[:, : min(first + RIM, 1500)] = 1
+        if last < raw.shape[1]:
+            mask[:, max(last - RIM, raw.shape[1] - 1500) :] = 1
     return mask
 
 

@@ -20,8 +20,8 @@
   "why": "taken out by eye: haze"
  },
  "minalin-pampanga": {
-  "frame": "D3C1215-300958A029",
-  "why": "taken out by eye: too soft to match by eye"
+  "frame": "D3C1215-300958F029",
+  "why": "taken out by eye: old photo is soft, only one straight channel matches by eye"
  },
  "mount-cabaun-rizal": {
   "frame": "D3C1218-401686F032",
@@ -82,5 +82,53 @@
  "san-ildefonso-bulacan": {
   "frame": "D3C1215-300958F028",
   "why": "taken out by eye: soft fields and cloud, with nothing to match"
+ },
+ "barobo-surigao-del-sur": {
+  "frame": "D3C1217-401890A002",
+  "why": "taken out by eye: haze over the left half and the town, only the shore shows, today's sea is violet"
+ },
+ "cagayan-north-international-airport-cagayan": {
+  "frame": "D3C1215-300958F008",
+  "why": "taken out by eye: old photo is too blurred, only a faint road matches"
+ },
+ "dinalupihan-bataan": {
+  "frame": "D3C1218-401675A031",
+  "why": "taken out by eye: old photo is soft with cloud and cloud shadows, a visitor cannot find the town or match a river"
+ },
+ "dona-remedios-trinidad-bulacan": {
+  "frame": "D3C1218-401686F031",
+  "why": "taken out by eye: old photo is flat grey with a tone step, no landmark shows"
+ },
+ "lamut-ifugao": {
+  "frame": "D3C1215-300958F018",
+  "why": "taken out by eye: cloud over the town and the main river, only the right edge shows"
+ },
+ "magalang-pampanga": {
+  "frame": "D3C1218-401686F030",
+  "why": "taken out by eye: only fields and faint lines show, a visitor cannot match a river, road or town"
+ },
+ "dagupan-spot": {
+  "frame": "D3C1217-401517F017",
+  "why": "taken out by eye: haze over most of the photo and the town"
+ },
+ "sablayan-occidental-mindoro": {
+  "frame": "D3C1218-401686A046",
+  "why": "taken out by eye: haze over the left half hides the town and most of the shore"
+ },
+ "salcedo-ilocos-sur": {
+  "frame": "D3C1217-401517F010",
+  "why": "taken out by eye: haze over most of the photo, only the main river shows"
+ },
+ "dongon-island-occidental-mindoro": {
+  "frame": "D3C1215-300958A045",
+  "why": "taken out by eye: more than 70 percent open sea, cloud over the land at the bottom"
+ },
+ "sigaboy-island-davao-oriental": {
+  "frame": "D3C1217-401890A014",
+  "why": "taken out by eye: about 60 percent open sea, cloud over much of the land"
+ },
+ "villaviciosa-abra": {
+  "frame": "D3C1217-100119F008",
+  "why": "taken out by eye: only ravine texture shows, no river, shore or road to match, cloud at both sides"
  }
 }
