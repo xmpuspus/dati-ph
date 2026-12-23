@@ -25,9 +25,10 @@ SOFTWARE.
 
 DATA AND ALIGNED PICTURES: Creative Commons Attribution 4.0 (CC BY 4.0)
 
-- app/public/scenes/
+- app/public/scenes/ and app/public/atlas/
 - app/public/game/scenes.json, app/public/game/scenes/ and app/public/game/today/
-- data/old_photos.json and data/game/
+- app/public/og.jpg, docs/img/ and docs/demo/
+- data/old_photos.json, data/atlas/ and data/game/
 
 Attribution: "Dati, from USGS and Copernicus Sentinel pictures"
 Licence text: https://creativecommons.org/licenses/by/4.0/
@@ -39,7 +40,9 @@ UPSTREAM PICTURES, NAMES AND FONTS (not re-licensed by us):
 - Sentinel-2: contains modified Copernicus Sentinel data, 2025 and 2026.
 - app/public/game/provinces.json: Natural Earth, public domain. Modified:
   Philippines only, simplified.
-- Place names in the game: GeoNames, CC BY 4.0. https://www.geonames.org
+- Place names on the map, in the game and in data/places.json: GeoNames,
+  CC BY 4.0. https://www.geonames.org Modified: Philippines only, with one
+  position corrected.
 - B612, B612 Mono and Covered By Your Grace: SIL Open Font License 1.1, from the
   @fontsource packages.
 
