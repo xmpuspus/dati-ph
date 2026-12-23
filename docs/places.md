@@ -1,4 +1,4 @@
-# 24 places with a story, then and now
+# 25 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -313,3 +313,16 @@ The factory with a pier just north-east of the smaller power station is not new.
 The spy photo sits about 30 metres from a picture of 26 December 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Philippine Center for Investigative Journalism, September 2025](https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/), [Philippine Star, September 2016](https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/).
+
+## The river at Kabacan left a wide loop
+
+<table>
+<tr><th width="50%">Kabacan, 9 March 2003</th><th width="50%">Kabacan, 31 March 2026</th></tr>
+<tr><td><img src="../app/public/scenes/kabacan/2001.webp" alt="Kabacan from space on 9 March 2003"></td><td><img src="../app/public/scenes/kabacan/now.webp" alt="Kabacan from space on 31 March 2026"></td></tr>
+</table>
+
+The pictures do not show why the river moved, and we found no source that says. The 1982 photo does not show the loop well. Brown water is muddy. The grey patches in the river today are bars of sand or mud.
+
+The spy photo sits about 14 metres from a picture of 9 March 2003. About 30% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Wikipedia, Rio Grande de Mindanao](https://en.wikipedia.org/wiki/Rio_Grande_de_Mindanao).

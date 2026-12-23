@@ -548,5 +548,25 @@
       { "name": "Philippine Center for Investigative Journalism, September 2025", "url": "https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/" },
       { "name": "Philippine Star, September 2016", "url": "https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/" }
     ]
+  },
+  {
+    "id": "kabacan",
+    "title": "The river at Kabacan left a wide loop",
+    "lead": "In March 2003, the river swung west in a wide loop here. Today fields cover the loop, and the river takes a short cut past it.",
+    "body": [
+      "The Kabacan River joins the Pulangi River here, and together they become the Rio Grande de Mindanao. Pick 1989 to see the same loop 13 years earlier.",
+      "We followed the middle of the river from the bridge to the end of the loop. That stretch was about 3.9 kilometres long in 2003 and is about 1.1 in 2026.",
+      "The change came before November 2017. In a picture from that month, the river had already left the loop, and fields covered most of it."
+    ],
+    "limits": "The pictures do not show why the river moved, and we found no source that says. The 1982 photo does not show the loop well. Brown water is muddy. The grey patches in the river today are bars of sand or mud.",
+    "left": "2001",
+    "marks": [
+      { "x": 538, "y": 322, "side": "then", "on": "2001", "label": "River loop in 2003" },
+      { "x": 538, "y": 322, "side": "now", "label": "Fields today" },
+      { "x": 640, "y": 487, "side": "now", "label": "River today" }
+    ],
+    "sources": [
+      { "name": "Wikipedia, Rio Grande de Mindanao", "url": "https://en.wikipedia.org/wiki/Rio_Grande_de_Mindanao" }
+    ]
   }
 ]
