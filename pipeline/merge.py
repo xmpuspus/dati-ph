@@ -182,7 +182,7 @@ def main():
                 "satellite": "KH-9 HEXAGON",
                 "source": "spy",
                 "photos": [r["frame"] for r in used],
-                "native_m": 10,
+                "native_m": used[0].get("detail_m", 10),
             }
         ]
         for row in json.loads((ROOT / "data" / "open" / pid / "scenes.json").read_text()):

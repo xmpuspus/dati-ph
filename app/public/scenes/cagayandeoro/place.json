@@ -1,0 +1,92 @@
+{
+ "id": "cagayandeoro",
+ "name": "Cagayan de Oro",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   124.56667,
+   8.54274
+  ],
+  [
+   124.7338,
+   8.54203
+  ],
+  [
+   124.73324,
+   8.41726
+  ],
+  [
+   124.56616,
+   8.41796
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1982-11-01",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1217-401890A003",
+    "D3C1217-401890A004"
+   ],
+   "native_m": 13
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_113054_19890512_02_T1"
+   ],
+   "date": "1989-05-12",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_113054_19930819_02_T1"
+   ],
+   "date": "1993-08-19",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_113054_20021226_02_T1"
+   ],
+   "date": "2002-12-26",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2B_51PXK_20260425_1_L2A"
+   ],
+   "date": "2026-04-25",
+   "satellite": "sentinel-2b",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 549,
+  "median_m": 22,
+  "p80_m": 36,
+  "wide_median_m": 22,
+  "near_share": 0.72
+ },
+ "story": false
+}

@@ -27,6 +27,10 @@ MARGIN = 700  # extra pixels around the box, because the corners are off by up t
 FRAME_ROWS = 1840  # the rows below this hold the film edge and its label
 MIN_MATCHES = 100
 TILE = 725  # the scanner joined its tiles after this many columns
+WIDE_DEG = 2  # a strip wider than this needs the model of the swinging camera
+SWING = np.radians(30)  # half the swing across one wide strip
+SQUEEZE = 1.36  # the film holds less ground top to bottom than the corners say
+STARTS_KM = ((0, 0), (6, 0), (-6, 0), (0, 5), (0, -5), (6, 5), (-6, -5), (6, -5), (-6, 5))  # east and south
 
 
 def film(frame):
@@ -159,6 +163,35 @@ def rough_map(frame, place, size):
     return cv2.getPerspectiveTransform(dst, src), (gw + 2 * MARGIN, gh + 2 * MARGIN)
 
 
+def swing_map(frame, place, size, start=(0, 0)):
+    """Map each pixel of the wide grid to a rough photo pixel, for a strip wider than WIDE_DEG.
+
+    The camera swung across such a strip, so the ground is squeezed toward both ends.
+    pipeline/game/align.py fitted the two numbers of this model.
+    """
+    w, h = size
+    t, gw, gh = grid(place)
+    t = t @ t.translation(start[0] * 1000 / t.a, start[1] * 1000 / t.a)
+    c = corners(frame)
+    step = 40
+    out_w, out_h = gw + 2 * MARGIN, gh + 2 * MARGIN
+    gx, gy = np.meshgrid(np.arange(0, out_w + step, step), np.arange(0, out_h + step, step))
+    lonlat = transform(CONFIG["crs"], "EPSG:4326", (t.c + (gx - MARGIN) * t.a).ravel(), (t.f + (gy - MARGIN) * t.e).ravel())
+    goal = np.stack(lonlat, -1).reshape(*gx.shape, 2)
+    u, v = np.full(gx.shape, 0.5), np.full(gx.shape, 0.5)
+    for _ in range(8):  # Newton steps, because bilinear() has no simple inverse
+        here = bilinear(c, u, v)
+        du, dv = (bilinear(c, u + 1e-4, v) - here) / 1e-4, (bilinear(c, u, v + 1e-4) - here) / 1e-4
+        off = goal - here
+        det = du[..., 0] * dv[..., 1] - dv[..., 0] * du[..., 1]
+        u = u + (dv[..., 1] * off[..., 0] - dv[..., 0] * off[..., 1]) / det
+        v = v + (du[..., 0] * off[..., 1] - du[..., 1] * off[..., 0]) / det
+    theta = np.arctan((2 * u - 1) * np.tan(SWING))
+    sx, sy = (theta / SWING + 1) / 2 * w, (0.5 + (v - 0.5) * SQUEEZE * np.cos(theta)) * h
+    ix, iy = np.meshgrid(np.arange(out_w, dtype="f4") / step, np.arange(out_h, dtype="f4") / step)
+    return tuple(cv2.remap(m.astype("f4"), ix, iy, cv2.INTER_LINEAR) for m in (sx, sy))
+
+
 def flatten(a, sigma):
     """Remove slow brightness change so that patches compare by texture."""
     a = a.astype("f4")
@@ -268,9 +301,27 @@ def run(place, frame):
 
 
 def line_up(place, frame):
-    photo = load_photo(frame)
-    h, size = rough_map(frame, place, (photo.shape[1], photo.shape[0]))
-    wide = cv2.warpPerspective(photo, h, size, flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP)
+    """Fit a strip. The corners of a wide strip can be off by more than the search reaches, so try more starts."""
+    swung = np.ptp(corners(frame)[:, 0]) > WIDE_DEG
+    for start in STARTS_KM if swung else STARTS_KM[:1]:
+        report = line_up_from(place, frame, swung, start)
+        if report["ok"]:
+            break
+    return report
+
+
+def line_up_from(place, frame, swung, start):
+    left, right = 0, None
+    if swung:
+        photo = np.clip(clean(film(frame)), 0, 255).astype("u1")
+        mx, my = swing_map(frame, place, (photo.shape[1], photo.shape[0]), start)
+        # OpenCV cannot read a picture with more than 32,767 columns, so cut out the part that counts.
+        left, right = max(0, int(mx.min()) - 60), int(mx.max()) + 60
+        wide = cv2.remap(photo[:, left:right], mx - left, my, cv2.INTER_LINEAR)
+    else:
+        photo = load_photo(frame)
+        h, size = rough_map(frame, place, (photo.shape[1], photo.shape[0]))
+        wide = cv2.warpPerspective(photo, h, size, flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP)
     best = None
     for period in REFERENCES:
         ref = np.asarray(Image.open(ROOT / "data" / "open" / place["id"] / f"{period}.png").convert("L"))
@@ -307,10 +358,14 @@ def line_up(place, frame):
     gw, gh = CONFIG["width"], CONFIG["height"]
     yy, xx = np.mgrid[0:gh, 0:gw]
     pos = terms(xx, yy, 3) @ k
-    one = np.concatenate([pos, np.ones((*pos.shape[:2], 1))], -1) @ h.T
-    sx, sy = (one[..., 0] / one[..., 2]).astype("f4"), (one[..., 1] / one[..., 2]).astype("f4")
+    if swung:
+        px, py = pos[..., 0].astype("f4"), pos[..., 1].astype("f4")
+        sx, sy = (cv2.remap(m, px, py, cv2.INTER_LINEAR, borderValue=-1) for m in (mx, my))
+    else:
+        one = np.concatenate([pos, np.ones((*pos.shape[:2], 1))], -1) @ h.T
+        sx, sy = (one[..., 0] / one[..., 2]).astype("f4"), (one[..., 1] / one[..., 2]).astype("f4")
     show = clean(film(frame))
-    out = cv2.remap(show, sx, sy, cv2.INTER_CUBIC, borderValue=0)
+    out = cv2.remap(show[:, left:right], sx - left, sy, cv2.INTER_CUBIC, borderValue=0)
     first, last = film_rows(show)
     seen = (sx > 2) & (sy > first) & (sx < show.shape[1] - 3) & (sy < last)
     folder = ALIGNED / place["id"]
@@ -331,6 +386,9 @@ def line_up(place, frame):
         "picture_covered": round(float(seen.mean()), 3),
         "area_near_a_match": round(float((near_match[seen] > 0).mean()), 3) if seen.any() else 0,
     }
+    if swung:
+        x, y = transform("EPSG:4326", CONFIG["crs"], *corners(frame)[:2].T)
+        report["detail_m"] = round(float(np.hypot(x[1] - x[0], y[1] - y[0])) / show.shape[1])
     (folder / f"{frame}.json").write_text(json.dumps(report, indent=1) + "\n")
     return report
 

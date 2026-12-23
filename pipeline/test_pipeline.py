@@ -237,6 +237,47 @@ def test_a_failed_fit_removes_the_earlier_one(tmp_path, monkeypatch):
     assert not any(f.exists() for f in old)
 
 
+def swung_film(place, corners, shape, scene, east):
+    """Shoot made-up ground as the swinging camera does, some pixels away from where the corners say."""
+    h, w = shape
+    t, _, _ = fetch_open.grid(place)
+    x, y = np.meshgrid(np.arange(w), np.arange(h))
+    theta = (2 * x / w - 1) * np.radians(30)
+    u = (np.tan(theta) / np.tan(np.radians(30)) + 1) / 2
+    v = 0.5 + (y / h - 0.5) / (1.36 * np.cos(theta))
+    lonlat = register.bilinear(np.array(corners, "f8"), u[::8, ::8], v[::8, ::8])
+    e, n = register.transform("EPSG:4326", CONFIG["crs"], lonlat[..., 0].ravel(), lonlat[..., 1].ravel())
+    small = u[::8, ::8].shape
+    col = ((np.array(e) - t.c) / t.a).reshape(small).astype("f4") + register.MARGIN + east
+    row = ((np.array(n) - t.f) / t.e).reshape(small).astype("f4") + register.MARGIN + 60
+    at = [cv2.warpAffine(a, np.array([[8, 0, 0], [0, 8, 0]], "f4"), (w, h), borderMode=cv2.BORDER_REPLICATE) for a in (col, row)]
+    return cv2.remap(scene, *at, cv2.INTER_LINEAR, borderValue=120).astype("f4")
+
+
+@pytest.mark.parametrize("east", [150, -800])
+def test_a_wide_strip_lines_up_through_the_swing_of_the_camera(tmp_path, monkeypatch, east):
+    monkeypatch.setitem(CONFIG, "width", 1000)
+    monkeypatch.setitem(CONFIG, "height", 760)
+    place = {"id": "far", "lon": 125.9, "lat": 7.0}
+    corners = [[124.0, 7.25], [126.6, 7.05], [126.58, 6.8], [123.98, 7.0]]
+    scene = ground(760 + 2 * register.MARGIN, 1000 + 2 * register.MARGIN, 12).astype("f4")
+    film = swung_film(place, corners, (1840, 14000), scene, east)
+    monkeypatch.setattr(register, "film", lambda frame: film.copy())
+    monkeypatch.setattr(register, "corners", lambda frame: np.array(corners, "f8"))
+    monkeypatch.setattr(register, "ROOT", tmp_path)
+    monkeypatch.setattr(register, "ALIGNED", tmp_path / "aligned")
+    (tmp_path / "data" / "open" / "far").mkdir(parents=True)
+    truth = scene[register.MARGIN : register.MARGIN + 760, register.MARGIN : register.MARGIN + 1000]
+    for name in register.REFERENCES:
+        Image.fromarray(truth.astype("u1")).save(tmp_path / "data" / "open" / "far" / f"{name}.png")
+    report = register.line_up(place, "W1")
+    assert report["ok"]
+    assert report["detail_m"] == 21, "288 km on 14,000 columns"
+    img, seen = register.load_strip(tmp_path / "aligned" / "far", "W1")
+    assert seen.mean() > 0.95
+    assert np.corrcoef(img[seen], truth[seen])[0, 1] > 0.95
+
+
 def test_the_batch_reports_a_failed_strip(monkeypatch):
     monkeypatch.setattr(align_all, "one", lambda job: (job[1] != "D3C1215-300958A035", "line"))
     monkeypatch.setattr("sys.argv", ["align_all.py", "taal"])

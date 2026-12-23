@@ -1,0 +1,92 @@
+{
+ "id": "gensan",
+ "name": "General Santos",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   125.08715,
+   6.17272
+  ],
+  [
+   125.25334,
+   6.17204
+  ],
+  [
+   125.25282,
+   6.0473
+  ],
+  [
+   125.08666,
+   6.04797
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1982-11-01",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1217-401890A018",
+    "D3C1217-401890A017"
+   ],
+   "native_m": 13
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_112056_19891231_02_T1"
+   ],
+   "date": "1989-12-31",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_112056_19941018_02_T1"
+   ],
+   "date": "1994-10-18",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_112056_20021219_02_T1"
+   ],
+   "date": "2002-12-19",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2A_51NYG_20261208_1_L2A"
+   ],
+   "date": "2026-12-08",
+   "satellite": "sentinel-2a",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 61,
+  "median_m": 10,
+  "p80_m": 14,
+  "wide_median_m": 10,
+  "near_share": 0.48
+ },
+ "story": false
+}
