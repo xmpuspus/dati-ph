@@ -222,5 +222,29 @@
     "sources": [
       { "name": "JICA study of the rivers west of Pinatubo", "url": "https://openjicareport.jica.go.jp/pdf/11734571_02.pdf" }
     ]
+  },
+  {
+    "id": "kawit",
+    "title": "Factories replaced fields on the Cavite coast",
+    "lead": "In March 1988, open land and a few new roads lay here. Today large factory roofs cover that ground, and houses fill many of the fields around it.",
+    "body": [
+      "This is the Cavite Economic Zone, which makes goods for export. It had 65 companies in 1991 and 242 in June 2003.",
+      "We drew a line around the main block in each picture. With its roads and yards, it covered about 1.1 square kilometres in 1993, 2.7 in 2001 and 3.4 in 2026.",
+      "Pick 2001 to see a bare platform of new land in the water to the north-east. The buildings on it today housed online gambling companies, until the government closed the site in December 2024."
+    ],
+    "limits": "The 1979 spy photo has clouds, and its pale fields can look like roofs. The squares in the bay are ponds or pens, not new land.",
+    "left": "1990",
+    "marks": [
+      { "x": 565, "y": 1025, "side": "then", "on": "1990", "label": "New roads in 1988" },
+      { "x": 1130, "y": 410, "side": "then", "on": "1990", "label": "Shallow water in 1988" },
+      { "x": 565, "y": 1025, "side": "now", "label": "Factory roofs" },
+      { "x": 1130, "y": 410, "side": "now", "label": "Buildings on new land" }
+    ],
+    "sources": [
+      { "name": "JICA report on the Cavite export zone", "url": "https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2004/pdf/2-24_full.pdf" },
+      { "name": "Manila Bulletin, December 2024", "url": "https://mb.com.ph/2024/12/17/government-shuts-down-biggest-pogo-hub" },
+      { "name": "Wikipedia, Cavite Economic Zone (position)", "url": "https://en.wikipedia.org/wiki/Cavite_Economic_Zone" },
+      { "name": "Wikipedia, Island Cove (position)", "url": "https://en.wikipedia.org/wiki/Island_Cove_(Cavite)" }
+    ]
   }
 ]

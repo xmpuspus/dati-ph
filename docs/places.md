@@ -1,4 +1,4 @@
-# 10 places with a story, then and now
+# 11 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -131,3 +131,16 @@ The pictures do not show how thick the mud is. Hills look brown in dry months an
 The spy photo sits about 28 metres from a picture of 5 October 2000. About 81% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA study of the rivers west of Pinatubo](https://openjicareport.jica.go.jp/pdf/11734571_02.pdf).
+
+## Factories replaced fields on the Cavite coast
+
+<table>
+<tr><th width="50%">Cavite City to Bacoor, 3 March 1988</th><th width="50%">Cavite City to Bacoor, 19 March 2026</th></tr>
+<tr><td><img src="../app/public/scenes/kawit/1990.webp" alt="Cavite City to Bacoor from space on 3 March 1988"></td><td><img src="../app/public/scenes/kawit/now.webp" alt="Cavite City to Bacoor from space on 19 March 2026"></td></tr>
+</table>
+
+The 1979 spy photo has clouds, and its pale fields can look like roofs. The squares in the bay are ponds or pens, not new land.
+
+The spy photo sits about 22 metres from a picture of 26 November 2001. About 51% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA report on the Cavite export zone](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2004/pdf/2-24_full.pdf), [Manila Bulletin, December 2024](https://mb.com.ph/2024/12/17/government-shuts-down-biggest-pogo-hub), [Wikipedia, Cavite Economic Zone (position)](https://en.wikipedia.org/wiki/Cavite_Economic_Zone), [Wikipedia, Island Cove (position)](https://en.wikipedia.org/wiki/Island_Cove_(Cavite)).
