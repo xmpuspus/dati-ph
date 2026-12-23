@@ -460,5 +460,29 @@
       { "name": "JICA, loan for the river project, March 2015", "url": "https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf" },
       { "name": "Pueblo de Oro, the developer's own history", "url": "https://pueblodeoro.com/whats-new/embracing-change/" }
     ]
+  },
+  {
+    "id": "davao",
+    "title": "Davao has a longer runway and a road along its shore",
+    "lead": "In December 1989, no bridge crossed this river mouth, and the airport had a shorter runway. Today a bridge carries a new road along the shore.",
+    "body": [
+      "The bridge already crosses the river mouth in the newest picture, from June 2025. It opened to cars on 19 December 2025, together with a new part of the Davao City Coastal Road.",
+      "Pick 2000 to see the airport as a building site, with bare ground around the longer runway. We measured about 2.5 kilometres of runway in 1989 and 3.1 in 2000. The new airport opened on 2 December 2003.",
+      "The city had 849,947 people in 1990 and 1,776,949 in 2020."
+    ],
+    "limits": "The 1982 photo has bright clouds over the city, each with a black shadow. The purple-grey sea in the newest picture is light on the water.",
+    "left": "1990",
+    "marks": [
+      { "x": 893, "y": 1052, "side": "then", "on": "1990", "label": "No bridge in 1989" },
+      { "x": 1238, "y": 248, "side": "then", "on": "1990", "label": "End of the old runway" },
+      { "x": 893, "y": 1052, "side": "now", "label": "New bridge" },
+      { "x": 1195, "y": 283, "side": "now", "label": "Longer runway" },
+      { "x": 1195, "y": 283, "side": "now", "on": "2001", "label": "Runway works in 2000" }
+    ],
+    "sources": [
+      { "name": "Philippine Star, September 2006", "url": "https://www.philstar.com/business-usual/358744/davao-city-international-airport-ready-more-passengers-and-bigger-aircraft" },
+      { "name": "GMA Regional TV, December 2025", "url": "https://www.gmanetwork.com/regionaltv/news/112044/davao-city-coastal-road-segment-opens-to-public/story" },
+      { "name": "Wikipedia, Davao City census table", "url": "https://en.wikipedia.org/wiki/Davao_City" }
+    ]
   }
 ]

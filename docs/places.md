@@ -1,4 +1,4 @@
-# 20 places with a story, then and now
+# 21 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -261,3 +261,16 @@ The picture cannot tell a dike from a road, so some of the pale strips along the
 The spy photo sits about 22 metres from a picture of 26 December 2002. About 72% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA, May 2023](https://www.jica.go.jp/philippine/english/office/topics/news/230526.html), [PhilAtlas, census of Cagayan de Oro](https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html), [JICA, loan for the river project, March 2015](https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf), [Pueblo de Oro, the developer's own history](https://pueblodeoro.com/whats-new/embracing-change/).
+
+## Davao has a longer runway and a road along its shore
+
+<table>
+<tr><th width="50%">Davao City, 31 December 1989</th><th width="50%">Davao City, 14 June 2025</th></tr>
+<tr><td><img src="../app/public/scenes/davao/1990.webp" alt="Davao City from space on 31 December 1989"></td><td><img src="../app/public/scenes/davao/now.webp" alt="Davao City from space on 14 June 2025"></td></tr>
+</table>
+
+The 1982 photo has bright clouds over the city, each with a black shadow. The purple-grey sea in the newest picture is light on the water.
+
+The spy photo sits about 10 metres from a picture of 24 September 2000. About 57% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Philippine Star, September 2006](https://www.philstar.com/business-usual/358744/davao-city-international-airport-ready-more-passengers-and-bigger-aircraft), [GMA Regional TV, December 2025](https://www.gmanetwork.com/regionaltv/news/112044/davao-city-coastal-road-segment-opens-to-public/story), [Wikipedia, Davao City census table](https://en.wikipedia.org/wiki/Davao_City).
