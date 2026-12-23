@@ -1,0 +1,92 @@
+{
+ "id": "tuguegarao",
+ "name": "Tuguegarao",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   121.61285,
+   17.68178
+  ],
+  [
+   121.78631,
+   17.68292
+  ],
+  [
+   121.78714,
+   17.55821
+  ],
+  [
+   121.61381,
+   17.55707
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1984-02-21",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1218-401686F013",
+    "D3C1218-401686A013"
+   ],
+   "native_m": 10
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116048_19900715_02_T1"
+   ],
+   "date": "1990-07-15",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116048_19930520_02_T1"
+   ],
+   "date": "1993-05-20",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116048_20010323_02_T1"
+   ],
+   "date": "2001-03-23",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2C_51QUV_20260416_0_L2A"
+   ],
+   "date": "2026-04-16",
+   "satellite": "sentinel-2c",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 802,
+  "median_m": 10,
+  "p80_m": 20,
+  "wide_median_m": 10,
+  "near_share": 0.9
+ },
+ "story": false
+}
