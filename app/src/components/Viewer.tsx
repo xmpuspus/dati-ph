@@ -47,7 +47,9 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
   const holding = useRef<number | null>(null);
   const intro = useRef(0);
   const opened = useRef<string | null>(null);
+  /** The place whose photo the visitor moved or zoomed, and the place whose line the visitor moved. */
   const steered = useRef<string | null>(null);
+  const slid = useRef<string | null>(null);
   /** Which side of its ring each label had last. */
   const sides = useRef<Record<string, number>>({});
   const viewNow = useRef(view);
@@ -64,8 +66,13 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     return () => watch.disconnect();
   }, []);
 
+  // A new window size, for example a phone on its side, opens the place again unless the visitor moved something.
   useEffect(() => {
-    if (stage.w) setView((v) => clampPan(v, stage, image));
+    if (!stage.w) return;
+    if (opened.current !== introKey || steered.current === introKey) return setView((v) => clampPan(v, stage, image));
+    const home = homeView(notes.current, stage, image);
+    setView(home);
+    if (slid.current !== introKey) setSplit(restSplit(notes.current, home, stage, image));
   }, [stage, image]);
 
   // Measure each label's text once it has its font, so that the text can go where it fits.
@@ -130,6 +137,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
 
   const slide = (next: number) => {
     takeOver();
+    slid.current = introKey;
     setSplit(Math.min(1, Math.max(0, next)));
   };
 
@@ -211,16 +219,31 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
   const cut = split * 100;
   const ring = narrow ? 23 : 32;
   const rim = narrow ? 12 : 24;
-  /** Each date box stays on its own side of the line while it can. A narrow box needs more lines of text. */
-  const room = (side: number) => Math.min(narrow ? stage.w * 0.34 : 260, Math.max(104, side * stage.w - rim - 8));
-  const dates = [room(split), room(1 - split)].map((w) => ({ w, h: w < 235 ? 90 : 66 }));
+  /** Each date box stays on its own side of the line. With less room it shows only the year, and then it goes. */
+  const dateBox = (side: number) => {
+    const room = side * stage.w - rim - 8;
+    const year = narrow ? 76 : 90;
+    if (room < 104) return { w: year, h: 46, full: false, on: room >= year };
+    const w = Math.min(narrow ? stage.w * 0.34 : 260, room);
+    return { w, h: w < 235 ? 90 : 66, full: true, on: true };
+  };
+  const [before, after] = [dateBox(split), dateBox(1 - split)];
   /** The parts that a label must not cover: zoom buttons, the handle on the line, and the two date tags. */
   const controls: Rect[] = [
     { x: stage.w - rim - 44, y: stage.h - (narrow ? 38 : 44) - 88, w: 44, h: 88 },
     { x: split * stage.w - 26, y: stage.h / 2 - 26, w: 52, h: 52 },
-    { ...dates[0]!, x: rim, y: rim },
-    { ...dates[1]!, x: stage.w - rim - dates[1]!.w, y: rim },
+    ...(before.on ? [{ x: rim, y: rim, w: before.w, h: before.h }] : []),
+    ...(after.on ? [{ x: stage.w - rim - after.w, y: rim, w: after.w, h: after.h }] : []),
+    // The film strip along the bottom edge of a story picture.
+    ...(children ? [{ x: 0, y: stage.h - 26, w: stage.w, h: 26 }] : []),
   ];
+  /** A ring under a control points at nothing that a visitor can see. */
+  const covered = (p: Point) =>
+    controls.some((c) => {
+      const wide = Math.min(p.x + ring, c.x + c.w) - Math.max(p.x - ring, c.x);
+      const high = Math.min(p.y + ring, c.y + c.h) - Math.max(p.y - ring, c.y);
+      return wide > 0 && high > 0 && wide * high > 0.2 * (2 * ring) ** 2;
+    });
 
   const shot = (side: Side) => (
     // A new picture gets a new element. A reused one shows the old picture under the new date until the load ends.
@@ -242,7 +265,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     const rings = marks
       .filter((m) => m.side === side)
       .map((m) => ({ m, p: toStage(m, view, stage, image) }))
-      .map(({ m, p }) => ({ m, p, seen: p.x > from + 24 && p.x < to - 24 }));
+      .map(({ m, p }) => ({ m, p, seen: p.x > from + 24 && p.x < to - 24 && !covered(p) }));
     const taken = [...controls];
     return rings.map(({ m, p, seen }) => {
       const text = sizes[m.label];
@@ -305,11 +328,11 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
         {written("now")}
       </div>
 
-      <p className="tag left" style={{ opacity: split > 0.12 ? 1 : 0, maxWidth: dates[0]!.w }}>
-        <b>{left.label}</b> <span>{left.detail}</span>
+      <p className="tag left" style={{ opacity: before.on ? 1 : 0, maxWidth: before.w }}>
+        <b>{left.label}</b> <span hidden={!before.full}>{left.detail}</span>
       </p>
-      <p className="tag right" style={{ opacity: split < 0.88 ? 1 : 0, maxWidth: dates[1]!.w }}>
-        <b>{right.label}</b> <span>{right.detail}</span>
+      <p className="tag right" style={{ opacity: after.on ? 1 : 0, maxWidth: after.w }}>
+        <b>{right.label}</b> <span hidden={!after.full}>{right.detail}</span>
       </p>
 
       <div

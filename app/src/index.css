@@ -773,7 +773,7 @@ button:disabled {
 .finder {
   grid-area: finder;
   display: grid;
-  grid-template-rows: auto auto minmax(200px, 1fr) minmax(96px, 26%);
+  grid-template-rows: auto auto auto minmax(200px, 1fr) minmax(96px, 26%);
   gap: 12px;
   min-height: 0;
   padding: 14px 24px 16px;
@@ -782,6 +782,13 @@ button:disabled {
 .finder h1 {
   font-size: 26px;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+.finder > p {
+  margin-top: -6px;
+  color: var(--soft);
+  font-size: 13px;
 }
 
 .finder label span {
@@ -981,6 +988,23 @@ button:disabled {
   .game {
     grid-template-columns: minmax(0, 1fr) 400px;
   }
+
+  .atlas {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  /* Beside the buttons, the text gets too narrow and too tall, and it takes the room of the picture. */
+  .caption {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 20px 14px;
+  }
+
+  .caption .acts {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
 }
 
 /* Phones */
@@ -998,15 +1022,8 @@ button:disabled {
   }
 
   .caption {
-    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 14px 16px;
-  }
-
-  .caption .acts {
-    grid-column: 1;
-    grid-row: auto;
-    justify-content: flex-start;
   }
 
   .finder {
@@ -1098,16 +1115,26 @@ button:disabled {
     flex: 0 0 104px;
   }
 
+  /* The title goes above the picture, and the rest of the story goes below the years. */
   .story {
+    display: contents;
+  }
+
+  .story > * {
     order: 2;
-    overflow: visible;
-    mask-image: none;
-    padding: 8px 16px 40px;
+    margin: 0 16px 12px;
     font-size: 16px;
   }
 
   .story h1 {
-    font-size: 26px;
+    order: -1;
+    margin: 12px 16px 14px;
+    font-size: 24px;
+  }
+
+  .story > .from {
+    margin-bottom: 40px;
+    font-size: 14px;
   }
 
   .tag {

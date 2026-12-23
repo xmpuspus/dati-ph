@@ -1,11 +1,12 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { drawMap, spotToBox, type Shapes } from "../src/lib/map";
 import type { Entry } from "../src/lib/atlas";
 import { dayNumber, sceneOfDay } from "../src/lib/game";
-import type { Scene } from "../src/types";
+import type { Place, Scene } from "../src/types";
 
-const PLACES = ["pinatubo", "manila", "subic", "taal", "bulacan"];
+const PLACES = (JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[]).map((p) => p.id);
 
 function watch(page: Page): string[] {
   const bad: string[] = [];
@@ -83,17 +84,24 @@ for (const id of PLACES) {
           labels: all(".mark.on").map((m) => ({
             now: m.classList.contains("now"),
             text: m.textContent,
+            ring: box(m.querySelector("svg")!),
             ...box(m.querySelector("em")!),
           })),
           controls: all(".viewer .zoom, .line i, .tag").filter((e) => getComputedStyle(e).opacity !== "0").map(box),
+          fixed: all(".viewer .zoom, .tag, .edge").filter((e) => getComputedStyle(e).opacity !== "0").map(box),
         };
       });
+      const hidden = (a: Box, b: Box) =>
+        Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+        Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
       const cut = seen.line.x + seen.line.width / 2;
       for (const [i, l] of seen.labels.entries()) {
         const name = `${l.text} with the line at ${stop}%`;
         expect(l.x, name).toBeGreaterThanOrEqual((l.now ? cut : view.x) - 1);
         expect(l.x + l.width, name).toBeLessThanOrEqual((l.now ? view.x + view.width : cut) + 1);
         for (const c of seen.controls) expect(apart(l, c), `${name} is clear of the controls`).toBe(true);
+        for (const c of seen.fixed)
+          expect(hidden(l.ring, c) / (l.ring.width * l.ring.height), `the ring of ${name} is not covered`).toBeLessThan(0.25);
         for (const other of seen.labels.slice(i + 1)) expect(apart(l, other), `${name} and ${other.text}`).toBe(true);
       }
     }
@@ -113,6 +121,44 @@ test("Taal opens with 1990 beside today, and the spy photo is one tap away", asy
   await expect(page.locator(".tag.right b")).toHaveText("1990");
   await page.getByRole("link", { name: "Subic Bay" }).click();
   await expect(page.locator(".tag.left b")).toHaveText("1984");
+});
+
+test("the map picture keeps its height in every window size", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sets its own window size");
+  const near = (await atlas(page)).find((e) => e.game === "g017")!;
+  for (const [width, height] of [
+    [880, 700],
+    [1024, 768],
+    [1180, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/map/${near.id}`);
+    const b = (await page.locator(".look .viewer").boundingBox())!;
+    expect(b.height, `${width} by ${height}`).toBeGreaterThan(height * 0.45);
+  }
+});
+
+test("a phone shows the title above the picture", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "needs a phone screen");
+  await page.goto("/davao");
+  const title = (await page.locator("h1").boundingBox())!;
+  const picture = (await page.locator(".viewer").boundingBox())!;
+  expect(title.y + title.height).toBeLessThanOrEqual(picture.y);
+  await expect(page.locator(".viewer")).toBeInViewport({ ratio: 0.95 });
+});
+
+test("a phone that turns sideways and back keeps the opening view", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "needs a phone screen");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/davao");
+  await expect(page.locator(".developing")).toHaveCount(0);
+  const before = { at: await at(page), line: await value(page) };
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => Math.round((await at(page)).x)).toBe(Math.round(before.at.x));
+  expect(await value(page)).toBe(before.line);
 });
 
 test("a short laptop window shows the place names and the guess button without a scroll", async ({ page, isMobile }) => {
@@ -633,10 +679,14 @@ test("each date box stays on its own side of the line at rest", async ({ page })
     await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
     const edge = (await line(page).boundingBox())!;
     const cut = edge.x + edge.width / 2;
-    const old = (await page.locator(".tag.left").boundingBox())!;
-    const recent = (await page.locator(".tag.right").boundingBox())!;
-    expect(old.x + old.width, id).toBeLessThanOrEqual(cut);
-    expect(recent.x, id).toBeGreaterThanOrEqual(cut);
+    // A box without room for the year goes away.
+    const shown = async (tag: string) => {
+      const box = page.locator(`.tag.${tag}`);
+      return (await box.evaluate((e) => getComputedStyle(e).opacity)) === "1" ? (await box.boundingBox())! : null;
+    };
+    const [old, recent] = [await shown("left"), await shown("right")];
+    if (old) expect(old.x + old.width, id).toBeLessThanOrEqual(cut);
+    expect(recent!.x, id).toBeGreaterThanOrEqual(cut);
   }
 });
 

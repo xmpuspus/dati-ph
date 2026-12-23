@@ -35,7 +35,7 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 
 [All 26 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
 
-## Find your town among 220 places
+## Find your town among 300 places
 
 The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres. Most dots are on Luzon, because the archive has few clear photos of the other islands.
 

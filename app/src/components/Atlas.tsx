@@ -129,6 +129,7 @@ export function Atlas({ entries: all, shapes, places, stories, id, go }: Props) 
 
       <section className="finder" aria-label="Find a place">
         <h1>{all.length} places, then and now</h1>
+        <p>The old photos of the Visayas are blank, so the map does not show places there.</p>
         <label>
           <span>Find a town or a province</span>
           <input
