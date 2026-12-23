@@ -1,6 +1,6 @@
 # 26 places with a story, then and now
 
-Each place has its own page on the site, with more years and labels on the picture.
+Each place has its own page on the site, with more years and labels on the picture. The [table](#how-far-off-each-spy-photo-is) at the end shows how well each spy photo fits.
 
 ## Pinatubo had no crater lake before 1991
 
@@ -10,8 +10,6 @@ Each place has its own page on the site, with more years and labels on the pictu
 </table>
 
 The 1984 photo has no colour, and the bright white patches on its right side are clouds. One dot in the 1992 picture covers 30 metres, against 10 metres today.
-
-The spy photo sits about 32 metres from a picture of 3 April 2002. About 51% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [USGS Volcano Watch, 2005](https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours), [USGS, Remembering Mount Pinatubo 25 years ago](https://www.usgs.gov/news/remembering-mount-pinatubo-25-years-ago-mitigating-crisis), [NASA, Mount Pinatubo from 1992 to 2017](https://science.nasa.gov/earth/mount-pinatubo-philippines-erupted-26-years-ago).
 
@@ -24,8 +22,6 @@ Sources: [USGS Volcano Watch, 2005](https://www.usgs.gov/news/volcano-watch-moun
 
 The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.
 
-The spy photo sits about 14 metres from a picture of 26 November 2001. About 31% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Philippine Star, June 2026](https://www.philstar.com/nation/2026/06/04/2532601/pra-2-reclamation-projects-resume-soon), [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/20/manila-bay-s-fading-glory-sunsets-reclaimed-land-and-floods), [PTNI (government television), Pasay 265 project](https://ptni.gov.ph/pasay-265-project-building-a-better-tomorrow/).
 
 ## Subic Bay was a US naval base in 1984
@@ -36,8 +32,6 @@ Sources: [Philippine Star, June 2026](https://www.philstar.com/nation/2026/06/04
 </table>
 
 The bay looks pale in the 1984 photo, but it is water. One dot covers about 10 metres, so people and small boats do not show.
-
-The spy photo sits about 22 metres from a picture of 3 April 2002. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Manila Bulletin, November 2022](https://mb.com.ph/2022/11/23/sbma-celebrates-30th-anniversary-on-nov-24), [JICA report on the Subic Bay port project](https://www2.jica.go.jp/en/evaluation/pdf/2014_PH-P215_4_f.pdf), [FlightGlobal, July 1995](https://www.flightglobal.com/taking-over/15434.article).
 
@@ -50,8 +44,6 @@ Sources: [Manila Bulletin, November 2022](https://mb.com.ph/2022/11/23/sbma-cele
 
 July is a rainy month and April is a dry one, so some of the brown may be the season. The April 2002 picture looks dry too.
 
-The spy photo sits about 30 metres from a picture of 3 April 2002. About 66% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [NASA, An ash-damaged island in the Philippines](https://science.nasa.gov/earth/earth-observatory/an-ash-damaged-island-in-the-philippines-146444), [NASA, Volcano Island of Taal](https://science.nasa.gov/earth/earth-observatory/volcano-island-of-taal-85670/).
 
 ## The sea covers old fishponds on the Bulacan coast
@@ -62,8 +54,6 @@ Sources: [NASA, An ash-damaged island in the Philippines](https://science.nasa.g
 </table>
 
 The pale and dark patches on the bay in the 1984 photo are not land. Tides move the waterline from day to day, so we measured pond walls, not water. The picture does not show why the land went under.
-
-The spy photo sits about 22 metres from a picture of 3 April 2002. About 48% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Inquirer and AFP, May 2019](https://newsinfo.inquirer.net/1121449/sinking-ph-areas-slow-onset-disaster), [GMA News and Reuters, November 2019](https://www.gmanetwork.com/news/topstories/specialreports/717342/rising-seas-threaten-early-end-for-sinking-village-in-bulakan-bulacan/story/), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta).
 
@@ -76,8 +66,6 @@ Sources: [Inquirer and AFP, May 2019](https://newsinfo.inquirer.net/1121449/sink
 
 The pictures show where the lake is. They do not show how deep the water is or what lies under it.
 
-The spy photo sits about 36 metres from a picture of 18 March 2002. About 87% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [European Space Agency, Mount Pinatubo](https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines), [VERA Files, February 2019](https://verafiles.org/articles/eruption-lahar-and-resilience), [Philippine Star, September 2002](https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146), [Company profile of the mine's owner, Philippine Stock Exchange](https://edge.pse.com.ph/companyInformation/form.do?cmpy_id=68).
 
 ## San Roque Dam turned a river valley into a lake
@@ -88,8 +76,6 @@ Sources: [European Space Agency, Mount Pinatubo](https://www.esa.int/ESA_Multime
 </table>
 
 A dam lake rises and falls through the year, so its size on another day would differ. The puffy white patches in the 1984 photo are clouds, and the smooth pale strips are river beds.
-
-The spy photo sits about 36 metres from a picture of 3 April 2002. About 96% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Water Power magazine, April 2002](https://www.waterpowermagazine.com/analysis/time-is-of-the-essence/), [Statement of local groups, August 2002](https://foejapan.org/aid/jbic02/sr/statement/20020809.html), [Philippine Star, May 2003](https://philstar.com/nation/2003/05/27/207726/gma-fvr-grace-srmp-inaugurals).
 
@@ -102,8 +88,6 @@ Sources: [Water Power magazine, April 2002](https://www.waterpowermagazine.com/a
 
 The pictures show stripped ground. They do not show whether mud from it reached a river. Brown slopes are in every colour picture, and only the large pale and orange patches are new. The 1983 photo has no colour, and some of its white patches are clouds.
 
-The spy photo sits about 20 metres from a picture of 1 November 2001. About 100% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Supreme Court, G.R. No. 236269, March 2022](https://chanrobles.com/cralaw/2022marchdecisions.php?id=122), [InsiderPH, February 2026](https://insiderph.com/dmci-mining-hits-record-nickel-output-as-zambales-long-point-ramp-up), [Amnesty International, January 2025, page 40](https://www.amnesty.be/IMG/pdf/20250109_rapport_philippines_extraction-nickel.pdf).
 
 ## A wide new river channel crosses the Pampanga delta
@@ -114,8 +98,6 @@ Sources: [Supreme Court, G.R. No. 236269, March 2022](https://chanrobles.com/cra
 </table>
 
 The pictures do not show how deep the water is or where floods reach. Fields can look pale in one month and green in another, so a change of colour alone proves little.
-
-The spy photo sits about 28 metres from a picture of 3 April 2002. About 42% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Pampanga Delta project, 2005](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2005/pdf/2-14_full.pdf).
 
@@ -128,8 +110,6 @@ Sources: [JICA report on the Pampanga Delta project, 2005](https://www.jica.go.j
 
 The pictures do not show how thick the mud is. Hills look brown in dry months and green in wet ones, so their colour is not part of this change.
 
-The spy photo sits about 28 metres from a picture of 5 October 2000. About 81% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [JICA study of the rivers west of Pinatubo](https://openjicareport.jica.go.jp/pdf/11734571_02.pdf).
 
 ## Factories replaced fields on the Cavite coast
@@ -140,8 +120,6 @@ Sources: [JICA study of the rivers west of Pinatubo](https://openjicareport.jica
 </table>
 
 The 1979 spy photo has clouds, and its pale fields can look like roofs. The squares in the bay are ponds or pens, not new land.
-
-The spy photo sits about 22 metres from a picture of 26 November 2001. About 51% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Cavite export zone](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2004/pdf/2-24_full.pdf), [Manila Bulletin, December 2024](https://mb.com.ph/2024/12/17/government-shuts-down-biggest-pogo-hub), [Wikipedia, Cavite Economic Zone (position)](https://en.wikipedia.org/wiki/Cavite_Economic_Zone), [Wikipedia, Island Cove (position)](https://en.wikipedia.org/wiki/Island_Cove_(Cavite)).
 
@@ -154,8 +132,6 @@ Sources: [JICA report on the Cavite export zone](https://www.jica.go.jp/english/
 
 July is a rainy month, and the later pictures are from dry months, so part of the change from green to brown is the season. In the 1990 picture, small white blobs with a dark shadow beside them are clouds.
 
-The spy photo sits about 20 metres from a picture of 3 April 2002. About 37% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Manila Bulletin, November 2020](https://mb.com.ph/2020/11/15/laguna-technopark-celebrates-30-years), [PhilAtlas, census of Santa Rosa](https://www.philatlas.com/luzon/r04a/laguna/santa-rosa.html), [PhilAtlas, census of Calamba](https://www.philatlas.com/luzon/r04a/laguna/calamba.html), [PhilAtlas, census of Cabuyao](https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html), [OpenStreetMap, Laguna Technopark exit (position)](https://www.openstreetmap.org/node/5400127622).
 
 ## Houses spread over the fields of Dasmariñas and Imus
@@ -166,8 +142,6 @@ Sources: [Manila Bulletin, November 2020](https://mb.com.ph/2020/11/15/laguna-te
 </table>
 
 The 1984 photo is too blurred on its right side to show houses. The pictures come from different months, so shades of green mean little.
-
-The spy photo sits about 14 metres from a picture of 26 November 2001. About 76% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [PhilAtlas, census of Dasmariñas](https://www.philatlas.com/luzon/r04a/cavite/dasmarinas.html), [PhilAtlas, census of Imus](https://www.philatlas.com/luzon/r04a/cavite/imus.html), [Wikipedia, Dasmariñas](https://en.wikipedia.org/wiki/Dasmari%C3%B1as), [Wikipedia, Cavite-Laguna Expressway](https://en.wikipedia.org/wiki/Cavite%E2%80%93Laguna_Expressway).
 
@@ -180,8 +154,6 @@ Sources: [PhilAtlas, census of Dasmariñas](https://www.philatlas.com/luzon/r04a
 
 One dot in the 1990 picture covers 30 metres, so small houses do not show. The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.
 
-The spy photo sits about 14 metres from a picture of 3 April 2002. About 69% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Al Jazeera, December 2025](https://www.aljazeera.com/news/2025/12/30/a-filipino-tribe-fights-to-stay-as-a-smart-city-rises-on-a-former-us-base), [Manila Bulletin, December 2025](https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub), [Wikipedia, New Clark City](https://en.wikipedia.org/wiki/New_Clark_City), [Wikipedia, US Naval Radio Station, Tarlac](https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac).
 
 ## The Agno River left part of its old bed near Tayug
@@ -192,8 +164,6 @@ Sources: [Al Jazeera, December 2025](https://www.aljazeera.com/news/2025/12/30/a
 </table>
 
 The pictures do not show why the river changed. The older pictures are from dry months and the newest is from October, so some of the green is the season. In the upper half, the bed is still about as wide as in the 1990 picture.
-
-The spy photo sits about 10 metres from a picture of 3 April 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Agno River works](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2008/pdf/e_project19_full.pdf).
 
@@ -206,8 +176,6 @@ Sources: [JICA report on the Agno River works](https://www.jica.go.jp/english/ou
 
 The pictures do not show why the pond walls went. The 1984 photo is hazy here, so it does not show the walls. The large pale area at the top left is the site of a new airport.
 
-The spy photo sits about 21 metres from a picture of 3 April 2002. About 23% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sinking), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta), [Manila Bulletin, August 2025](https://mb.com.ph/2025/08/26/manila-garbage-now-going-to-san-mateo-as-navotas-landfill-closes), [Wikipedia, Navotas Sanitary Landfill (position)](https://en.wikipedia.org/wiki/Navotas_Sanitary_Landfill).
 
 ## Solar panels cover open ground in Nueva Ecija
@@ -218,8 +186,6 @@ Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sin
 </table>
 
 This place has no picture between 2001 and 2025, so the pictures do not show when each block went up. White patches with dark shadows in the newest picture are clouds. White blocks with sharp edges are roofs or bare ground.
-
-The spy photo sits about 14 metres from a picture of 26 November 2001. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [GMA News, October 2026](https://www.gmanetwork.com/news/topstories/nation/1006241/nueva-ecija-farmers-raise-concerns-over-land-near-mterrasolar-project/story/), [Daily Tribune, October 2026](https://tribune.net.ph/2026/10/28/farmers-associations-denounce-harassment-on-land-issue-in-gapan), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
 
@@ -232,8 +198,6 @@ Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mter
 
 The lake and the forest change colour between pictures. Season and light explain some of that, and the pictures do not show how healthy the forest is. Clouds hide parts of the 1979 photo.
 
-The spy photo sits about 20 metres from a picture of 3 April 2002. About 40% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [GMA News, July 2015](https://www.gmanetwork.com/news/topstories/metro/525906/after-16-years-reforestation-of-qc-watershed-now-90-percent-done/story), [Wikipedia, La Mesa Watershed Reservation](https://en.wikipedia.org/wiki/La_Mesa_Watershed_Reservation), [PhilAtlas, census of San Jose del Monte](https://www.philatlas.com/luzon/r03/bulacan/san-jose-del-monte.html), [PhilAtlas, census of Caloocan](https://www.philatlas.com/luzon/ncr/caloocan.html).
 
 ## A business district stands on an old stock farm in Alabang
@@ -244,8 +208,6 @@ Sources: [GMA News, July 2015](https://www.gmanetwork.com/news/topstories/metro/
 </table>
 
 The 1984 photo is hazy and has clouds over the land, so it does not show this change well. The squares on the lake in the 2003 picture are fish pens. Many are still there in the newest picture, but they are hard to see.
-
-The spy photo sits about 10 metres from a picture of 8 May 2003. About 28% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Filinvest City, About](https://filinvestcity.com/about), [Wikipedia, Filinvest City](https://en.wikipedia.org/wiki/Filinvest_City), [Wikipedia, Muntinlupa-Cavite Expressway](https://en.wikipedia.org/wiki/Muntinlupa%E2%80%93Cavite_Expressway), [PIDS study of fish pens in the lake, 2007](https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0720.pdf).
 
@@ -258,8 +220,6 @@ Sources: [Filinvest City, About](https://filinvestcity.com/about), [Wikipedia, F
 
 Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.
 
-The spy photo sits about 10 metres from a picture of 19 December 2002. About 49% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [MindaNews, July 2021](https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/), [Wikipedia, General Santos International Airport](https://en.wikipedia.org/wiki/General_Santos_International_Airport), [PhilAtlas, census of General Santos](https://www.philatlas.com/mindanao/r12/general-santos.html).
 
 ## Houses covered fields in the south-west of Cagayan de Oro
@@ -270,8 +230,6 @@ Sources: [MindaNews, July 2021](https://mindanews.com/top-stories/2021/07/after-
 </table>
 
 The picture cannot tell a dike from a road, so some of the pale strips along the river can be roads. August 1993 was a green month, and fields look brown in some of the other pictures.
-
-The spy photo sits about 22 metres from a picture of 26 December 2002. About 72% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Philippine Daily Inquirer, what went before: Sendong](https://newsinfo.inquirer.net/855191/what-went-before-tropical-storm-sendong-2), [JICA, May 2023](https://www.jica.go.jp/philippine/english/office/topics/news/230526.html), [PhilAtlas, census of Cagayan de Oro](https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html), [JICA, loan for the river project, March 2015](https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf), [Pueblo de Oro, the developer's own history](https://pueblodeoro.com/whats-new/embracing-change/).
 
@@ -284,8 +242,6 @@ Sources: [Philippine Daily Inquirer, what went before: Sendong](https://newsinfo
 
 The 1982 photo has bright clouds over the city, each with a black shadow. The purple-grey sea in the newest picture is light on the water.
 
-The spy photo sits about 10 metres from a picture of 24 September 2000. About 57% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Philippine Star, September 2006](https://www.philstar.com/business-usual/358744/davao-city-international-airport-ready-more-passengers-and-bigger-aircraft), [GMA Regional TV, December 2025](https://www.gmanetwork.com/regionaltv/news/112044/davao-city-coastal-road-segment-opens-to-public/story), [Wikipedia, Davao City census table](https://en.wikipedia.org/wiki/Davao_City).
 
 ## The Cagayan River moved its banks near Tuguegarao
@@ -296,8 +252,6 @@ Sources: [Philippine Star, September 2006](https://www.philstar.com/business-usu
 </table>
 
 A river rises and falls through the year, so we measured the banks and not the water. The smooth white ground beside the river in the 1984 photo is sand, not cloud. The speckled pale ground is land.
-
-The spy photo sits about 10 metres from a picture of 23 March 2001. About 90% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA study of the lower Cagayan River, 2002](https://openjicareport.jica.go.jp/pdf/11871183_01.pdf).
 
@@ -310,8 +264,6 @@ Sources: [JICA study of the lower Cagayan River, 2002](https://openjicareport.ji
 
 The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.
 
-The spy photo sits about 22 metres from a picture of 3 December 2002. About 46% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding), [Wikipedia, Pulangi Dam](https://en.wikipedia.org/wiki/Pulangi_Dam).
 
 ## Two coal power stations stand on old fields and open shore
@@ -322,8 +274,6 @@ Sources: [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/2/cotabato-boos
 </table>
 
 The factory with a pier just north-east of the smaller power station is not new. It is in the 1982 photo too. The river bed looks wide and pale in some pictures, and that can be low water.
-
-The spy photo sits about 30 metres from a picture of 26 December 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Philippine Center for Investigative Journalism, 2 September 2025](https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/), [Philippine Center for Investigative Journalism, 10 September 2025](https://pcij.org/2025/09/10/its-not-safe-here-anymore-life-in-a-small-philippine-coal-town/), [Philippine Star, September 2016](https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/).
 
@@ -336,6 +286,37 @@ Sources: [Philippine Center for Investigative Journalism, 2 September 2025](http
 
 The pictures do not show why the river moved, and we found no source that says. The 1982 photo does not show the loop well. Brown water is muddy. The grey patches in the river today are bars of sand or mud.
 
-The spy photo sits about 14 metres from a picture of 9 March 2003. About 30% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: [Wikipedia, Rio Grande de Mindanao](https://en.wikipedia.org/wiki/Rio_Grande_de_Mindanao).
+
+## How far off each spy photo is
+
+We compared each spy photo with a later picture that we did not use to line it up. The last column shows how much of the picture lies within 1.5 km of a spot that we measured.
+
+| Place | Spy photo | Compared with | Typical error | Near a measured spot |
+|---|---|---|---:|---:|
+| Mount Pinatubo | 20 February 1984 | 3 April 2002 | 32 m | 51% |
+| Manila Bay | 21 February 1984 | 26 November 2001 | 14 m | 31% |
+| Subic Bay | 20 February 1984 | 3 April 2002 | 22 m | 84% |
+| Taal Volcano | 11 July 1979 | 3 April 2002 | 30 m | 66% |
+| Bulacan coast | 21 February 1984 | 3 April 2002 | 22 m | 48% |
+| Mapanuepe Lake | 20 February 1984 | 18 March 2002 | 36 m | 87% |
+| San Roque Dam | 20 February 1984 | 3 April 2002 | 36 m | 96% |
+| Santa Cruz, Zambales | 13 December 1983 | 1 November 2001 | 20 m | 100% |
+| Pampanga delta | 21 February 1984 | 3 April 2002 | 28 m | 42% |
+| Botolan and the Bucao river | 20 February 1984 | 5 October 2000 | 28 m | 81% |
+| Cavite City to Bacoor | 11 July 1979 | 26 November 2001 | 22 m | 51% |
+| Santa Rosa to Calamba | 11 July 1979 | 3 April 2002 | 20 m | 37% |
+| Dasmariñas and Imus | 21 February 1984 | 26 November 2001 | 14 m | 76% |
+| New Clark City | 20 February 1984 | 3 April 2002 | 14 m | 69% |
+| Agno river at Tayug | 20 February 1984 | 3 April 2002 | 10 m | 74% |
+| Navotas and Valenzuela | 21 February 1984 | 3 April 2002 | 21 m | 23% |
+| Nueva Ecija solar farm | 21 February 1984 | 26 November 2001 | 14 m | 84% |
+| La Mesa and San Jose del Monte | 11 July 1979 | 3 April 2002 | 20 m | 40% |
+| Alabang and Laguna de Bay | 21 February 1984 | 8 May 2003 | 10 m | 28% |
+| General Santos | 1 November 1982 | 19 December 2002 | 10 m | 49% |
+| Cagayan de Oro | 1 November 1982 | 26 December 2002 | 22 m | 72% |
+| Davao City | 1 November 1982 | 24 September 2000 | 10 m | 57% |
+| Tuguegarao | 21 February 1984 | 23 March 2001 | 10 m | 90% |
+| Pulangi reservoir | 1 November 1982 | 3 December 2002 | 22 m | 46% |
+| Tagoloan and Villanueva | 1 November 1982 | 26 December 2002 | 30 m | 74% |
+| Kabacan | 1 November 1982 | 9 March 2003 | 14 m | 30% |

@@ -12,8 +12,6 @@ export function placesPage(places: Place[], stories: Story[]): string {
   const parts = stories.map((story) => {
     const place = places.find((p) => p.id === story.id)!;
     const [then, now] = [picture(place, story.left ?? "then"), picture(place, "now")];
-    const check = place.check_2001!;
-    const checked = picture(place, "2001").date;
     return `## ${story.title}
 
 <table>
@@ -23,14 +21,26 @@ export function placesPage(places: Place[], stories: Story[]): string {
 
 ${story.limits}
 
-The spy photo sits about ${check.median_m} metres from a picture of ${checked}. About ${Math.round(check.near_share * 100)}% of the picture lies within 1.5 km of a spot that we measured.
-
 Sources: ${story.sources.map((s) => `[${s.name}](${s.url})`).join(", ")}.
 `;
   });
+  const rows = stories.map((story) => {
+    const place = places.find((p) => p.id === story.id)!;
+    const { median_m, near_share } = place.check_2001!;
+    const [spy, later] = [picture(place, "then").date, picture(place, "2001").date];
+    return `| ${place.name} | ${spy} | ${later} | ${median_m} m | ${Math.round(near_share * 100)}% |`;
+  });
   return `# ${stories.length} places with a story, then and now
 
-Each place has its own page on the site, with more years and labels on the picture.
+Each place has its own page on the site, with more years and labels on the picture. The [table](#how-far-off-each-spy-photo-is) at the end shows how well each spy photo fits.
 
-${parts.join("\n")}`;
+${parts.join("\n")}
+## How far off each spy photo is
+
+We compared each spy photo with a later picture that we did not use to line it up. The last column shows how much of the picture lies within 1.5 km of a spot that we measured.
+
+| Place | Spy photo | Compared with | Typical error | Near a measured spot |
+|---|---|---|---:|---:|
+${rows.join("\n")}
+`;
 }
