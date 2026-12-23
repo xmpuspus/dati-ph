@@ -8,7 +8,11 @@
     {"id": "manila", "name": "Manila Bay", "lon": 121.0, "lat": 14.56},
     {"id": "subic", "name": "Subic Bay", "lon": 120.275, "lat": 14.825, "soft": true, "pin": {"now": "2026-11-17"}},
     {"id": "taal", "name": "Taal Volcano", "lon": 120.995, "lat": 14.04},
-    {"id": "bulacan", "name": "Bulacan coast", "lon": 120.785, "lat": 14.765, "pin": {"now": "2025-01-06"}}
+    {"id": "bulacan", "name": "Bulacan coast", "lon": 120.785, "lat": 14.765, "pin": {"now": "2025-01-06"}},
+    {"id": "mapanuepe", "name": "Mapanuepe Lake", "lon": 120.28, "lat": 14.98, "pin": {"1990": "1990-01-20", "1994": "1993-10-27", "2001": "2002-03-18", "now": "2026-10-15"}},
+    {"id": "sanroque", "name": "San Roque Dam", "lon": 120.7, "lat": 16.17, "pin": {"1990": "1990-03-25", "1994": "1996-03-25", "2001": "2002-04-03", "now": "2026-10-15"}},
+    {"id": "santacruz", "name": "Santa Cruz, Zambales", "lon": 119.98, "lat": 15.77, "pin": {"1990": "1990-01-11", "1994": "1996-03-16", "2001": "2001-11-01", "now": "2026-12-15"}},
+    {"id": "macabebe", "name": "Pampanga delta", "lon": 120.68, "lat": 14.87, "pin": {"1990": "1989-04-07", "1994": "1996-03-25", "2001": "2002-04-03", "now": "2025-01-06"}}
   ],
   "periods": [
     {"id": "1990", "source": "landsat", "from": "1987-01-01", "to": "1991-05-31"},

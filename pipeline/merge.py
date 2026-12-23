@@ -4,7 +4,10 @@ The first frame in frames.json is the main picture. The others only fill the par
 that it does not reach. The last step measures the leftover shift against the 2001
 picture, which the fit never used.
 
-Usage: merge.py [place ...]
+A place that stories.json does not hold yet gets "story": false in its place.json,
+and index.json leaves it out. When its story exists, remove that line and run --index.
+
+Usage: merge.py [place ...] or merge.py --index
 """
 
 import json
@@ -147,8 +150,18 @@ def place_box(place):
     return [[round(a, 5), round(b, 5)] for a, b in zip(lon, lat, strict=True)]
 
 
+def write_index():
+    """List the places that the site shows. A place without a story waits outside the list."""
+    files = [SITE / p["id"] / "place.json" for p in CONFIG["places"]]
+    every = [json.loads(f.read_text()) for f in files if f.exists()]
+    done = [p for p in every if p.get("story", True)]
+    (SITE / "index.json").write_text(json.dumps(done, separators=(",", ":")) + "\n")
+
+
 def main():
     want = set(sys.argv[1:])
+    if want == {"--index"}:
+        return write_index()
     for place in CONFIG["places"]:
         pid = place["id"]
         if want and pid not in want:
@@ -191,13 +204,13 @@ def main():
             "spy_cover": round(float(seen.mean()), 3),
             "check_2001": check,
         }
+        if pid not in {s["id"] for s in json.loads((SITE / "stories.json").read_text())}:
+            info["story"] = False
         (out / "place.json").write_text(json.dumps(info, indent=1) + "\n")
         Image.fromarray(pic).resize((320, 240), Image.LANCZOS).save(out / "thumb.webp", quality=74, method=6)
         sizes = {f.name: f.stat().st_size // 1000 for f in sorted(out.glob("*.webp"))}
         print(pid, "photos", len(used), "cover", info["spy_cover"], "check", check, "kB", sizes)
-    files = [SITE / p["id"] / "place.json" for p in CONFIG["places"]]
-    every = [json.loads(f.read_text()) for f in files if f.exists()]
-    (SITE / "index.json").write_text(json.dumps(every, separators=(",", ":")) + "\n")
+    write_index()
 
 
 if __name__ == "__main__":

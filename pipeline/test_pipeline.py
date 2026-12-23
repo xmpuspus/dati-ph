@@ -522,9 +522,36 @@ def test_each_place_is_complete_and_lined_up(pid):
             assert im.size == (info["width"], info["height"])
 
 
+def test_a_place_without_a_story_waits_outside_the_index(tmp_path, monkeypatch):
+    monkeypatch.setattr(merge, "SITE", tmp_path)
+    monkeypatch.setitem(CONFIG, "places", [{"id": "b"}, {"id": "a"}, {"id": "c"}, {"id": "not built"}])
+    for info in ({"id": "a"}, {"id": "b"}, {"id": "c", "story": False}):
+        (tmp_path / info["id"]).mkdir()
+        (tmp_path / info["id"] / "place.json").write_text(json.dumps(info))
+    merge.write_index()
+    assert [p["id"] for p in json.loads((tmp_path / "index.json").read_text())] == ["b", "a"]
+
+
+def with_story():
+    return [p for p in PLACES if json.loads((SCENES / p / "place.json").read_text()).get("story", True)]
+
+
+def test_the_index_lists_the_finished_places_in_order():
+    assert [p["id"] for p in json.loads((SCENES / "index.json").read_text())] == with_story()
+
+
+@pytest.mark.parametrize("pid", PLACES)
+def test_each_picture_has_the_pinned_date(pid):
+    pin = next(p for p in CONFIG["places"] if p["id"] == pid).get("pin", {})
+    stops = json.loads((SCENES / pid / "place.json").read_text())["stops"][1:]
+    assert all(s["date"] == pin.get(s["id"], s["date"]) for s in stops)
+    if PLACES.index(pid) >= 5:
+        assert set(pin) == {s["id"] for s in stops}, "the stories describe these days"
+
+
 def test_stories_match_the_places_and_their_marks_fit():
     stories = json.loads((SCENES / "stories.json").read_text())
-    assert [s["id"] for s in stories] == PLACES
+    assert [s["id"] for s in stories] == with_story()
     for s in stories:
         assert s["sources"], f"{s['id']} needs a source"
         assert s["marks"], f"{s['id']} needs a mark"

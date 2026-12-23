@@ -1,4 +1,4 @@
-"""Download the spy photo previews that the five places use. No login is needed.
+"""Download the spy photo previews that the places use. No login is needed.
 
 corners.json holds each photo's date, rough corners and preview address.
 

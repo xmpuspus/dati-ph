@@ -1,0 +1,92 @@
+{
+ "id": "mapanuepe",
+ "name": "Mapanuepe Lake",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   120.19375,
+   15.04128
+  ],
+  [
+   120.36474,
+   15.04332
+  ],
+  [
+   120.36627,
+   14.91869
+  ],
+  [
+   120.19537,
+   14.91666
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1984-02-20",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1218-401675F030",
+    "D3C1218-401675A030"
+   ],
+   "native_m": 10
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116050_19900120_02_T1"
+   ],
+   "date": "1990-01-20",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116050_19931027_02_T1"
+   ],
+   "date": "1993-10-27",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_116050_20020318_02_T1"
+   ],
+   "date": "2002-03-18",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2A_50PRB_20261015_0_L2A"
+   ],
+   "date": "2026-10-15",
+   "satellite": "sentinel-2a",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 874,
+  "median_m": 36,
+  "p80_m": 70,
+  "wide_median_m": 36,
+  "near_share": 0.87
+ },
+ "story": false
+}
