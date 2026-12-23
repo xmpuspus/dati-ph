@@ -1,4 +1,4 @@
-# 11 places with a story, then and now
+# 12 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -144,3 +144,16 @@ The 1979 spy photo has clouds, and its pale fields can look like roofs. The squa
 The spy photo sits about 22 metres from a picture of 26 November 2001. About 51% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Cavite export zone](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2004/pdf/2-24_full.pdf), [Manila Bulletin, December 2024](https://mb.com.ph/2024/12/17/government-shuts-down-biggest-pogo-hub), [Wikipedia, Cavite Economic Zone (position)](https://en.wikipedia.org/wiki/Cavite_Economic_Zone), [Wikipedia, Island Cove (position)](https://en.wikipedia.org/wiki/Island_Cove_(Cavite)).
+
+## Factories replaced fields from Santa Rosa to Calamba
+
+<table>
+<tr><th width="50%">Santa Rosa to Calamba, 15 July 1990</th><th width="50%">Santa Rosa to Calamba, 16 April 2026</th></tr>
+<tr><td><img src="../app/public/scenes/calamba/1990.webp" alt="Santa Rosa to Calamba from space on 15 July 1990"></td><td><img src="../app/public/scenes/calamba/now.webp" alt="Santa Rosa to Calamba from space on 16 April 2026"></td></tr>
+</table>
+
+July is a rainy month, and the later pictures are from dry months, so part of the change from green to brown is the season. The small white blobs at the lower left of the 1990 picture are clouds.
+
+The spy photo sits about 20 metres from a picture of 3 April 2002. About 37% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Manila Bulletin, November 2020](https://mb.com.ph/2020/11/15/laguna-technopark-celebrates-30-years), [PhilAtlas, census of Santa Rosa](https://www.philatlas.com/luzon/r04a/laguna/santa-rosa.html), [PhilAtlas, census of Calamba](https://www.philatlas.com/luzon/r04a/laguna/calamba.html), [PhilAtlas, census of Cabuyao](https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html), [OpenStreetMap, Laguna Technopark exit (position)](https://www.openstreetmap.org/node/5400127622).

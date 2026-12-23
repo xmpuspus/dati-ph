@@ -246,5 +246,29 @@
       { "name": "Wikipedia, Cavite Economic Zone (position)", "url": "https://en.wikipedia.org/wiki/Cavite_Economic_Zone" },
       { "name": "Wikipedia, Island Cove (position)", "url": "https://en.wikipedia.org/wiki/Island_Cove_(Cavite)" }
     ]
+  },
+  {
+    "id": "calamba",
+    "title": "Factories replaced fields from Santa Rosa to Calamba",
+    "lead": "In July 1990, green and brown fields lay along most of this motorway. Look for the white roofs. Today factories cover many of those fields.",
+    "body": [
+      "A first row of factories already stood south of the label in 1990. Pick 1993 to see grids of new roads on bare ground, with few buildings yet. By April 2002, white and blue roofs fill them.",
+      "Laguna Technopark, the group of factories near the left edge, started in 1990 on sugarcane fields. It covers 471 hectares.",
+      "Santa Rosa, Cabuyao and Calamba had about 335,000 people in 1990 and 1.31 million in 2020."
+    ],
+    "limits": "July is a rainy month, and the later pictures are from dry months, so part of the change from green to brown is the season. The small white blobs at the lower left of the 1990 picture are clouds.",
+    "left": "1990",
+    "marks": [
+      { "x": 850, "y": 985, "side": "then", "on": "1990", "label": "Fields in 1990" },
+      { "x": 850, "y": 985, "side": "now", "label": "Factory roofs" },
+      { "x": 850, "y": 985, "side": "now", "on": "1994", "label": "Roads before the factories" }
+    ],
+    "sources": [
+      { "name": "Manila Bulletin, November 2020", "url": "https://mb.com.ph/2020/11/15/laguna-technopark-celebrates-30-years" },
+      { "name": "PhilAtlas, census of Santa Rosa", "url": "https://www.philatlas.com/luzon/r04a/laguna/santa-rosa.html" },
+      { "name": "PhilAtlas, census of Calamba", "url": "https://www.philatlas.com/luzon/r04a/laguna/calamba.html" },
+      { "name": "PhilAtlas, census of Cabuyao", "url": "https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html" },
+      { "name": "OpenStreetMap, Laguna Technopark exit (position)", "url": "https://www.openstreetmap.org/node/5400127622" }
+    ]
   }
 ]
