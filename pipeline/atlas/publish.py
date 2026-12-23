@@ -9,6 +9,8 @@ Usage: publish.py
 import concurrent.futures as cf
 import io
 import json
+import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -16,41 +18,89 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "gam
 
 import common
 import fetch_open as fo
+import numpy as np
+import rasterio
+import screen
+import tone
 from common import DATA, SITE, WORK
 from game_today import PERIOD, lift
 from PIL import Image, ImageDraw
-from render import tone
 
 MIN_CLEAR = 0.85
 BUDGET = 112_000_000
+CANDIDATES = {}
+
+
+UNREAD = set()  # places with a day that could not be read
+real_clear_share = fo.clear_share
+
+
+def clear_share(items, place, *args, **kwargs):
+    """Remember a failed read, so that it is never taken for a cloudy day."""
+    try:
+        return real_clear_share(items, place, *args, **kwargs)
+    except rasterio.errors.RasterioError:
+        UNREAD.add(place["id"])
+        raise
+
+
+fo.clear_share = clear_share
 
 
 def recent(job):
-    """Fetch today's view of an accepted place, or refuse the place."""
+    """Fetch today's view of an accepted place, or refuse the place.
+
+    The recent picture depends on the ground alone, so another strip cannot help.
+    A search over many more days comes before a refusal.
+    """
     cid, row = job
     got = row["accepted"]
     place = {"id": cid, "lon": got["lon"], "lat": got["lat"]}
-    try:
-        note = fo.build(place, PERIOD, None)
-    except Exception as e:  # noqa: BLE001 -- the next run tries again
-        return cid, f"not read: {type(e).__name__}"
-    if note.get("error", "").startswith("could not read"):
-        return cid, note["error"]
-    if "error" in note or note["clear_share"] < MIN_CLEAR:
-        row["reasons"].append("recent picture not clear")
-        row["closed"] = True
-        del row["accepted"]
-    else:
-        row["today"] = {"date": note["date"], "satellite": note["satellite"]}
+    UNREAD.discard(cid)
+    for tries in (PERIOD["tries"], 40):
+        try:
+            note = fo.build(place, {**PERIOD, "tries": tries}, None)
+        except Exception as e:  # noqa: BLE001 -- the next run tries again
+            return cid, f"not read: {type(e).__name__}"
+        if "error" not in note and note["clear_share"] >= MIN_CLEAR:
+            row["today"] = {"date": note["date"], "satellite": note["satellite"]}
+            common.save_state(cid, row)
+            return cid, "today"
+    if cid in UNREAD or note.get("error", "").startswith("could not read"):
+        return cid, "some days were not read, so the next run tries again"
+    row["reasons"].append("recent picture not clear")
+    row["closed"] = True
+    del row["accepted"]
     common.save_state(cid, row)
-    return cid, "today" if "today" in row else "no clear recent picture"
+    return cid, "no clear recent picture"
 
 
-def drop_overlaps(accepted):
-    """Keep the earlier of two places that overlap too much. Parallel workers can accept both."""
+def unfit(cid, row, skip):
+    """Return why a place must not be shown, measured on its cut."""
+    if cid in skip:
+        return skip[cid]
+    got = row["accepted"]
+    cut = np.asarray(Image.open(WORK / "cut" / f"{cid}.png"))
+    ref = reference(cid, got)
+    if screen.cloud_share(cut, ref) > screen.MAX_CLOUD:
+        return "cloud"
+    out = np.asarray(tone.tone(cut, ref), "f4")
+    ground = tone.ground_mask(cut, ref)
+    spread = float(np.percentile(out[ground], 90) - np.percentile(out[ground], 10))
+    detail = tone.detail(cut, ref)
+    if detail < screen.MIN_DETAIL and spread < screen.MIN_SPREAD:
+        return f"too hazy (detail {detail:.2f}, ground grey spread {spread:.0f})"
+    return None
+
+
+def drop_overlaps(shown):
+    """Keep the earlier of two places that overlap too much. Parallel workers can accept both.
+
+    Only places that have their recent picture compete, so a loser never leaves a hole.
+    """
     centres = [common.metres(s["lon"], s["lat"]) for s in common.game_scenes()]
     kept = []
-    for cid, row in sorted(accepted, key=lambda kv: (kv[1].get("order", 1e9), kv[0])):
+    for cid, row in sorted(shown, key=lambda kv: (kv[1].get("order", 1e9), kv[0])):
         centre = common.metres(row["accepted"]["lon"], row["accepted"]["lat"])
         if common.crowded(centre, centres):
             row["reasons"].append("overlaps an accepted place")
@@ -63,39 +113,49 @@ def drop_overlaps(accepted):
     return kept
 
 
+def reference(cid, got):
+    """Cut the Landsat picture of the same window, which tells land and cloud apart."""
+    t, _, _ = fo.grid({"id": cid, "lon": CANDIDATES[cid]["lon"], "lat": CANDIDATES[cid]["lat"]})
+    x, y = common.metres(got["lon"], got["lat"])
+    x0, y0 = round((x - t.c) / 10 - 600), round((t.f - y) / 10 - 450)
+    path = next(p for p in (WORK / "open" / cid / f"{v}.png" for v in ("1990", "2001")) if p.exists())
+    return np.asarray(Image.open(path).convert("RGB").crop((x0, y0, x0 + 1200, y0 + 900)))
+
+
 def webp(img, quality):
     out = io.BytesIO()
     img.save(out, "WEBP", quality=quality, method=4)
     return out.getvalue()
 
 
-def write_pictures(cid, folder, quality):
+def write_pictures(cid, got, folder, quality):
     folder.mkdir(parents=True, exist_ok=True)
-    then = tone(Image.open(WORK / "cut" / f"{cid}.png"))
+    cut = Image.open(WORK / "cut" / f"{cid}.png")
     now = lift(Image.open(WORK / "open" / cid / "now.png").convert("RGB"))
-    (folder / "then.webp").write_bytes(webp(then, quality))
+    (folder / "then.webp").write_bytes(webp(tone.tone(cut, reference(cid, got)), quality))
     (folder / "now.webp").write_bytes(webp(now, quality))
 
 
-def names(entries, towns):
-    """Give each entry the nearest town, a direction where two share one, and a lasting slug."""
-    used_ids = {e["id"] for e in entries if e.get("id")}
-    used_names = {e["name"] for e in entries if e.get("name")}
+def names(entries, spots):
+    """Give each entry its name, a direction or number where two share one, and a slug."""
+    ids, used = set(), set()
     for e in entries:
-        if e.get("name"):
-            continue
-        town, province, way = common.nearest_town(towns, e["lon"], e["lat"])
+        centre = common.metres(e["lon"], e["lat"])
+        town, province = common.label(spots, centre)
         name, n = town, 1
-        while f"{name}|{province}" in used_names:
+        at = next((a for r, a in spots if r[0] == town and r[1] in (province, "")), None)
+        if f"{name}|{province}" in used and at:
+            name = f"{town}, {side_of(centre, at)}"
+        while f"{name}|{province}" in used:
             n += 1
-            name = f"{town}, {way}" if n == 2 else f"{town}, {way} {n - 1}"
-        used_names.add(f"{name}|{province}")
+            name = f"{town}, {n}"
+        used.add(f"{name}|{province}")
         base = cid = common.slug(f"{name} {province}")
-        while cid in used_ids:
+        while cid in ids:
             n += 1
             cid = f"{base}-{n}"
-        used_ids.add(cid)
-        e.update(id=cid, name=f"{name}|{province}")
+        ids.add(cid)
+        e.update(id=cid, name=name, province=province, also=common.also(spots, centre, town))
 
 
 def sheet(rows, number):
@@ -117,43 +177,73 @@ def sheet(rows, number):
     return path
 
 
+def side_of(centre, at):
+    ways = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+    return ways[round(math.degrees(math.atan2(centre[0] - at[0], centre[1] - at[1])) / 45) % 8]
+
+
+def guard(states):
+    """Stop when the fit results are gone, because publishing then would remove every photo."""
+    path = DATA / "drawn.json"
+    drawn = json.loads(path.read_text()) if path.exists() else {}
+    known = {cid for cid, _ in states}
+    lost = [v["key"] for v in drawn.values() if v["key"] not in known]
+    if lost or (not states and any(SITE.glob("*/then.webp"))):
+        sys.exit(f"tmp/atlas/state lacks {len(lost) or 'all'} of the published places. Run build.py first.")
+    return drawn
+
+
 def main():
-    for d in (SITE, DATA, WORK / "sheets", WORK / "now"):
-        d.mkdir(parents=True, exist_ok=True)
     states = [(p.stem, json.loads(p.read_text())) for p in sorted((WORK / "state").glob("*.json"))]
-    accepted = drop_overlaps([(cid, row) for cid, row in states if row.get("accepted")])
-    fo.CONFIG.update(width=1200, height=900)
+    drawn = guard(states)
+    for d in (SITE, DATA, WORK / "sheets", WORK / "now", WORK / "removed"):
+        d.mkdir(parents=True, exist_ok=True)
+    CANDIDATES.update(json.loads((WORK / "candidates.json").read_text()))
+    skip = json.loads((DATA / "skip.json").read_text()) if (DATA / "skip.json").exists() else {}
     fo.OUT = WORK / "open"
+    accepted = []
+    for cid, row in states:
+        if not row.get("accepted"):
+            continue
+        if why := unfit(cid, row, skip):
+            row["reasons"].append(why)
+            row["closed"] = True
+            del row["accepted"]
+            common.save_state(cid, row)
+        else:
+            accepted.append((cid, row))
+    fo.CONFIG.update(width=1200, height=900)
     waiting = [(cid, row) for cid, row in accepted if "today" not in row]
     with cf.ThreadPoolExecutor(8) as pool:
         for i, (cid, what) in enumerate(pool.map(recent, waiting), 1):
             print(i, len(waiting), cid, what, flush=True)
+    # The fit grid was 1840 by 1380, and fo.grid must return it again for the reference.
+    fo.CONFIG.update(width=1840, height=1380)
 
-    shown = [(cid, row) for cid, row in accepted if "today" in row and "accepted" in row]
-    towns = [t for t in common.places() if t[2] == "town"]
-    old = {e["key"]: e for e in json.loads((DATA / "names.json").read_text())} if (DATA / "names.json").exists() else {}
-    entries = []
-    for scene in common.game_scenes():
-        kept = old.get(scene["id"], {})
-        entries.append({"key": scene["id"], "lon": scene["lon"], "lat": scene["lat"], **kept})
-    for cid, row in shown:
-        kept = old.get(cid, {})
-        entries.append({"key": cid, "lon": row["accepted"]["lon"], "lat": row["accepted"]["lat"], **kept})
-    names(entries, towns)
-    (DATA / "names.json").write_text(
-        json.dumps([{k: e[k] for k in ("key", "id", "name")} for e in entries], ensure_ascii=False, indent=0) + "\n"
-    )
+    shown = drop_overlaps([(cid, row) for cid, row in accepted if "today" in row and "accepted" in row])
+    spots = common.placed(common.places())
+    game = {s["id"]: s for s in common.game_scenes()}
+    entries = [{"key": k, "lon": s["lon"], "lat": s["lat"]} for k, s in game.items()]
+    entries += [{"key": cid, "lon": r["accepted"]["lon"], "lat": r["accepted"]["lat"]} for cid, r in shown]
+    names(entries, spots)
 
     state = dict(shown)
-    game = {s["id"]: s for s in common.game_scenes()}
     quality = 70
+    now_drawn = {}
     for e in entries:
-        if e["key"] in state and not (SITE / e["id"] / "now.webp").exists():
-            write_pictures(e["key"], SITE / e["id"], quality)
-    wanted = {e["id"] for e in entries if e["key"] in state}
+        if e["key"] not in state:
+            continue
+        got = state[e["key"]]["accepted"]
+        mark = {"key": e["key"], "lon": got["lon"], "lat": got["lat"], "frame": got["frame"], "tone": tone.VERSION}
+        folder = SITE / e["id"]
+        if drawn.get(e["id"]) != mark or not (folder / "then.webp").exists() or not (folder / "now.webp").exists():
+            write_pictures(e["key"], got, folder, quality)
+        now_drawn[e["id"]] = mark
+    (DATA / "drawn.json").write_text(json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n")
     for folder in SITE.iterdir():
-        if folder.is_dir() and folder.name not in wanted:
-            folder.rename(WORK / f"removed-{folder.name}")
+        if folder.is_dir() and folder.name not in now_drawn:
+            shutil.rmtree(WORK / "removed" / folder.name, ignore_errors=True)
+            folder.rename(WORK / "removed" / folder.name)
     total = sum(p.stat().st_size for p in SITE.rglob("*.webp"))
     while total > BUDGET and quality > 30:
         quality -= 8
@@ -163,8 +253,8 @@ def main():
 
     index = []
     for e in entries:
-        name, province = e["name"].split("|")
-        row = {"id": e["id"], "name": name, "province": province, "group": common.group(province)}
+        row = {k: e[k] for k in ("id", "name", "province", "also")}
+        row["group"] = common.group(e["province"])
         if e["key"] in game:
             s = game[e["key"]]
             row.update(

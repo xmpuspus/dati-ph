@@ -62,17 +62,44 @@ def places():
     return [(n, "Metro Manila" if p.endswith("Manila District") else p, k, lat, lon) for n, p, k, lat, lon in rows]
 
 
-def nearest_town(towns, lon, lat):
-    """Return the town closest to a point, with the direction from the town to the point."""
+def inside(centre, point, edge=0):
+    """Tell whether a point lies in the window around centre, at least edge metres from its side."""
+    return abs(point[0] - centre[0]) <= WIDTH_M / 2 - edge and abs(point[1] - centre[1]) <= HEIGHT_M / 2 - edge
 
-    def away(t):
-        return math.hypot((lon - t[4]) * math.cos(math.radians(lat)), lat - t[3])
 
-    best = min(towns, key=away)
-    province = best[1] or min((t for t in towns if t[1]), key=away)[1]
-    angle = math.degrees(math.atan2((lon - best[4]) * math.cos(math.radians(lat)), lat - best[3]))
+def placed(rows):
+    """Add to each row of places() its position in metres."""
+    xs, ys = transform("EPSG:4326", CRS, [r[4] for r in rows], [r[3] for r in rows])
+    return list(zip(rows, zip(xs, ys, strict=True), strict=True))
+
+
+def label(spots, centre):
+    """Name a window from placed() rows: a town inside it, else a landmark inside it, else the way from a town."""
+
+    def away(spot):
+        return math.dist(spot[1], centre)
+
+    for kind in ("town", "landmark"):
+        within = [s for s in spots if s[0][2] == kind and inside(centre, s[1])]
+        if within:
+            row, _ = min(within, key=away)
+            return row[0], row[1] or nearest_province(spots, centre)
+    best = min((s for s in spots if s[0][2] == "town"), key=away)
+    row, at = best
+    angle = math.degrees(math.atan2(centre[0] - at[0], centre[1] - at[1]))
     ways = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
-    return best[0], province, ways[round(angle / 45) % 8]
+    km = 5 * max(1, round(away(best) / 5000))
+    return f"{km} km {ways[round(angle / 45) % 8]} of {row[0]}", row[1] or nearest_province(spots, centre)
+
+
+def nearest_province(spots, centre):
+    return min((s for s in spots if s[0][1]), key=lambda s: math.dist(s[1], centre))[0][1]
+
+
+def also(spots, centre, own):
+    """List the other towns that the window shows, at least 500 m from its edge."""
+    found = {(r[0], r[1]) for r, at in spots if r[2] == "town" and inside(centre, at, 500) and r[0] != own}
+    return [{"name": n, "province": p} for n, p in sorted(found)]
 
 
 def state(cid):

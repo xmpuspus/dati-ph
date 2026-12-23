@@ -12,7 +12,10 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "gam
 import check
 import common
 import numpy as np
+import publish
+import pytest
 import screen
+import tone
 
 PUBLIC = common.ROOT / "app" / "public"
 INDEX = json.loads((common.SITE / "index.json").read_text())
@@ -56,6 +59,67 @@ def test_the_folder_stays_small():
     assert sum(p.stat().st_size for p in common.SITE.rglob("*") if p.is_file()) < 120_000_000
 
 
+def spot(name, kind, east, north):
+    return (name, "Prov", kind, 0, 0), (500_000 + east, 1_500_000 + north)
+
+
+def test_also_lists_the_towns_well_inside_the_window():
+    centre = (500_000, 1_500_000)
+    spots = [spot("Mid", "town", 0, 0), spot("In", "town", 3000, 2000), spot("Edge", "town", 5700, 0),
+             spot("Out", "town", 9000, 0), spot("Hill", "landmark", 100, 0)]  # fmt: skip
+    assert common.also(spots, centre, "Mid") == [{"name": "In", "province": "Prov"}]
+    assert common.also(spots[:1], centre, "Mid") == []
+
+
+def test_a_name_never_points_to_a_town_far_outside_the_picture():
+    centre = (500_000, 1_500_000)
+    far = spot("Narra", "town", 30_000, 33_000)
+    assert common.label([far], centre) == ("45 km south-west of Narra", "Prov")
+    assert common.label([far, spot("Cove", "landmark", 1000, 0)], centre)[0] == "Cove"
+    assert common.label([far, spot("Near", "town", 5000, 0)], centre)[0] == "Near"
+
+
+def test_a_cloud_deck_over_most_of_the_cut_is_still_cloud():
+    coarse = np.random.default_rng(1).integers(40, 160, (90, 120)).astype("u1")
+    ground = np.asarray(Image.fromarray(coarse).resize((1200, 900), Image.Resampling.BICUBIC))
+    deck = ground.copy()
+    deck[:720] = 230
+    assert screen.cloud_share(deck, ground) > 0.6
+
+
+def test_the_grey_levels_come_from_the_ground_and_not_from_cloud_or_sea():
+    coarse = np.random.default_rng(2).integers(90, 120, (90, 120)).astype("u1")
+    ground = np.asarray(Image.fromarray(coarse).resize((1200, 900), Image.Resampling.BICUBIC))
+    photo, ref = ground.copy(), ground.copy()
+    photo[:, :400], ref[:, :400] = 20, 20
+    photo[:200, 800:] = 250
+    out = np.asarray(tone.tone(photo, ref), "f4")
+    land = out[300:, 500:800]
+    assert np.percentile(land, 95) - np.percentile(land, 5) > 60
+    assert out[50:150, 900:1100].mean() > 230
+
+
+def test_publishing_stops_when_the_fit_results_are_gone(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "DATA", tmp_path)
+    (tmp_path / "drawn.json").write_text(json.dumps({"a-b": {"key": "a"}}))
+    with pytest.raises(SystemExit):
+        publish.guard([])
+    assert publish.guard([("a", {})])
+
+
+def test_a_failed_read_is_not_taken_for_a_cloudy_day(tmp_path, monkeypatch):
+    row = {"accepted": {"lon": 121, "lat": 15}, "reasons": [], "tried": []}
+    monkeypatch.setattr(common, "save_state", lambda *a: None)
+
+    def build(place, period, token):
+        publish.UNREAD.add(place["id"])
+        return {"clear_share": 0.1}
+
+    monkeypatch.setattr(publish.fo, "build", build)
+    assert "next run" in publish.recent(("x", row))[1]
+    assert "accepted" in row and "closed" not in row
+
+
 def test_cloud_and_water_are_told_apart_from_clear_land():
     coarse = np.random.default_rng(1).integers(40, 160, (90, 120)).astype("u1")
     ground = np.asarray(Image.fromarray(coarse).resize((1200, 900), Image.Resampling.BICUBIC))
@@ -65,3 +129,11 @@ def test_cloud_and_water_are_told_apart_from_clear_land():
     assert screen.cloud_share(cloudy, ground) > screen.MAX_CLOUD
     assert screen.land_share(ground) > 0.8
     assert screen.land_share(np.full((900, 1200), 40, "u1")) < screen.MIN_LAND
+
+
+def test_plain_film_at_the_ends_is_marked_even_when_it_is_not_black():
+    raw = np.random.default_rng(5).integers(60, 200, (900, 3000)).astype("u1")
+    raw[:, :400], raw[:, -200:] = 65, 51
+    mask = screen.film_margin(raw)
+    assert mask[:, :380].all() and mask[:, -180:].all()
+    assert not mask[:, 450:2750].any()

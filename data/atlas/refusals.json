@@ -1,6 +1,42 @@
 {
+"abulug-cagayan": [
+"position check"
+],
+"alaminos-laguna": [
+"recent picture not clear",
+"recent picture not clear"
+],
+"alfonso-cavite": [
+"position check",
+"position check"
+],
 "allacapan-cagayan": [
 "position check"
+],
+"amulung-cagayan": [
+"no match"
+],
+"anao-tarlac": [
+"no match",
+"no match"
+],
+"anda-pangasinan": [
+"too hazy (detail 2.67, ground grey spread 45)"
+],
+"angono-rizal": [
+"overlaps an accepted place"
+],
+"apalit-pampanga": [
+"position check"
+],
+"aparri-cagayan": [
+"position check"
+],
+"aringay-la-union": [
+"overlaps an accepted place"
+],
+"aritao-nueva-vizcaya": [
+"no match"
 ],
 "aurora-isabela": [
 "no match"
@@ -8,7 +44,38 @@
 "bagabag-nueva-vizcaya": [
 "no match"
 ],
+"baguio-benguet": [
+"overlaps an accepted place"
+],
 "balungao-pangasinan": [
+"no match"
+],
+"bamban-tarlac": [
+"no match",
+"no match"
+],
+"bangued-abra": [
+"overlaps an accepted place"
+],
+"bangui-ilocos-norte": [
+"overlaps an accepted place"
+],
+"bani-pangasinan": [
+"no match"
+],
+"bauko-mountain-province": [
+"position check"
+],
+"bautista-pangasinan": [
+"no match"
+],
+"bayambang-pangasinan": [
+"no match"
+],
+"besao-mountain-province": [
+"cloud"
+],
+"binalonan-pangasinan": [
 "no match"
 ],
 "bugallon-pangasinan": [
@@ -29,16 +96,73 @@
 "cabiao-nueva-ecija": [
 "no match"
 ],
+"cabuyao-laguna": [
+"overlaps an accepted place"
+],
+"calanasan-apayao": [
+"no match"
+],
+"calumpit-bulacan": [
+"position check"
+],
+"camalaniugan-cagayan": [
+"no match"
+],
 "camiguin-island-cagayan": [
 "position check"
+],
+"candaba-pampanga": [
+"position check"
+],
+"candaba-spot": [
+"overlaps an accepted place"
 ],
 "cervantes-ilocos-sur": [
 "position check"
 ],
+"conner-apayao": [
+"no match"
+],
+"cuyapo-nueva-ecija": [
+"no match"
+],
+"daguioman-abra": [
+"position check"
+],
+"dasol-pangasinan": [
+"position check"
+],
+"diadi-nueva-vizcaya": [
+"no match"
+],
 "diffun-quirino": [
 "no match"
 ],
+"dumalneg-ilocos-norte": [
+"overlaps an accepted place"
+],
+"el-fraile-island-cavite": [
+"overlaps an accepted place"
+],
+"fugu-island-cagayan": [
+"no match"
+],
 "gabaldon-nueva-ecija": [
+"no match"
+],
+"gabali-island-cagayan": [
+"cloud"
+],
+"general-tinio-nueva-ecija": [
+"no match",
+"no match",
+"no match"
+],
+"general-trias-cavite": [
+"overlaps an accepted place"
+],
+"gerona-tarlac": [
+"no match",
 "no match"
 ],
 "guagua-pampanga": [
@@ -50,6 +174,16 @@
 "hinatuan-surigao-del-sur": [
 "cloud"
 ],
+"iba-spot": [
+"no match",
+"no match",
+"no match"
+],
+"iba-zambales": [
+"no match",
+"no match",
+"no match"
+],
 "itogon-benguet": [
 "overlaps an accepted place"
 ],
@@ -59,11 +193,38 @@
 "kayapa-nueva-vizcaya": [
 "no match"
 ],
+"kiangan-ifugao": [
+"no match"
+],
+"la-paz-tarlac": [
+"position check"
+],
+"lagawe-ifugao": [
+"no match"
+],
 "licab-nueva-ecija": [
 "position check"
 ],
+"limay-bataan": [
+"cloud"
+],
+"llanera-nueva-ecija": [
+"no match"
+],
+"love-memorial-park-cavite": [
+"overlaps an accepted place"
+],
 "luba-abra": [
 "position check"
+],
+"lubao-pampanga": [
+"no match"
+],
+"lucena-quezon": [
+"overlaps an accepted place"
+],
+"lucena-spot": [
+"overlaps an accepted place"
 ],
 "luna-apayao": [
 "no match"
@@ -71,10 +232,36 @@
 "lupao-nueva-ecija": [
 "no match"
 ],
+"luzon": [
+"no match"
+],
 "macabebe-pampanga": [
 "position check"
 ],
+"magalawa-island-zambales": [
+"no match",
+"no match",
+"no match"
+],
+"malasiqui-pangasinan": [
+"no match"
+],
+"manaoag-pangasinan": [
+"no match"
+],
+"mandaluyong-city-metro-manila": [
+"overlaps an accepted place"
+],
+"mandaluyong-metro-manila": [
+"too hazy (detail 1.92, ground grey spread 64)"
+],
+"mangaldan-pangasinan": [
+"overlaps an accepted place"
+],
 "mangatarem-pangasinan": [
+"no match"
+],
+"manila-port-spot": [
 "no match"
 ],
 "masantol-pampanga": [
@@ -86,6 +273,13 @@
 "mexico-pampanga": [
 "no match"
 ],
+"moncada-tarlac": [
+"no match",
+"no match"
+],
+"morong-rizal": [
+"overlaps an accepted place"
+],
 "mount-binulauan-kalinga": [
 "position check"
 ],
@@ -93,6 +287,19 @@
 "position check"
 ],
 "mount-chumanchil-kalinga": [
+"position check"
+],
+"mount-maburgos-batangas": [
+"no match"
+],
+"mount-molmog-ifugao": [
+"no match"
+],
+"mount-santo-tomas-benguet": [
+"cloud"
+],
+"mount-sicapoo-apayao": [
+"position check",
 "position check"
 ],
 "munoz-nueva-ecija": [
@@ -107,14 +314,50 @@
 "natividad-pangasinan": [
 "no match"
 ],
+"orani-bataan": [
+"overlaps an accepted place"
+],
+"orion-bataan": [
+"position check"
+],
 "ozamiz-city-misamis-occidental": [
 "no match"
 ],
 "pamoctan-island-cagayan": [
 "cloud"
 ],
+"pamplona-spot": [
+"position check"
+],
+"panacalan-island-pangasinan": [
+"overlaps an accepted place"
+],
+"panaun-island-pangasinan": [
+"position check"
+],
 "pasil-kalinga": [
 "cloud"
+],
+"pateros-metro-manila": [
+"position check"
+],
+"penaranda-nueva-ecija": [
+"no match"
+],
+"poblacion": [
+"cloud"
+],
+"porac-pampanga": [
+"position check"
+],
+"pozorrubio-pangasinan": [
+"no match"
+],
+"pura-tarlac": [
+"no match"
+],
+"quezon-isabela": [
+"no match"
 ],
 "quezon-nueva-ecija": [
 "position check"
@@ -125,19 +368,76 @@
 "rizal-cagayan": [
 "no match"
 ],
+"rizal-nueva-ecija": [
+"no match"
+],
+"rizal-park-capital-district": [
+"no match"
+],
+"rosales-pangasinan": [
+"no match"
+],
+"sabangan-mountain-province": [
+"no match"
+],
+"sagada-mountain-province": [
+"cloud"
+],
 "san-esteban-ilocos-sur": [
+"overlaps an accepted place"
+],
+"san-fernando-pa-spot": [
 "overlaps an accepted place"
 ],
 "san-isidro-isabela": [
 "no match"
 ],
+"san-jacinto-pangasinan": [
+"too hazy (detail 2.47, ground grey spread 60)"
+],
+"san-juan-batangas": [
+"position check"
+],
+"san-juan-la-union": [
+"overlaps an accepted place"
+],
+"san-leonardo-nueva-ecija": [
+"no match",
+"no match",
+"no match"
+],
+"san-manuel-isabela": [
+"no match"
+],
 "san-manuel-pangasinan": [
+"no match"
+],
+"san-manuel-tarlac": [
 "no match"
 ],
 "san-mateo-isabela": [
 "no match"
 ],
+"santa-ana-pampanga": [
+"black film edge"
+],
+"santa-fe-nueva-vizcaya": [
+"no match"
+],
 "santa-ignacia-tarlac": [
+"no match"
+],
+"santa-lucia-ilocos-sur": [
+"overlaps an accepted place"
+],
+"santa-marcela-apayao": [
+"no match"
+],
+"santa-rita-pampanga": [
+"no match"
+],
+"santa-rosa-nueva-ecija": [
+"no match",
 "no match"
 ],
 "santa-teresita-cagayan": [
@@ -146,10 +446,84 @@
 "santiago-isabela": [
 "no match"
 ],
+"santo-domingo-nueva-ecija": [
+"no match",
+"no match",
+"no match"
+],
+"santo-rosario-memorial-park-rizal": [
+"position check"
+],
+"santo-tomas-batangas": [
+"overlaps an accepted place",
+"overlaps an accepted place"
+],
+"santo-tomas-la-union": [
+"position check"
+],
+"santo-tomas-reservoir-benguet": [
+"cloud"
+],
+"sasmuan-pampanga": [
+"no match"
+],
 "solana-cagayan": [
+"no match"
+],
+"sulvec-bay-ilocos-sur": [
+"overlaps an accepted place"
+],
+"taal-batangas": [
+"position check"
+],
+"tabuk-kalinga": [
+"no match"
+],
+"tadian-mountain-province": [
+"no match"
+],
+"taguig-metro-manila": [
+"position check"
+],
+"talavera-nueva-ecija": [
+"no match",
+"no match",
+"no match"
+],
+"talim-spot": [
+"position check"
+],
+"tanauan-batangas": [
+"overlaps an accepted place"
+],
+"tayug-pangasinan": [
+"no match"
+],
+"teresa-rizal": [
+"overlaps an accepted place"
+],
+"tuba-benguet": [
+"cloud"
+],
+"tublay-benguet": [
+"too hazy (detail 2.66, ground grey spread 52)"
+],
+"tubutubo-island-bataan": [
+"overlaps an accepted place"
+],
+"umingan-pangasinan": [
+"no match"
+],
+"urbiztondo-pangasinan": [
 "no match"
 ],
 "victoria-tarlac": [
 "no match"
+],
+"villasis-pangasinan": [
+"no match"
+],
+"zaragoza-nueva-ecija": [
+"position check"
 ]
 }

@@ -4,11 +4,16 @@ One window per town, landmark and named spot. Each run takes the next candidates
 that are still open, so a stopped run carries on. A candidate that fails on one
 frame gets its next frame after every candidate had its first.
 
-Usage: build.py [how many]
+A second kind of run, "primed", takes the candidates that failed. The archive corners
+are often kilometres off, in the same way for a whole strip. A place that passed tells
+how far, so the search for a failed neighbour starts there.
+
+Usage: build.py [how many] | build.py primed
 """
 
 import concurrent.futures as cf
 import json
+import math
 import multiprocessing
 import sys
 import time
@@ -38,8 +43,31 @@ TAKEN = []  # centres of the accepted windows, in metres
 align.WORK = WORK
 fetch_open.OUT = WORK / "open"
 align.PERIODS = [p for p in align.PERIODS if p["id"] == "1990"]
-align.SHIFTS_KM = [(0, 0), (0, -4), (0, 4), (-5, 0), (5, 0)]
-align.preview = lru_cache(maxsize=1)(align.preview)
+SHIFTS_KM = [(0, 0), (0, -4), (0, 4)]
+MAX_FITS = 6  # fits per frame and candidate; more starting points rarely help and cost much
+real_preview = align.preview
+
+
+def preview(frame, url):
+    """Add the plain film at the two ends to the edge that no window may touch."""
+    joined, raw, paint, edge = real_preview(frame, url)
+    return joined, raw, paint, edge | screen.film_margin(raw)
+
+
+align.preview = lru_cache(maxsize=1)(preview)
+real_solve = align.solve
+
+
+def solve(ref, wide):
+    """Keep how far the rough map was off, in km east and south."""
+    found = real_solve(ref, wide)
+    if found:
+        m = found[0]
+        NOW["off"] = (np.median(m[:, 2:4] - m[:, :2], axis=0) - align.MARGIN) / 100
+    return found
+
+
+align.solve = solve
 real_reference, real_measured, real_windows, real_fit = align.reference, align.measured, align.windows, align.fit_photo
 
 
@@ -85,7 +113,7 @@ def measured(crop, spot, x, y):
     return got
 
 
-def windows(seen, near, limit=8):
+def windows(seen, near, limit=4):
     found = real_windows(seen, near, limit)
     if not found:
         NOW["why"].add("black film edge")
@@ -94,7 +122,9 @@ def windows(seen, near, limit=8):
 
 def fit_photo(*args):
     """Stop trying other starting points once the place is found and refused."""
-    if NOW["why"] & {"cloud", "little land", "overlaps an accepted place"}:
+    NOW["fits"] += 1
+    NOW["shift"] = args[6]
+    if NOW["fits"] > MAX_FITS or NOW["why"] & {"cloud", "little land", "overlaps an accepted place"}:
         return "refused"
     return real_fit(*args)
 
@@ -164,7 +194,8 @@ def on_frame(job):
         row = common.state(cid)
         spot = {"id": cid, "lon": c["lon"], "lat": c["lat"]}
         NOW.clear()
-        NOW.update(why=set(), windows=0)
+        NOW.update(why=set(), windows=0, fits=0)
+        align.SHIFTS_KM = [tuple(c["prior"])] if "prior" in c else SHIFTS_KM
         if common.crowded(common.metres(c["lon"], c["lat"]), TAKEN):
             row["reasons"] = ["overlaps an accepted place"]
             row["closed"] = True
@@ -176,9 +207,13 @@ def on_frame(job):
         except Exception as e:  # noqa: BLE001 -- one bad scene or download must not stop the batch
             out.append((cid, f"not read, tries again: {type(e).__name__}: {e}"))
             continue
-        row["tried"].append(frame)
+        if "prior" in c:
+            row["primed"] = True
+        else:
+            row["tried"].append(frame)
         if isinstance(got, dict):
-            got.update(land=NOW.get("land"), cloud=NOW.get("cloud"))
+            shift = [round(float(a + b), 2) for a, b in zip(NOW["shift"], NOW["off"], strict=True)]
+            got.update(land=NOW.get("land"), cloud=NOW.get("cloud"), shift_km=shift)
             centre = common.metres(got["lon"], got["lat"])
             if common.crowded(centre, TAKEN):
                 row["reasons"].append("overlaps an accepted place")
@@ -207,8 +242,39 @@ def open_ones(cands, taken):
     return [cid for _, _, cid in sorted(out)]
 
 
+def priors(cands):
+    """Give each failed candidate the shift of the nearest place that passed on the same pass."""
+    passed = []
+    for cid in cands:
+        got = common.state(cid).get("accepted")
+        if got and "shift_km" in got:
+            passed.append((got["frame"], common.metres(got["lon"], got["lat"]), got["shift_km"]))
+    taken = taken_centres(cands)
+    out = []
+    for cid, c in cands.items():
+        row = common.state(cid)
+        if row.get("accepted") or row.get("closed") or row.get("primed"):
+            continue
+        if not {"no match", "position check"} & set(row["reasons"]):
+            continue
+        centre = common.metres(c["lon"], c["lat"])
+        if common.crowded(centre, taken):
+            continue
+        near = []
+        for frame in c["frames"]:
+            for other, at, shift in passed:
+                # The same strip counts first, then the strips of the same camera on the same pass.
+                if other[:-3] == frame[:-3] and math.dist(at, centre) < 60_000:
+                    near.append((other != frame, math.dist(at, centre), frame, shift))
+        if near:
+            _, _, frame, shift = min(near)
+            out.append((frame, cid, {**c, "prior": shift}))
+    return out
+
+
 def main():
-    want = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    primed = sys.argv[1:] == ["primed"]
+    want = 0 if primed else int(sys.argv[1]) if len(sys.argv) > 1 else 200
     for d in (WORK / "state", WORK / "cut", WORK / "open", common.ROOT / "data" / "game" / "raw"):
         d.mkdir(parents=True, exist_ok=True)
     cands = candidates()
@@ -219,6 +285,10 @@ def main():
     for cid in todo[:want]:
         frame = cands[cid]["frames"][len(common.state(cid)["tried"])]
         jobs.setdefault(frame, []).append((cid, cands[cid]))
+    if primed:
+        for frame, cid, c in priors(cands):
+            jobs.setdefault(frame, []).append((cid, c))
+        print(sum(map(len, jobs.values())), "failed candidates have a neighbour that passed", flush=True)
     align.TOKEN["sas"] = fetch_open.get_json(fetch_open.SAS)["token"]
 
     def fetch_preview(frame):
@@ -243,7 +313,7 @@ def main():
     work = sorted(jobs.items(), key=lambda kv: -len(kv[1]))
     context = multiprocessing.get_context("spawn")
     done = 0
-    with cf.ProcessPoolExecutor(6, mp_context=context, initializer=start_worker) as pool:
+    with cf.ProcessPoolExecutor(5, mp_context=context, initializer=start_worker) as pool:
         futures = [pool.submit(on_frame, (f, items, taken)) for f, items in work]
         for future in cf.as_completed(futures):
             for cid, what in future.result():

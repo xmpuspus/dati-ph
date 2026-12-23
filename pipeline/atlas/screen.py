@@ -10,6 +10,9 @@ import numpy as np
 # measure matches about a quarter of the picture under cloud.
 MAX_CLOUD = 0.17
 MIN_LAND = 0.15
+# A photo is too hazy when the shapes on its ground hardly stand above the grain,
+# and the grey levels of the ground stay close together even after the new tone.
+MIN_DETAIL, MIN_SPREAD = 3.1, 65
 
 
 def small(img):
@@ -25,8 +28,22 @@ def land_share(ref):
     return float((cv2.medianBlur((spread > 5).astype("u1"), 5) > 0).mean())
 
 
-def cloud_share(photo, ref):
-    """Share of the photo that is bright and shows none of the ground's detail."""
+def film_margin(raw):
+    """Mark the plain film at both ends of a preview. It is flat, but not always dark."""
+    middle = raw[200:-200]
+    spread = np.percentile(middle, 90, axis=0) - np.percentile(middle, 10, axis=0)
+    textured = np.convolve(spread > 12, np.ones(30), "valid") >= 30
+    mask = np.zeros(raw.shape, "u1")
+    if textured.any():
+        first = int(textured.argmax())
+        last = raw.shape[1] - int(textured[::-1].argmax())
+        mask[:, : min(first, 1500)] = 1
+        mask[:, max(last, raw.shape[1] - 1500) :] = 1
+    return mask
+
+
+def cloud_mask(photo, ref):
+    """Mark, at 300 by 225, what is bright and shows none of the ground's detail."""
     a, r = small(photo), small(ref)
     ha, hr = a - cv2.blur(a, (25, 25)), r - cv2.blur(r, (25, 25))
 
@@ -38,6 +55,10 @@ def cloud_share(photo, ref):
     lost = cv2.blur(cov / np.sqrt(np.maximum(spread, 1e-3)), (7, 7)) < 0.2
     soft = cv2.GaussianBlur(a, (0, 0), 1)
     low, middle, high = np.percentile(soft, [3, 40, 97])
-    bright = soft > max(low + 0.45 * (high - low), middle + 18)
-    both = cv2.morphologyEx((bright & lost).astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1"))
-    return float(both.mean())
+    # Under a deck over most of the cut, the middle value is cloud too, so it has a ceiling.
+    bright = soft > max(low + 0.45 * (high - low), min(middle, low + 50) + 18)
+    return cv2.morphologyEx((bright & lost).astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1"))
+
+
+def cloud_share(photo, ref):
+    return float(cloud_mask(photo, ref).mean())
