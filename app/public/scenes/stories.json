@@ -337,5 +337,28 @@
       { "name": "OpinYon, August 2024", "url": "https://opinyon.net/national/metro-manila-is-sinking" },
       { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" }
     ]
+  },
+  {
+    "id": "solar",
+    "title": "Solar panels cover open ground in Nueva Ecija",
+    "lead": "In November 2001, this was open ground. In December 2025, dark blocks of solar panels cover it, with pale roads between them.",
+    "body": [
+      "This is MTerra Solar. Work started in November 2024, and the first part opened on 14 July 2026. The newest picture was taken between the two.",
+      "We measured at least 6 square kilometres of panels in that picture. The full plan covers 35 square kilometres in five towns. Pick 1984 to see the same ground in the spy photo."
+    ],
+    "limits": "This place has no picture between 2001 and 2025, so the pictures do not show when each block went up. White patches with dark shadows in the newest picture are clouds. White blocks with sharp edges are roofs or bare ground.",
+    "left": "2001",
+    "marks": [
+      { "x": 885, "y": 590, "side": "then", "label": "Open ground in 1984" },
+      { "x": 885, "y": 590, "side": "then", "on": "2001", "label": "Open ground in 2001" },
+      { "x": 885, "y": 590, "side": "now", "label": "Solar panels" },
+      { "x": 1195, "y": 500, "side": "now", "label": "More solar panels" }
+    ],
+    "sources": [
+      { "name": "Meralco PowerGen, July 2026", "url": "https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/" },
+      { "name": "Manila Bulletin, July 2026", "url": "https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project" },
+      { "name": "Manila Bulletin, November 2024", "url": "https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground" },
+      { "name": "Wikipedia, Meralco Terra Solar Farm (position)", "url": "https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm" }
+    ]
   }
 ]

@@ -1,4 +1,4 @@
-# 15 places with a story, then and now
+# 16 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -196,3 +196,16 @@ The pictures do not show why the pond walls went. The 1984 photo is hazy here, s
 The spy photo sits about 21 metres from a picture of 3 April 2002. About 23% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sinking), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta).
+
+## Solar panels cover open ground in Nueva Ecija
+
+<table>
+<tr><th width="50%">Nueva Ecija solar farm, 26 November 2001</th><th width="50%">Nueva Ecija solar farm, 27 December 2025</th></tr>
+<tr><td><img src="../app/public/scenes/solar/2001.webp" alt="Nueva Ecija solar farm from space on 26 November 2001"></td><td><img src="../app/public/scenes/solar/now.webp" alt="Nueva Ecija solar farm from space on 27 December 2025"></td></tr>
+</table>
+
+This place has no picture between 2001 and 2025, so the pictures do not show when each block went up. White patches with dark shadows in the newest picture are clouds. White blocks with sharp edges are roofs or bare ground.
+
+The spy photo sits about 14 metres from a picture of 26 November 2001. About 84% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
