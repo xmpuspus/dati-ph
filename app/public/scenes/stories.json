@@ -286,7 +286,7 @@
     "marks": [
       { "x": 1170, "y": 675, "side": "then", "on": "1990", "label": "Fields in 1990" },
       { "x": 1160, "y": 850, "side": "then", "on": "1990", "label": "Southern block in 1990" },
-      { "x": 1170, "y": 675, "side": "now", "label": "Houses today" },
+      { "x": 1168, "y": 700, "side": "now", "label": "Houses today" },
       { "x": 1330, "y": 720, "side": "now", "on": "1994", "label": "New estate in 1996" }
     ],
     "sources": [
@@ -551,8 +551,7 @@
     "marks": [
       { "x": 1080, "y": 1095, "side": "then", "label": "Dry land in 1982" },
       { "x": 1080, "y": 1095, "side": "then", "on": "2001", "label": "Full lake in 2002" },
-      { "x": 1080, "y": 1095, "side": "now", "label": "Green plants in 2026" },
-      { "x": 966, "y": 1335, "side": "now", "label": "Dam" }
+      { "x": 1080, "y": 1095, "side": "now", "label": "Green plants in 2026" }
     ],
     "sources": [
       { "name": "Manila Bulletin, August 2024", "url": "https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding" },
@@ -573,8 +572,8 @@
     "marks": [
       { "x": 690, "y": 375, "side": "then", "label": "Open land in 1982" },
       { "x": 690, "y": 375, "side": "then", "on": "2001", "label": "Fields in 2002" },
-      { "x": 690, "y": 375, "side": "now", "label": "Power station from 2016" },
-      { "x": 802, "y": 243, "side": "now", "label": "Power station from 2006" }
+      { "x": 690, "y": 375, "side": "now", "label": "Opened 2016" },
+      { "x": 802, "y": 243, "side": "now", "label": "Opened 2006" }
     ],
     "sources": [
       { "name": "Philippine Center for Investigative Journalism, 2 September 2025", "url": "https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/" },
