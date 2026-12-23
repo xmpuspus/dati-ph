@@ -11,6 +11,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "gam
 
 import check
 import common
+import gate
 import numpy as np
 import publish
 import pytest
@@ -137,3 +138,36 @@ def test_plain_film_at_the_ends_is_marked_even_when_it_is_not_black():
     mask = screen.film_margin(raw)
     assert mask[:, :380].all() and mask[:, -180:].all()
     assert not mask[:, 450:2750].any()
+
+
+def scene(seed=6):
+    coarse = np.random.default_rng(seed).integers(0, 255, (150, 200)).astype("u1")
+    return Image.fromarray(coarse).resize((1800, 1350), Image.Resampling.BICUBIC)
+
+
+def test_a_pair_with_a_shifted_window_fails_the_gate(tmp_path):
+    ground = scene()
+    ground.crop((300, 225, 1500, 1125)).save(tmp_path / "then.webp")
+    ground.crop((300, 225, 1500, 1125)).save(tmp_path / "same.webp")
+    ground.crop((420, 225, 1620, 1125)).save(tmp_path / "moved.webp")
+    scene(7).crop((300, 225, 1500, 1125)).save(tmp_path / "other.webp")
+    assert gate.judge(tmp_path / "then.webp", tmp_path / "same.webp") == "same"
+    assert gate.judge(tmp_path / "then.webp", tmp_path / "moved.webp") == "shifted"
+    assert abs(gate.shift(tmp_path / "then.webp", tmp_path / "moved.webp")[0]) == 1200
+    assert gate.judge(tmp_path / "then.webp", tmp_path / "other.webp") == "unclear"
+
+
+def test_a_moved_window_gets_a_new_recent_picture(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "WORK", tmp_path)
+    (tmp_path / "open" / "x").mkdir(parents=True)
+    (tmp_path / "open" / "x" / "now.png").touch()
+    row = {"accepted": {"lon": 121.0, "lat": 15.0}, "today": {"centre": [121.0, 15.0]}}
+    assert not publish.stale("x", row)
+    row["accepted"]["lon"] = 121.01
+    assert publish.stale("x", row)
+
+
+def test_no_published_pair_is_shifted():
+    for e in INDEX:
+        if "game" not in e:
+            assert gate.judge(PUBLIC / e["then"].lstrip("/"), PUBLIC / e["now"].lstrip("/")) != "shifted", e["id"]

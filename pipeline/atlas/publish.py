@@ -17,7 +17,9 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "game", "atlas")]
 
 import common
+import cv2
 import fetch_open as fo
+import gate
 import numpy as np
 import rasterio
 import screen
@@ -28,6 +30,8 @@ from PIL import Image, ImageDraw
 
 MIN_CLEAR = 0.85
 BUDGET = 112_000_000
+# The median land colour (red, green, blue over their mean) of the first 75 places.
+LAND_COLOUR = np.array([0.95, 1.19, 0.86])
 CANDIDATES = {}
 
 
@@ -47,6 +51,16 @@ def clear_share(items, place, *args, **kwargs):
 fo.clear_share = clear_share
 
 
+def centre_of(row):
+    return [row["accepted"]["lon"], row["accepted"]["lat"]]
+
+
+def stale(cid, row):
+    """Tell whether the saved recent picture is missing or was cut for another window."""
+    today = row.get("today")
+    return not today or today.get("centre") != centre_of(row) or not (WORK / "open" / cid / "now.png").exists()
+
+
 def recent(job):
     """Fetch today's view of an accepted place, or refuse the place.
 
@@ -56,6 +70,8 @@ def recent(job):
     cid, row = job
     got = row["accepted"]
     place = {"id": cid, "lon": got["lon"], "lat": got["lat"]}
+    row.pop("today", None)
+    (WORK / "open" / cid / "now.png").unlink(missing_ok=True)
     UNREAD.discard(cid)
     for tries in (PERIOD["tries"], 40):
         try:
@@ -63,7 +79,8 @@ def recent(job):
         except Exception as e:  # noqa: BLE001 -- the next run tries again
             return cid, f"not read: {type(e).__name__}"
         if "error" not in note and note["clear_share"] >= MIN_CLEAR:
-            row["today"] = {"date": note["date"], "satellite": note["satellite"]}
+            # The centre ties the recent picture to the window of the old one.
+            row["today"] = {"date": note["date"], "satellite": note["satellite"], "centre": centre_of(row)}
             common.save_state(cid, row)
             return cid, "today"
     if cid in UNREAD or note.get("error", "").startswith("could not read"):
@@ -77,9 +94,9 @@ def recent(job):
 
 def unfit(cid, row, skip):
     """Return why a place must not be shown, measured on its cut."""
-    if cid in skip:
-        return skip[cid]
     got = row["accepted"]
+    if cid in skip and skip[cid]["frame"] == got["frame"]:
+        return skip[cid]["why"]
     cut = np.asarray(Image.open(WORK / "cut" / f"{cid}.png"))
     ref = reference(cid, got)
     if screen.cloud_share(cut, ref) > screen.MAX_CLOUD:
@@ -88,7 +105,9 @@ def unfit(cid, row, skip):
     ground = tone.ground_mask(cut, ref)
     spread = float(np.percentile(out[ground], 90) - np.percentile(out[ground], 10))
     detail = tone.detail(cut, ref)
-    if detail < screen.MIN_DETAIL and spread < screen.MIN_SPREAD:
+    # A person who kept the pair outranks the measure.
+    graded = f"{cid} {got['frame']} {got['lon']}" in graded_keep()
+    if not graded and detail < screen.MIN_DETAIL and spread < screen.MIN_SPREAD:
         return f"too hazy (detail {detail:.2f}, ground grey spread {spread:.0f})"
     return None
 
@@ -128,12 +147,43 @@ def webp(img, quality):
     return out.getvalue()
 
 
+def balance(picture, ref):
+    """Give every recent picture the same mild colour correction.
+
+    Each band is stretched on its own, which can turn land red or the sea violet.
+    Land moves halfway to the land colour of the whole atlas, and water keeps no
+    more red than green.
+    """
+    a = np.asarray(picture, "f4")
+    land = tone.ground_mask(np.asarray(picture.convert("L")), ref)
+    colour = np.median(a[land], axis=0)
+    gain = np.clip(np.sqrt(LAND_COLOUR / (colour / colour.mean())), 0.88, 1.15)
+    out = a * gain
+    spread = screen.small(ref)
+    spread = np.sqrt(np.maximum(cv2.blur(spread * spread, (7, 7)) - cv2.blur(spread, (7, 7)) ** 2, 0))
+    water = cv2.resize((spread < 3).astype("f4"), (a.shape[1], a.shape[0]))
+    out[..., 0] -= water * np.maximum(out[..., 0] - out[..., 1], 0)
+    return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
+
+
 def write_pictures(cid, got, folder, quality):
     folder.mkdir(parents=True, exist_ok=True)
     cut = Image.open(WORK / "cut" / f"{cid}.png")
     now = lift(Image.open(WORK / "open" / cid / "now.png").convert("RGB"))
-    (folder / "then.webp").write_bytes(webp(tone.tone(cut, reference(cid, got)), quality))
+    ref = reference(cid, got)
+    now = balance(now, ref)
+    (folder / "then.webp").write_bytes(webp(tone.tone(cut, ref), quality))
     (folder / "now.webp").write_bytes(webp(now, quality))
+
+
+def refuse(cid, row, folder):
+    """Take a pair out because its two pictures do not show the same ground."""
+    dx, dy, _ = gate.shift(folder / "then.webp", folder / "now.webp")
+    row["reasons"].append(f"the two pictures lie {abs(dx)} m and {abs(dy)} m apart")
+    del row["accepted"]
+    common.save_state(cid, row)
+    shutil.rmtree(folder)
+    print("shifted", cid, dx, dy, flush=True)
 
 
 def names(entries, spots):
@@ -156,6 +206,13 @@ def names(entries, spots):
             cid = f"{base}-{n}"
         ids.add(cid)
         e.update(id=cid, name=name, province=province, also=common.also(spots, centre, town))
+
+
+def graded_keep():
+    """Return the marks of the windows that a checker kept, so that no one grades them twice."""
+    path = WORK / "keep.json"
+    graded = json.loads(path.read_text()) if path.exists() else {}
+    return {f"{i} {photo} {lon}" for i, (photo, lon, _) in graded.items()}
 
 
 def sheet(rows, number):
@@ -206,21 +263,21 @@ def main():
         if not row.get("accepted"):
             continue
         if why := unfit(cid, row, skip):
+            # Another strip may still give a clear photo of the same town.
             row["reasons"].append(why)
-            row["closed"] = True
             del row["accepted"]
             common.save_state(cid, row)
         else:
             accepted.append((cid, row))
     fo.CONFIG.update(width=1200, height=900)
-    waiting = [(cid, row) for cid, row in accepted if "today" not in row]
+    waiting = [(cid, row) for cid, row in accepted if stale(cid, row)]
     with cf.ThreadPoolExecutor(8) as pool:
         for i, (cid, what) in enumerate(pool.map(recent, waiting), 1):
             print(i, len(waiting), cid, what, flush=True)
     # The fit grid was 1840 by 1380, and fo.grid must return it again for the reference.
     fo.CONFIG.update(width=1840, height=1380)
 
-    shown = drop_overlaps([(cid, row) for cid, row in accepted if "today" in row and "accepted" in row])
+    shown = drop_overlaps([(cid, row) for cid, row in accepted if "accepted" in row and not stale(cid, row)])
     spots = common.placed(common.places())
     game = {s["id"]: s for s in common.game_scenes()}
     entries = [{"key": k, "lon": s["lon"], "lat": s["lat"]} for k, s in game.items()]
@@ -229,16 +286,31 @@ def main():
 
     state = dict(shown)
     quality = 70
-    now_drawn = {}
+    now_drawn, unclear = {}, []
     for e in entries:
         if e["key"] not in state:
             continue
         got = state[e["key"]]["accepted"]
+        if state[e["key"]]["today"]["centre"] != [got["lon"], got["lat"]]:
+            sys.exit(f"{e['id']}: the recent picture was cut for another window")
         mark = {"key": e["key"], "lon": got["lon"], "lat": got["lat"], "frame": got["frame"], "tone": tone.VERSION}
         folder = SITE / e["id"]
         if drawn.get(e["id"]) != mark or not (folder / "then.webp").exists() or not (folder / "now.webp").exists():
             write_pictures(e["key"], got, folder, quality)
+        verdict = gate.judge(folder / "then.webp", folder / "now.webp")
+        if verdict == "shifted":
+            refuse(e["key"], state.pop(e["key"]), folder)
+            continue
+        if verdict == "unclear":
+            unclear.append(e["id"])
         now_drawn[e["id"]] = mark
+    entries = [e for e in entries if e["key"] in state or e["key"] in game]
+    for key, s in game.items():
+        if gate.judge(common.ROOT / "app" / "public" / "game" / "scenes" / f"{s['id']}.webp",
+                      common.ROOT / "app" / "public" / "game" / "today" / f"{s['id']}.webp") != "same":  # fmt: skip
+            unclear.append(f"game {key}")
+    (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
+    print("for a person to look at, no clear match:", len(unclear), flush=True)
     (DATA / "drawn.json").write_text(json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n")
     for folder in SITE.iterdir():
         if folder.is_dir() and folder.name not in now_drawn:
@@ -282,11 +354,13 @@ def main():
 
     seen_path = WORK / "sheeted.json"
     seen = json.loads(seen_path.read_text()) if seen_path.exists() else {"ids": [], "sheets": 0}
-    new = [r for r in index if "game" not in r and r["id"] not in seen["ids"]]
+    marks = {r["id"]: f"{r['id']} {r['photo']} {r['lon']}" for r in index if "game" not in r}
+    kept = graded_keep()
+    new = [r for r in index if "game" not in r and marks[r["id"]] not in kept and marks[r["id"]] not in seen["ids"]]
     for start in range(0, len(new), 12):
         seen["sheets"] += 1
         print("sheet", sheet(new[start : start + 12], seen["sheets"]))
-    seen["ids"] += [r["id"] for r in new]
+    seen["ids"] += [marks[r["id"]] for r in new]
     seen_path.write_text(json.dumps(seen) + "\n")
     print(len(index), "entries,", len(index) - len(game), "beyond the game,", round(total / 1e6), "MB")
 

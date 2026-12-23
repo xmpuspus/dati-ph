@@ -8,7 +8,8 @@ import numpy as np
 import screen
 from PIL import Image
 
-VERSION = 2
+VERSION = 3
+STEP = 8  # grey levels; a smaller step than this is left alone
 REACH = 110  # pixels; haze that changes over a shorter distance than this stays
 MIN_SPAN = 45  # grey levels; a narrower stretch than this would blow up the grain
 
@@ -40,14 +41,45 @@ def even(a, ground):
     return a - 0.75 * (slow - level)
 
 
+def join_out(a, ref):
+    """Take out one straight step in tone that the ground does not show: a scanner join.
+
+    A join runs nearly top to bottom and keeps one sign along almost all of its
+    length. The same line on the Landsat picture must be flat.
+    """
+    h, w = a.shape
+    best = (0.0, 0, 0.0)
+    for lean in np.linspace(-0.15, 0.15, 13):
+        shear = np.float32([[1, lean, -lean * h / 2], [0, 1, 0]])
+        flags = cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP
+        s, r = (cv2.warpAffine(x, shear, (w, h), flags=flags, borderMode=cv2.BORDER_REPLICATE) for x in (a, ref))
+        steps = [cv2.blur(x, (12, 1))[:, 24:] - cv2.blur(x, (12, 1))[:, :-24] for x in (s, r)]
+        size, ground = (np.median(d, axis=0) for d in steps)
+        same = (np.sign(steps[0]) == np.sign(size)).mean(0)
+        score = np.where((same > 0.85) & (np.abs(ground) < 3), np.abs(size), 0)
+        score[:60] = score[-60:] = 0
+        i = int(score.argmax())
+        if score[i] > best[0]:
+            best = (float(score[i]), i + 12, float(lean), float(size[i]))
+    if best[0] < STEP:
+        return a
+    _, column, lean, size = best
+    x = np.arange(w, dtype="f4")[None] - (column + lean * (np.arange(h, dtype="f4")[:, None] - h / 2))
+    return a + np.where(x < 0, 0.5, -0.5) * size
+
+
 def tone(cut, ref):
     a = np.asarray(cut, "f4")
+    grey = np.asarray(ref, "f4")
+    if grey.ndim == 3:
+        grey = cv2.cvtColor(grey, cv2.COLOR_RGB2GRAY)
+    a = join_out(a, grey)
     ground = ground_mask(np.asarray(cut), np.asarray(ref))
     a = even(a, ground)
     low, high = np.percentile(a[ground], (0.5, 99.3))
     z = (a - low) / max(high - low, MIN_SPAN)
     middle = float(np.clip(np.median(z[ground]), 0.05, 0.95))
-    gamma = float(np.clip(np.log(0.45) / np.log(middle), 0.7, 1.4))
+    gamma = float(np.clip(np.log(0.45) / np.log(middle), 0.5, 1.4))
     out = 16 + 222 * np.clip(z, 0, 1) ** gamma + 17 * np.clip(z - 1, 0, 1)  # cloud goes on to white
     return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
 

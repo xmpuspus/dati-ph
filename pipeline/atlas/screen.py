@@ -12,7 +12,8 @@ MAX_CLOUD = 0.17
 MIN_LAND = 0.15
 # A photo is too hazy when the shapes on its ground hardly stand above the grain,
 # and the grey levels of the ground stay close together even after the new tone.
-MIN_DETAIL, MIN_SPREAD = 3.1, 65
+# The limit comes from pairs that a checker graded. Other hazy ones are in data/atlas/skip.json.
+MIN_DETAIL, MIN_SPREAD = 3.2, 71
 
 
 def small(img):

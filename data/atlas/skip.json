@@ -1,0 +1,86 @@
+{
+ "alilem-ilocos-sur": {
+  "frame": "D3C1217-401517F012",
+  "why": "taken out by eye: haze"
+ },
+ "angat-reservoir-bulacan": {
+  "frame": "D3C1218-401686F031",
+  "why": "taken out by eye: cloud and haze hide the lake"
+ },
+ "balahibongmanoc-island-batangas": {
+  "frame": "D3C1215-300958A037",
+  "why": "taken out by eye: mostly open sea and cloud on the island"
+ },
+ "binga-spot": {
+  "frame": "D3C1217-401517F015",
+  "why": "taken out by eye: haze hides the lake"
+ },
+ "kibungan-benguet": {
+  "frame": "D3C1217-401517F013",
+  "why": "taken out by eye: haze"
+ },
+ "minalin-pampanga": {
+  "frame": "D3C1215-300958A029",
+  "why": "taken out by eye: too soft to match by eye"
+ },
+ "mount-cabaun-rizal": {
+  "frame": "D3C1218-401686F032",
+  "why": "taken out by eye: haze and cloud"
+ },
+ "rosario-la-union": {
+  "frame": "D3C1217-401517F016",
+  "why": "taken out by eye: haze and cloud"
+ },
+ "capon-grande-zambales": {
+  "frame": "D3C1218-401675A031",
+  "why": "taken out by eye: mostly sea, cloud hides the island"
+ },
+ "camangdag-bay-cavite": {
+  "frame": "D3C1218-401686F036",
+  "why": "taken out by eye: cloud and haze hide the shore"
+ },
+ "anda-pangasinan": {
+  "frame": "D3C1217-401517F016",
+  "why": "taken out by eye: haze"
+ },
+ "san-jacinto-pangasinan": {
+  "frame": "D3C1217-401517F017",
+  "why": "taken out by eye: haze"
+ },
+ "tublay-benguet": {
+  "frame": "D3C1217-401517F014",
+  "why": "taken out by eye: haze"
+ },
+ "baras-rizal": {
+  "frame": "D3C1215-300958F031",
+  "why": "taken out: the recent picture does not confirm the position, and a thin line crosses it"
+ },
+ "pamarawan-court-bulacan": {
+  "frame": "D3C1218-401686F033",
+  "why": "taken out by eye: haze and cloud cover almost everything"
+ },
+ "heavenly-garden-memorial-park-cavite": {
+  "frame": "D3C1218-401686F036",
+  "why": "taken out by eye: only small ravines show"
+ },
+ "manabo-abra": {
+  "frame": "D3C1217-401517F008",
+  "why": "taken out by eye: haze and cloud cover more than half"
+ },
+ "mount-susungdalaga-rizal": {
+  "frame": "D3C1218-401686F033",
+  "why": "taken out by eye: haze covers the left half"
+ },
+ "pililla-rizal": {
+  "frame": "D3C1218-401686F034",
+  "why": "taken out by eye: haze hides the lake shore"
+ },
+ "san-fernando-pampanga": {
+  "frame": "D3C1218-401675F029",
+  "why": "taken out by eye: cloud covers the city"
+ },
+ "san-ildefonso-bulacan": {
+  "frame": "D3C1215-300958F028",
+  "why": "taken out by eye: soft fields and cloud, with nothing to match"
+ }
+}
