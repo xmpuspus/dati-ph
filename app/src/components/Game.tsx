@@ -4,7 +4,6 @@ import {
   addGuess,
   bearing,
   dayDate,
-  dayNumber,
   distanceKm,
   grade,
   isOver,
@@ -18,6 +17,7 @@ import {
   type Spot,
 } from "../lib/game";
 import type { Shapes } from "../lib/map";
+import { useToday } from "../lib/today";
 import type { Scene } from "../types";
 import { GuessMap } from "./GuessMap";
 import { Viewer } from "./Viewer";
@@ -44,21 +44,6 @@ function save(day: number, guesses: Spot[]) {
   } catch {
     // Private windows can refuse storage. The game still works for this visit.
   }
-}
-
-/** Follows the date in Manila while the page stays open. */
-function useToday(): number {
-  const [today, setToday] = useState(() => dayNumber(new Date()));
-  useEffect(() => {
-    const check = () => setToday(dayNumber(new Date()));
-    const timer = setInterval(check, 20_000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, []);
-  return today;
 }
 
 export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {

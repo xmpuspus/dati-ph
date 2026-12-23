@@ -30,6 +30,12 @@ describe("search", () => {
     expect(ids("DASMARIÑAS")).toEqual(["dasmarinas-cavite"]);
   });
 
+  it("finds a place by the name that the page prints", () => {
+    expect(ids("Baler, Aurora")).toEqual(["baler-aurora"]);
+    expect(ids("cavite city,cavite")).toEqual(["cavite-city-cavite"]);
+    expect(ids(" , ")).toEqual([]);
+  });
+
   it("finds every place of a province, with town names first", () => {
     expect(ids("cavite")).toEqual(["cavite-city-cavite", "dasmarinas-cavite"]);
     expect(ids("aurora baler")).toEqual(["baler-aurora"]);

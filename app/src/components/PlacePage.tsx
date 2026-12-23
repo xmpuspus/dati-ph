@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { longDate, shortDate } from "../lib/dates";
 import type { Place, Stop, Story } from "../types";
 import { Viewer, type Side } from "./Viewer";
@@ -26,10 +26,25 @@ type YearsProps = { label: string; stops: Stop[]; picked: Stop; onPick: (id: str
 
 function Years({ label, stops, picked, onPick }: YearsProps) {
   if (stops.length === 1) return <span className="fixed">{year(picked)}</span>;
+  const arrows = (e: KeyboardEvent<HTMLElement>) => {
+    const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const next = (stops.indexOf(picked) + by + stops.length) % stops.length;
+    (e.currentTarget.children[next] as HTMLElement).focus();
+    onPick(stops[next]!.id);
+  };
   return (
-    <div className="years" role="radiogroup" aria-label={label}>
+    <div className="years" role="radiogroup" aria-label={label} onKeyDown={arrows}>
       {stops.map((s) => (
-        <button key={s.id} type="button" role="radio" aria-checked={s.id === picked.id} onClick={() => onPick(s.id)}>
+        <button
+          key={s.id}
+          type="button"
+          role="radio"
+          aria-checked={s.id === picked.id}
+          tabIndex={s.id === picked.id ? 0 : -1}
+          onClick={() => onPick(s.id)}
+        >
           {year(s)}
         </button>
       ))}

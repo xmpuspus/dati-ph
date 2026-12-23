@@ -30,7 +30,7 @@ export type Hit = { entry: Entry; town?: Town };
 
 /** Finds places by town or province. A match on the town comes first, then towns that a neighbour's picture shows. */
 export function find(entries: Entry[], query: string): Hit[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = fold(query).split(/[\s,]+/).filter(Boolean);
   if (!words.length) return [];
   const matches = (t: Town) => words.every((w) => fold(`${t.name} ${t.province}`).includes(w));
   const inName = (t: Town) => words.every((w) => fold(t.name).includes(w));

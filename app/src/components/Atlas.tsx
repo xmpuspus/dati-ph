@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { byProvince, find, hideScene, nearby, type Entry } from "../lib/atlas";
+import { useEffect, useState } from "react";
+import { byProvince, find, nearby, type Entry } from "../lib/atlas";
 import { longDate } from "../lib/dates";
-import { dayNumber, distanceKm, sceneOfDay } from "../lib/game";
+import { distanceKm } from "../lib/game";
 import type { Shapes } from "../lib/map";
 import type { Place, Story } from "../types";
 import { PhMap, usePhMap, type Tap } from "./PhMap";
@@ -24,11 +24,7 @@ const centre = (p: Place) => ({
   lat: p.corners.reduce((sum, c) => sum + c[1], 0) / p.corners.length,
 });
 
-export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
-  const all = useMemo(() => {
-    const scenes = entries.flatMap((e) => e.game ?? []);
-    return hideScene(entries, sceneOfDay(scenes, dayNumber(new Date())));
-  }, [entries]);
+export function Atlas({ entries: all, shapes, places, stories, id, go }: Props) {
   const here = all.find((e) => e.id === id) ?? all.find((e) => e.id === START) ?? all[0]!;
   const [query, setQuery] = useState("");
   const map = usePhMap(shapes, 12);
@@ -37,23 +33,24 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
   // A place from a link or from the list can be outside the part that the map shows.
   useEffect(() => {
     if (id) map.show(here, Math.max(zoom.k, 3));
+    else map.whole();
     // Only a new place moves the map. A visitor's own zoom must stay.
-  }, [here.id]);
+  }, [here.id, !id]);
 
   const open = (e: Entry) => go(`/map/${e.id}`);
-  // A place from the map is often outside the search, so an old search must not hide its dot.
+  // A place from the map or from "Nearby" is often outside the search, so an old search must not hide its dot.
   const openFresh = (e: Entry) => {
     setQuery("");
     open(e);
   };
-  const link = (e: Entry, text = e.name) => (
+  const link = (e: Entry, text = e.name, follow = open) => (
     <a
       href={`/map/${e.id}`}
       aria-current={e.id === here.id ? "true" : undefined}
       onClick={(ev) => {
         if (ev.metaKey || ev.ctrlKey) return;
         ev.preventDefault();
-        open(e);
+        follow(e);
       }}
     >
       {text}
@@ -110,7 +107,7 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
             {nearby(here, all, 3).map((n, i) => (
               <span key={n.entry.id}>
                 {i > 0 && ", "}
-                {link(n.entry)} ({Math.round(n.km)} km {n.way})
+                {link(n.entry, n.entry.name, openFresh)} ({Math.round(n.km)} km {n.way})
               </span>
             ))}
           </p>

@@ -288,6 +288,97 @@ test("the map hides the answer of today's puzzle", async ({ page }) => {
   await expect(page.locator(".caption h2")).not.toHaveText(`${entry.name}, ${entry.province}`);
 });
 
+test("a map that stays open past midnight hides the new puzzle, also in the tab title", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-24T15:59:00Z") });
+  const list = await atlas(page);
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const next = sceneOfDay(scenes.map((s) => s.id), dayNumber(new Date("2026-12-24T16:01:00Z")));
+  const entry = list.find((e) => e.game === next)!;
+  await page.goto(`/map/${entry.id}`);
+  await expect(page.locator(".caption h2")).toHaveText(`${entry.name}, ${entry.province}`);
+  await expect(page).toHaveTitle(new RegExp(entry.name));
+  await page.clock.runFor(90_000);
+  await expect(page.locator(".caption h2")).not.toHaveText(`${entry.name}, ${entry.province}`);
+  await expect(page).not.toHaveTitle(new RegExp(entry.name));
+});
+
+test("the Map link shows the whole map again", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one screen size is enough");
+  const [first] = (await atlas(page)).filter((e) => !e.game);
+  await page.goto(`/map/${first!.id}`);
+  const place = () => page.locator(".atlasmap svg > g").getAttribute("transform");
+  await expect.poll(place).toContain("scale(3)");
+  await page.getByRole("link", { name: "Map", exact: true }).click();
+  await expect.poll(place).toBe("translate(0 0) scale(1)");
+});
+
+test("a nearby link clears a search that does not fit it", async ({ page }) => {
+  const [first] = (await atlas(page)).filter((e) => !e.game);
+  await page.goto(`/map/${first!.id}`);
+  await page.getByRole("searchbox").fill(first!.name);
+  await page.locator(".near a").first().click();
+  await expect(page.locator(".caption h2")).not.toHaveText(`${first!.name}, ${first!.province}`);
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await expect(page.locator(".dot.faded")).toHaveCount(0);
+});
+
+test("a second finger does not make the map jump", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "needs a touch screen");
+  await page.goto("/saan-ito");
+  const map = page.locator(".guessmap svg");
+  await page.getByRole("button", { name: "Zoom the map in" }).click();
+  await map.scrollIntoViewIfNeeded();
+  const b = (await map.boundingBox())!;
+  const [x, y] = [b.x + b.width * 0.3, b.y + b.height * 0.5];
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })) });
+  const left = async () => Number(/translate\((\S+)/.exec((await map.locator("> g").getAttribute("transform"))!)![1]);
+  const start = await left();
+  const far = x + b.width * 0.5;
+  await send("touchStart", [[x, y]]);
+  await send("touchStart", [[x, y], [far, y]]);
+  await send("touchMove", [[x + 2, y], [far, y]]);
+  await send("touchEnd", []);
+  expect(Math.abs((await left()) - start)).toBeLessThan(12);
+});
+
+test("the arrow keys change the year", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a keyboard");
+  await page.goto("/pinatubo");
+  const years = page.getByRole("radiogroup", { name: "Choose the later picture" }).getByRole("radio");
+  await years.last().focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(years.nth(-2)).toBeChecked();
+  await expect(years.nth(-2)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(years.last()).toBeChecked();
+  await page.keyboard.press("Shift+Tab");
+  await expect(years.first()).not.toBeFocused();
+});
+
+test("a new year does not show the old picture under its date", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/scenes/pinatubo/1994.webp", async (r) => {
+    await held;
+    await r.continue();
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/pinatubo");
+  await expect(page.locator(".developing")).toHaveCount(0);
+  const b = (await page.locator(".viewer").boundingBox())!;
+  const clip = { x: b.x + b.width * 0.72, y: b.y + b.height * 0.65, width: 80, height: 80 };
+  // An empty square makes a tiny PNG, and a piece of a photo makes a large one.
+  const detail = async () => (await page.screenshot({ clip })).length;
+  expect(await detail()).toBeGreaterThan(4000);
+  await page.getByRole("radio", { name: "1992" }).click();
+  await expect(page.locator(".tag.right b")).toHaveText("1992");
+  expect(await detail()).toBeLessThan(1500);
+  release();
+  await expect.poll(detail).toBeGreaterThan(4000);
+});
+
 test("a search without a result explains why", async ({ page }) => {
   await page.goto("/map");
   await page.getByRole("searchbox").fill("Atlantis");

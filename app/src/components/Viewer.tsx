@@ -223,7 +223,9 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
   ];
 
   const shot = (side: Side) => (
+    // A new picture gets a new element. A reused one shows the old picture under the new date until the load ends.
     <img
+      key={side.src}
       className="shot"
       src={side.src}
       alt={side.alt}
@@ -248,7 +250,8 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
         .filter((r) => r.seen && r.m !== m)
         .map((r) => ({ x: r.p.x - ring, y: r.p.y - ring, w: 2 * ring, h: 2 * ring }));
       const area = { from, to, stage, ring, blocked: [...taken, ...others] };
-      const at = seen && text ? placeLabel(p, text, area, sides.current[m.label]) : null;
+      const drawn = loaded[(side === "then" ? left : right).src] === "yes";
+      const at = seen && text && drawn ? placeLabel(p, text, area, sides.current[m.label]) : null;
       if (at) {
         taken.push({ ...at, ...text! });
         sides.current[m.label] = at.side;

@@ -168,6 +168,8 @@ button:disabled {
 }
 
 .reveal {
+  /* Hides the left picture while the right one loads. */
+  background: var(--film);
   position: absolute;
   inset: 0;
 }

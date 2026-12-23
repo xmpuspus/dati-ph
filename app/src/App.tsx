@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { About } from "./components/About";
 import { Atlas } from "./components/Atlas";
 import { Game } from "./components/Game";
 import { PlacePage } from "./components/PlacePage";
-import type { Entry } from "./lib/atlas";
+import { hideScene, type Entry } from "./lib/atlas";
+import { sceneOfDay } from "./lib/game";
 import type { Shapes } from "./lib/map";
+import { useToday } from "./lib/today";
 import type { Place, Scene, Story } from "./types";
 
 async function get<T>(url: string): Promise<T> {
@@ -44,6 +46,13 @@ export function App() {
   const atlas = useFile<Entry[]>("/atlas/index.json", page === "map", path);
   const shapes = useFile<Shapes>("/game/provinces.json", page === "saan-ito" || page === "map", path);
 
+  // The map and the tab title must not name the place of today's puzzle.
+  const today = useToday();
+  const shown = useMemo(() => {
+    const all = atlas.data ?? [];
+    return hideScene(all, sceneOfDay(all.flatMap((e) => e.game ?? []), today));
+  }, [atlas.data, today]);
+
   const go = useCallback((to: string) => {
     history.pushState(null, "", to);
     setPath(here());
@@ -58,11 +67,11 @@ export function App() {
 
   useEffect(() => {
     const place = places.data?.find((p) => p.id === page);
-    const entry = page === "map" && atlas.data?.find((e) => e.id === id);
+    const entry = page === "map" && shown.find((e) => e.id === id);
     document.title = entry
       ? `${entry.name}, ${entry.province}, then and now | Dati`
       : (TITLES[page] ?? (place ? `${place.name}, then and now | Dati` : "Dati: the Philippines, before"));
-  }, [page, id, places.data, atlas.data]);
+  }, [page, id, places.data, shown]);
 
   const follow = (to: string) => (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey) return;
@@ -96,7 +105,7 @@ export function App() {
     else if (page === "map")
       body = (
         <Atlas
-          entries={atlas.data!}
+          entries={shown}
           shapes={shapes.data!}
           places={places.data!}
           stories={stories.data!}

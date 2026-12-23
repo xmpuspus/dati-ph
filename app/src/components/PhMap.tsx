@@ -20,7 +20,7 @@ const around = (k: number, [x, y]: XY) => inFrame({ k, x: W / 2 - x * k, y: H / 
 /** Keeps the zoom and position of a map of the Philippines, and turns taps into places. */
 export function usePhMap(shapes: Shapes, max: number) {
   const svg = useRef<SVGSVGElement>(null);
-  const press = useRef<{ x: number; y: number; from: Zoom; dragged: boolean } | null>(null);
+  const press = useRef<{ x: number; y: number; id: number; from: Zoom; dragged: boolean } | null>(null);
   const [zoom, setZoom] = useState(WHOLE);
   const drawing = useMemo(() => drawMap(shapes), [shapes]);
   const { project } = drawing;
@@ -33,14 +33,16 @@ export function usePhMap(shapes: Shapes, max: number) {
   };
 
   const down = (e: PointerEvent) => {
-    press.current = { ...onMap(e), from: zoom, dragged: false };
+    // The first finger moves the map. A second one must not take over its starting point.
+    if (press.current && !e.isPrimary) return;
+    press.current = { ...onMap(e), id: e.pointerId, from: zoom, dragged: false };
   };
 
   const move = (e: PointerEvent) => {
     // A mouse can let go outside the map, and then the map does not hear about it.
     if (!e.buttons) press.current = null;
     const p = press.current;
-    if (!p) return;
+    if (!p || p.id !== e.pointerId) return;
     const now = onMap(e);
     if (!p.dragged && Math.hypot(now.x - p.x, now.y - p.y) < 10) return;
     if (!p.dragged) svg.current!.setPointerCapture(e.pointerId);
@@ -50,8 +52,9 @@ export function usePhMap(shapes: Shapes, max: number) {
 
   const up = (e: PointerEvent, onTap?: (t: Tap) => void) => {
     const p = press.current;
+    if (!p || p.id !== e.pointerId) return;
     press.current = null;
-    if (!p || p.dragged || !onTap) return;
+    if (p.dragged || !onTap) return;
     const now = onMap(e);
     const point: XY = [(now.x - zoom.x) / zoom.k, (now.y - zoom.y) / zoom.k];
     const spot = project.invert!(point);
