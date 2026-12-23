@@ -1,4 +1,4 @@
-# 19 places with a story, then and now
+# 20 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -248,3 +248,16 @@ Most white patches in the 1982 photo are clouds, and most black ones are their s
 The spy photo sits about 10 metres from a picture of 19 December 2002. About 49% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [MindaNews, July 2021](https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/), [Wikipedia, General Santos International Airport](https://en.wikipedia.org/wiki/General_Santos_International_Airport), [PhilAtlas, census of General Santos](https://www.philatlas.com/mindanao/r12/general-santos.html).
+
+## Houses covered fields south-west of Cagayan de Oro
+
+<table>
+<tr><th width="50%">Cagayan de Oro, 19 August 1993</th><th width="50%">Cagayan de Oro, 25 April 2026</th></tr>
+<tr><td><img src="../app/public/scenes/cagayandeoro/1994.webp" alt="Cagayan de Oro from space on 19 August 1993"></td><td><img src="../app/public/scenes/cagayandeoro/now.webp" alt="Cagayan de Oro from space on 25 April 2026"></td></tr>
+</table>
+
+The picture cannot tell a dike from a road, so some of the pale strips along the river can be roads. August 1993 was a green month, and fields look brown in some of the other pictures.
+
+The spy photo sits about 22 metres from a picture of 26 December 2002. About 72% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA, May 2023](https://www.jica.go.jp/philippine/english/office/topics/news/230526.html), [PhilAtlas, census of Cagayan de Oro](https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html), [JICA, loan for the river project, March 2015](https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf), [Pueblo de Oro, the developer's own history](https://pueblodeoro.com/whats-new/embracing-change/).

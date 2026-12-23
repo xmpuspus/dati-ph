@@ -435,5 +435,30 @@
       { "name": "Wikipedia, General Santos International Airport", "url": "https://en.wikipedia.org/wiki/General_Santos_International_Airport" },
       { "name": "PhilAtlas, census of General Santos", "url": "https://www.philatlas.com/mindanao/r12/general-santos.html" }
     ]
+  },
+  {
+    "id": "cagayandeoro",
+    "title": "Houses covered fields south-west of Cagayan de Oro",
+    "lead": "In August 1993, green fields lay on this flat ground outside the city. Today small roofs cover it.",
+    "body": [
+      "Pick 2002 to see the step between. Large pale blocks show cleared ground, and the first rows of roofs stand to the south of them. In 2026, the roofs cover about 3 square kilometres of this flat ground.",
+      "The developer of a large project here says that the land was a cattle field when it opened in 1996. The city had 339,598 people in 1990 and 728,402 in 2020.",
+      "New pale strips also follow the big river. Floods from a storm in 2011 killed more than 1,200 people in this part of Mindanao. Dikes and flood walls were then built along the river, with a loan from Japan."
+    ],
+    "limits": "The picture cannot tell a dike from a road, so some of the pale strips along the river can be roads. August 1993 was a green month, and fields look brown in some of the other pictures.",
+    "left": "1994",
+    "marks": [
+      { "x": 600, "y": 1000, "side": "then", "label": "Fields in 1982" },
+      { "x": 600, "y": 1000, "side": "then", "on": "1994", "label": "Fields in 1993" },
+      { "x": 600, "y": 1000, "side": "now", "label": "Houses today" },
+      { "x": 768, "y": 945, "side": "now", "label": "New strip along the river" },
+      { "x": 600, "y": 1000, "side": "now", "on": "2001", "label": "Cleared ground in 2002" }
+    ],
+    "sources": [
+      { "name": "JICA, May 2023", "url": "https://www.jica.go.jp/philippine/english/office/topics/news/230526.html" },
+      { "name": "PhilAtlas, census of Cagayan de Oro", "url": "https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html" },
+      { "name": "JICA, loan for the river project, March 2015", "url": "https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf" },
+      { "name": "Pueblo de Oro, the developer's own history", "url": "https://pueblodeoro.com/whats-new/embracing-change/" }
+    ]
   }
 ]
