@@ -1,4 +1,4 @@
-# 14 places with a story, then and now
+# 15 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -183,3 +183,16 @@ The pictures do not show why the river changed. The older pictures are from dry 
 The spy photo sits about 10 metres from a picture of 3 April 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Agno River works](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2008/pdf/e_project19_full.pdf).
+
+## Fishponds north of Manila became open water
+
+<table>
+<tr><th width="50%">Navotas and Valenzuela, 25 March 1990</th><th width="50%">Navotas and Valenzuela, 17 November 2026</th></tr>
+<tr><td><img src="../app/public/scenes/navotas/1990.webp" alt="Navotas and Valenzuela from space on 25 March 1990"></td><td><img src="../app/public/scenes/navotas/now.webp" alt="Navotas and Valenzuela from space on 17 November 2026"></td></tr>
+</table>
+
+The pictures do not show why the pond walls went. The 1984 photo is hazy here, so it does not show the walls. The large pale area at the top left is the site of a new airport.
+
+The spy photo sits about 21 metres from a picture of 3 April 2002. About 23% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sinking), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta).

@@ -316,5 +316,26 @@
     "sources": [
       { "name": "JICA report on the Agno River works", "url": "https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2008/pdf/e_project19_full.pdf" }
     ]
+  },
+  {
+    "id": "navotas",
+    "title": "Fishponds north of Manila became open water",
+    "lead": "The green and brown blocks in the March 1990 picture are fishponds with thin walls. Today most of those walls no longer show, and dark open water lies there.",
+    "body": [
+      "We drew a line around about 12 square kilometres of ponds in the 1990 picture. In 2026, about half of that area is open water without walls. Earth covers two other parts.",
+      "The water at the label was open on five other clear days that we checked, from 2017 to 2025. On two of them, faint lines of old walls show under the water.",
+      "Land in this part of the capital sank about 2 centimetres a year from 2003 to 2011, University of the Philippines studies found. They link it to water pumped from wells and for fishponds."
+    ],
+    "limits": "The pictures do not show why the pond walls went. The 1984 photo is hazy here, so it does not show the walls. The large pale area at the top left is the site of a new airport.",
+    "left": "1990",
+    "marks": [
+      { "x": 650, "y": 385, "side": "then", "on": "1990", "label": "Fishponds in 1990" },
+      { "x": 650, "y": 385, "side": "now", "label": "Open water today" },
+      { "x": 805, "y": 600, "side": "now", "label": "Earth on old ponds" }
+    ],
+    "sources": [
+      { "name": "OpinYon, August 2024", "url": "https://opinyon.net/national/metro-manila-is-sinking" },
+      { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" }
+    ]
   }
 ]
