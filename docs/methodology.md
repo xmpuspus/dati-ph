@@ -68,7 +68,8 @@ To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `p
 - Clouds cover no more than about a quarter of the old photo. The measure is in `screen.py`.
 - Land covers at least 15% of the window.
 - A recent Sentinel-2 picture shows at least 85% of the window without cloud.
-- No more than 40% of the window overlaps the window of another place.
+- No more than 60% of the window overlaps the window of another place.
+- The two published pictures match each other. The last step compares them directly, and it refuses a pair that is more than 150 m off.
 
 If a town fails on one strip, the script tries up to two more strips. `data/atlas/refusals.json` lists the places that did not pass, with the reason. A town inside the window of another place stays in the search, and the search opens that picture.
 
