@@ -1,4 +1,4 @@
-# 21 places with a story, then and now
+# 22 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -274,3 +274,16 @@ The 1982 photo has bright clouds over the city, each with a black shadow. The pu
 The spy photo sits about 10 metres from a picture of 24 September 2000. About 57% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Philippine Star, September 2006](https://www.philstar.com/business-usual/358744/davao-city-international-airport-ready-more-passengers-and-bigger-aircraft), [GMA Regional TV, December 2025](https://www.gmanetwork.com/regionaltv/news/112044/davao-city-coastal-road-segment-opens-to-public/story), [Wikipedia, Davao City census table](https://en.wikipedia.org/wiki/Davao_City).
+
+## The Cagayan River moved its banks near Tuguegarao
+
+<table>
+<tr><th width="50%">Tuguegarao, 21 February 1984</th><th width="50%">Tuguegarao, 16 April 2026</th></tr>
+<tr><td><img src="../app/public/scenes/tuguegarao/then.webp" alt="Tuguegarao from space on 21 February 1984"></td><td><img src="../app/public/scenes/tuguegarao/now.webp" alt="Tuguegarao from space on 16 April 2026"></td></tr>
+</table>
+
+A river rises and falls through the year, so we measured the banks and not the water. The smooth white ground beside the river in the 1984 photo is sand, not cloud. The speckled pale ground is land.
+
+The spy photo sits about 10 metres from a picture of 23 March 2001. About 90% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA study of the lower Cagayan River, 2002](https://openjicareport.jica.go.jp/pdf/11871183_01.pdf).
