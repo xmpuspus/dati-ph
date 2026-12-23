@@ -6,7 +6,8 @@ export function useToday(): number {
   const [today, setToday] = useState(() => dayNumber(new Date()));
   useEffect(() => {
     const check = () => setToday(dayNumber(new Date()));
-    const timer = setInterval(check, 20_000);
+    // Each second, because an open map must not show the new answer after midnight.
+    const timer = setInterval(check, 1000);
     document.addEventListener("visibilitychange", check);
     return () => {
       clearInterval(timer);

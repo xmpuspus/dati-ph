@@ -407,6 +407,33 @@ test("a photo that fails to load says so", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("did not load");
 });
 
+test("a puzzle photo that fails to load says so and does not cost a try", async ({ page }) => {
+  await page.route("**/game/scenes/*.webp", (r) => r.fulfill({ status: 503 }));
+  await page.goto("/saan-ito");
+  await expect(page.getByRole("alert")).toContainText("did not load");
+  const map = page.locator(".guessmap svg");
+  await map.scrollIntoViewIfNeeded();
+  await map.click({ position: { x: 150, y: 200 } });
+  await expect(page.locator("button.go")).toBeDisabled();
+});
+
+test("another place is never the place on the screen", async ({ page }) => {
+  await page.goto("/map");
+  const title = page.locator(".caption h2");
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const secret = sceneOfDay(scenes.map((s) => s.id), dayNumber(new Date()));
+  const list = (await atlas(page)).filter((e) => e.game !== secret);
+  // This Math.random lands on the current place first. The page must still move on.
+  const first = await title.innerText();
+  const index = list.findIndex((e) => `${e.name}, ${e.province}` === first);
+  await page.evaluate(([i, n]) => (Math.random = () => (i! + 0.5) / n!), [index, list.length]);
+  for (let i = 0; i < 3; i++) {
+    const before = await title.innerText();
+    await page.getByRole("button", { name: "Show me another place" }).click();
+    await expect(title).not.toHaveText(before);
+  }
+});
+
 test("a failed game request leaves the photos and About working", async ({ page }) => {
   let down = true;
   await page.route("**/game/provinces.json", (r) => (down ? r.fulfill({ status: 503 }) : r.continue()));

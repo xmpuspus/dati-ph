@@ -66,6 +66,7 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
   const [guesses, setGuesses] = useState<Spot[]>(() => load()[day] ?? []);
   const [pin, setPin] = useState<Spot | null>(null);
   const [copied, setCopied] = useState("");
+  const [broken, setBroken] = useState(false);
   const photo = useRef<HTMLElement>(null);
   const startedToday = useRef(day === today);
 
@@ -146,7 +147,12 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
           />
         ) : (
           <figure className="film">
-            <img src={old.src} alt={old.alt} width={IMAGE.w} height={IMAGE.h} />
+            <img src={old.src} alt={old.alt} width={IMAGE.w} height={IMAGE.h} onError={() => setBroken(true)} />
+            {broken && (
+              <p className="developing failed" role="alert">
+                This photo did not load. Check your connection, then load the page again.
+              </p>
+            )}
           </figure>
         )}
       </section>
@@ -225,7 +231,7 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
                   {hints[hints.length - 1]}
                 </p>
               )}
-              <button type="button" className="go" disabled={!pin} onClick={guess}>
+              <button type="button" className="go" disabled={!pin || broken} onClick={guess}>
                 {pin ? `Guess here (${guesses.length + 1} of ${TRIES})` : "Tap the map to place your pin"}
               </button>
               {toToday}

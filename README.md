@@ -6,7 +6,7 @@
 
 Between 1979 and 1984, US spy satellites photographed the Philippines on film. Dati puts those photos on top of recent satellite pictures, so you can drag a line across a place and see what changed.
 
-"Dati" is Tagalog for "before". The site is not online yet, but you can [run it on your computer](#run-it-on-your-computer) in a few minutes. You don't need an account, and it is free.
+"Dati" is Tagalog for "before". The site is not online yet, but you can [run it on your computer](#run-dati-on-your-computer). It is free, and you don't need an account.
 
 [![A recording of the page. A yellow line slides from a grey 1984 photo of Mount Pinatubo to a green recent picture, and a crater lake appears. Then the Bulacan coast shows open water over old fishponds.](docs/demo/slide.gif)](docs/demo/slide.mp4)
 
@@ -37,7 +37,7 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 
 ## Find your town among 220 places
 
-The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres.
+The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres. Most dots are on Luzon, because the archive has few clear photos of the other islands.
 
 [![A recording of the map page. A visitor taps a dot and drags the line between the two pictures. Then the visitor types the name of a town and opens it.](docs/demo/find.gif)](docs/demo/find.mp4)
 
@@ -47,7 +47,7 @@ The map has a dot for each place where the old photo is clear. Type the name of 
 
 [![A recording of the game. A visitor taps the map, reads how far away the guess was, and guesses again. Then the old photo slides open to a recent picture.](docs/demo/guess.gif)](docs/demo/guess.mp4)
 
-## The site also works on a phone
+## The site also fits a phone screen
 
 <a href="docs/demo/phone.mp4"><img src="docs/demo/phone.gif" width="300" alt="A recording on a phone screen. A finger drags the line across Mount Pinatubo and picks the year 1992."></a>
 
@@ -59,16 +59,16 @@ The spy camera swung from side to side, so each photo is a long, curved strip. T
 
 [How Dati lines up a photo](docs/methodology.md) explains every step.
 
-### Story photos sit about 10 to 36 metres from later pictures
+### The typical error of a story photo is about 10 to 36 metres
 
 To test each story photo, we compare it with a later picture that we did not use to line it up. The test works only where the ground still looks the same, so it covers part of each picture. The [gallery](docs/places.md) gives the result for each place.
 
-Photos on the map and in the game pass a simpler test. At least three parts of the photo must agree on the position, and the error must be 100 metres or less.
+Photos on the map and in the game pass a simpler test. At least three parts of the photo must agree on the position, and the typical error must be 100 metres or less. In steep mountains, parts of a photo can be about 300 metres off.
 
 ## What the pictures cannot tell you
 
 - Each picture shows one day. Tides, seasons and floods change what looks like land.
-- One pixel covers about 10 metres, so you cannot see single houses.
+- One pixel covers 10 metres or more, so small houses do not show.
 - The pictures show that a place changed. They do not show who or what changed it.
 - Clouds hide many towns in the old photos, so the map has gaps.
 - Dati uses the free previews of the old film. A copy with full detail costs $30 per photo.
@@ -78,12 +78,12 @@ Photos on the map and in the game pass a simpler test. At least three parts of t
 | Picture | Years | Source | Terms |
 |---|---|---|---|
 | KH-9 HEXAGON spy photos | 1979 to 1984 | [US Geological Survey](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3) | Public domain |
-| Landsat 5 and 7 | 1988 to 2003 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
+| Landsat 4, 5 and 7 | 1988 to 2003 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
 | Sentinel-2 | 2025 and 2026 | Copernicus, through [Earth Search](https://earth-search.aws.element84.com/v1) | Free to use with credit |
 
-## Run it on your computer
+## Run Dati on your computer
 
-You need [Node.js](https://nodejs.org/) 22.12 or later and [pnpm](https://pnpm.io/). The pictures are in this repository, so the download is large.
+You need [pnpm](https://pnpm.io/) and [Node.js](https://nodejs.org/) 22, 24 or 26. For Node.js 22, use 22.12 or later. The pictures are in this repository, so the download is about 150 MB.
 
 ```bash
 git clone --depth 1 https://github.com/xmpuspus/dati-ph.git
@@ -125,4 +125,4 @@ uv run pytest
 
 ## Licence
 
-The code is MIT. The lined-up pictures and the data are CC BY 4.0. The source pictures and the fonts keep their own terms, which [LICENSE](LICENSE) lists.
+The code is MIT. The lined-up pictures and Dati's own data are CC BY 4.0. The source pictures, the place names and the fonts keep their own terms, which [LICENSE](LICENSE) lists.

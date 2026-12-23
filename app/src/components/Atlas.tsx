@@ -75,6 +75,7 @@ export function Atlas({ entries: all, shapes, places, stories, id, go }: Props) 
     .map((p) => ({ p, km: distanceKm(here, centre(p)) }))
     .filter((t) => t.km < 9)
     .sort((a, b) => a.km - b.km)[0]?.p;
+  const others = all.filter((e) => e !== here);
   const size = 1 / zoom.k;
 
   return (
@@ -119,7 +120,7 @@ export function Atlas({ entries: all, shapes, places, stories, id, go }: Props) 
                 Read the story: {stories.find((s) => s.id === told.id) ? told.name : ""}
               </button>
             )}
-            <button type="button" onClick={() => openFresh(all[Math.floor(Math.random() * all.length)]!)}>
+            <button type="button" onClick={() => openFresh(others[Math.floor(Math.random() * others.length)]!)}>
               Show me another place
             </button>
           </div>

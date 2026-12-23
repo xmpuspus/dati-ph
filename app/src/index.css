@@ -527,6 +527,7 @@ button:disabled {
 }
 
 .film {
+  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   place-items: center;

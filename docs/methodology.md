@@ -1,82 +1,94 @@
-# How Dati lines up a spy photo with today
+# How Dati lines up a spy photo with later pictures
 
-## Sources
+Dati has three sets of pictures. The story places have their own pages, the map has one pair of pictures per place, and the daily game uses 60 of the map places. This page explains how each set is made and tested.
 
-| Picture | Years used | Detail | Source |
+## Source pictures
+
+| Picture | Years used | One pixel covers | Source |
 |---|---|---|---|
-| KH-9 HEXAGON preview | 1979 to 1984 | About 10 m across the strip, and 13 m over Mindanao | USGS, Declassified Satellite Imagery 3 |
-| Landsat 5 and 7 | 1988 to 2003 | 30 m | USGS Collection 2, through Microsoft Planetary Computer |
+| KH-9 HEXAGON preview | 1979 to 1984 | About 10 m, and about 13 m over Mindanao | USGS, Declassified Satellite Imagery 3 |
+| Landsat 4, 5 and 7 | 1988 to 2003 | 30 m | USGS Collection 2, through Microsoft Planetary Computer |
 | Sentinel-2 | 2025 and 2026 | 10 m | Copernicus, through Earth Search on AWS |
 
-All pictures of a story place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 pixels.
+All pictures use the same map grid (EPSG:32651) with 10 m pixels. A story picture has 1,840 by 1,380 pixels, and a map or game picture has 1,200 by 900.
 
-## Open pictures
+## Later pictures
 
-`pipeline/fetch_open.py` picks one day and one satellite for each period. It uses only scenes that cover the whole box. If the script cannot read any clear scene, it stops with an error.
+`pipeline/fetch_open.py` picks one day and one satellite for each period. `places.json` fixes the days that the stories describe. If the script cannot read a usable picture, it stops with an error.
 
-If one tile does not cover the box, the script adds the tile beside it. The second tile takes the brightness of the first and fades in across the overlap. This hides the edge between them.
+If one scene does not cover the place, the script adds the scene beside it from the same day. The second scene takes the brightness of the first and fades in where they overlap.
 
-- Landsat scenes must be Tier 1. A Tier 2 scene of Pinatubo sat about 15 km away from its true position.
-- The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
-- Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992.
-- The 1989 picture of Pinatubo had 202 bad values in its red band, in 32 rows. The script replaces each one with the value that the pixel's green and blue bands call for.
-- `places.json` fixes the dates that the stories describe, so that a new build picks the same pictures.
+- The script uses only Tier 1 Landsat scenes. Tier 2 scenes can lie kilometres away from their true position.
+- The Landsat cloud mask misses some solid cloud. So the script also checks temperature and brightness.
+- Fresh volcanic ash looks like cloud to these checks. For Pinatubo, a person picked 26 January 1992.
+- A few Landsat pictures have damaged pixels. The script finds them and works out new values from the other colours.
 
-## Spy photos
+## Story photos
 
-The archive gives four corner positions for each strip. They can be off by several kilometres. `pipeline/register.py` corrects them in five steps:
+The archive gives four corner positions for each strip of film. They can be off by several kilometres. `pipeline/register.py` corrects them in five steps:
 
 1. Remove the tone steps and thin lines where the scanner joined its tiles.
-2. Place the strip on the grid with the archive's rough corners.
+2. Place the strip on the map grid with the archive's rough corners.
 3. Cut a Landsat picture from 1988 to 1996 into patches, and search for each patch in the strip.
-4. Keep the matches that fall near one smooth curve, first at 40 m and then at 10 m.
+4. Keep the matches that lie close to one smooth curve. Repeat the search with a finer step.
 5. Bend the strip along that curve.
 
-A strip fails if fewer than 100 matches fall near the curve. It also fails if the curve folds or stretches the ground too much anywhere in the picture. One failed strip stops the whole build.
+The strips over Mindanao cover about 375 km each. For those, the script also models how the camera swung from side to side, and it tries several starting positions.
 
-`pipeline/merge.py` joins the strips of one pass. The satellite had two cameras. One looked forward and one looked back. Where a cloud hides the ground in the main photo, the script uses the other camera's photo if it saw the ground. The added part takes the brightness of the main photo around it.
+A strip fails if the script keeps fewer than 100 matches. It also fails if the curve folds the ground, or stretches it too much, anywhere in the picture. The build does not publish a place with a failed strip.
 
-The published photo is cleaned only at the real scanner joins, which sit 725 columns apart. A wider cleaning step also smeared mountain ridges. The script then evens out haze and raises the contrast. Subic gets less contrast than the others, because its hills turned white.
+`pipeline/merge.py` joins the strips of one place. The satellite had two cameras. One looked forward and one looked back. Where the main photo is as bright as a cloud and the other camera saw darker ground, the script uses the other photo.
 
-A few dark patches are marks on the film itself, and they stay in the pictures.
+The script then evens out haze and raises the contrast. A few dark patches are marks on the film itself, and they stay in the pictures.
 
-## Accuracy
+## The test of the story photos
 
-The build compares each finished photo with a Landsat picture from 2000 to 2003, which the fit did not use. A patch counts only if it has one clear best position. `place.json` holds the result for each place, and the About page shows it.
+The build compares each finished photo with a Landsat picture from 2000 to 2003, which the fit did not use. It searches for small patches of the old photo in that picture. A patch counts only if it has one clear best position.
+
+The typical gap is the middle value of all patches that count. `place.json` holds it for each place. The About page and the [gallery](places.md) show it.
 
 The first search reaches 250 m around each patch. Ground that moved farther drops out of that result, so a second search reaches 1 km. A test checks that the typical gaps of the two searches agree within 10 m.
 
-This check has a limit. It measures only the ground that still looks alike 16 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 23% at Navotas and Valenzuela to 100% at Santa Cruz, Zambales. The field is `near_share` in `place.json`.
+The test has a limit. It works only where the ground still looks alike 16 or more years later. The share of each picture within 1.5 km of a compared patch runs from 23% at Navotas and Valenzuela to 100% at Santa Cruz, Zambales. The field is `near_share` in `place.json`.
 
-## Game scenes
+## Game photos
 
-`pipeline/game/` finds the true centre of each game photo with the same matching step. The Mindanao frames are about 340 km wide, so the script also models how the camera swung from side to side.
+`pipeline/game/` lines up each game photo in the same way, with the place in the middle of the picture.
 
-A fit cannot grade itself, because it drops the matches that disagree. So `pipeline/game/check.py` measures each photo again. It cuts the photo into nine blocks and searches for each one in a Landsat picture at the stated coordinates. A photo passes if at least three blocks agree and the offset is 100 m or less. All 60 photos pass, and the largest offset is 85 m. In the first version, 11 photos failed this check, and some showed another place.
+A fit cannot grade itself, because it drops the matches that disagree. So `pipeline/game/check.py` measures each photo again, from its stated position only. It cuts the photo into nine blocks and searches for each one in a Landsat picture.
 
-The offset is the middle value of the blocks that agree, so parts of a photo can be farther off. The worst case is Bontoc, in steep mountains. There, single blocks sit up to about 300 m from a second Landsat picture. The camera looked at the slopes at an angle, and a smooth curve cannot follow that.
+The offset is the middle value of the blocks with a clear match. A photo passes only if both of these are true:
 
-`pipeline/game_today.py` adds a recent Sentinel-2 picture of the same spot. A guess wins within 25 km of the centre.
+- The offset is 100 m or less.
+- Three or more blocks lie within 100 m of the middle value.
 
-To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` stops if a photo failed it. A new build can cut slightly different windows. The build downloads about 1 GB of open pictures. `candidates.py` can rename the Mindanao spots that `picks.tsv` uses, so run it only to look for new ones.
+All 60 photos pass, and the largest offset is 85 m.
+
+Parts of a photo can be farther off than its offset. At Bontoc, in steep mountains, we measured single blocks up to about 300 m away. The camera looked at the slopes at an angle, and a smooth curve cannot follow that.
+
+`pipeline/game_today.py` adds a recent Sentinel-2 picture of the same window. A guess wins within 25 km of the centre.
+
+To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` stops if a photo failed it. A new build can cut slightly different windows.
 
 ## Map places
 
-`pipeline/atlas/` does the same work for every town and landmark that a strip covers. The names come from GeoNames. A place joins the map only if all of these are true:
+`pipeline/atlas/` tries every town and landmark that a strip of film covers. The names come from GeoNames. A place joins the map only if all of these are true:
 
-- It passes the check of the game photos. Three or more blocks agree, and the offset is 100 m or less.
-- Clouds cover no more than about a quarter of the old photo. The measure is in `screen.py`.
-- Land covers at least 15% of the window.
+- It passes the check of the game photos.
+- The cloud measure is 0.17 or less. On the game photos, that matched about a quarter of the picture under cloud.
+- At least 15% of the window has the texture of land.
 - A recent Sentinel-2 picture shows at least 85% of the window without cloud.
 - No more than 60% of the window overlaps the window of another place.
-- The two published pictures match each other. The last step compares them directly, and it refuses a pair that is more than 150 m off.
+- The old and the recent picture match each other directly. A clear shift of more than 150 m stops the pair.
 
-If a town fails on one strip, the script tries up to two more strips. `data/atlas/refusals.json` lists the places that did not pass, with the reason. A town inside the window of another place stays in the search, and the search opens that picture.
+Large changes on the ground can hide the last match. A checker looks at those pairs, and at each new pair for haze and cloud. `data/atlas/skip.json` lists the places that the checker took out.
 
-`build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
+If a town fails on one strip, a later run tries up to two more strips. It also starts again from the corrected position of a neighbour. `data/atlas/refusals.json` lists the places that did not pass, with the reason. If the picture of another place shows the town, the search opens that picture.
+
+The 60 game photos are on the map too. `build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
 
 ## Limits
 
-- Each picture shows one day. Tide, season and flood change what looks like land.
-- The free preview is far coarser than the film. Buildings are not visible as separate shapes.
+- Each picture shows one day. Tides, seasons and floods change what looks like land.
+- The free preview is far coarser than the film, so small buildings do not show.
 - A change in the pictures does not show its cause.
