@@ -134,7 +134,8 @@
     "sources": [
       { "name": "European Space Agency, Mount Pinatubo", "url": "https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines" },
       { "name": "VERA Files, February 2019", "url": "https://verafiles.org/articles/eruption-lahar-and-resilience" },
-      { "name": "Philippine Star, September 2002", "url": "https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146" }
+      { "name": "Philippine Star, September 2002", "url": "https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146" },
+      { "name": "Company profile of the mine's owner, Philippine Stock Exchange", "url": "https://edge.pse.com.ph/companyInformation/form.do?cmpy_id=68" }
     ]
   },
   {
@@ -226,17 +227,17 @@
   {
     "id": "kawit",
     "title": "Factories replaced fields on the Cavite coast",
-    "lead": "In March 1988, open land and a few new roads lay here. Today large factory roofs cover that ground, and houses fill many of the fields around it.",
+    "lead": "In March 1988, this was mostly open land, with a few new roads and some first buildings. Today large factory roofs cover that ground, and houses fill many of the fields around it.",
     "body": [
       "This is the Cavite Economic Zone, which makes goods for export. It had 65 companies in 1991 and 242 in June 2003.",
-      "We drew a line around the main block in each picture. With its roads and yards, it covered about 1.1 square kilometres in 1993, 2.7 in 2001 and 3.4 in 2026.",
+      "We drew a line around the main block in each picture. With its roads and yards, it covered about 1.1 square kilometres in 1993, 2.7 in 2001 and about 3 in 2026.",
       "Pick 2001 to see a bare platform of new land in the water to the north-east. The buildings on it today housed online gambling companies, until the government closed the site in December 2024."
     ],
     "limits": "The 1979 spy photo has clouds, and its pale fields can look like roofs. The squares in the bay are ponds or pens, not new land.",
     "left": "1990",
     "marks": [
       { "x": 565, "y": 1025, "side": "then", "on": "1990", "label": "New roads in 1988" },
-      { "x": 1130, "y": 410, "side": "then", "on": "1990", "label": "Shallow water in 1988" },
+      { "x": 1130, "y": 410, "side": "then", "on": "1990", "label": "Open water in 1988" },
       { "x": 565, "y": 1025, "side": "now", "label": "Factory roofs" },
       { "x": 1130, "y": 410, "side": "now", "label": "Buildings on new land" }
     ],
@@ -272,15 +273,39 @@
     ]
   },
   {
+    "id": "dasmarinas",
+    "title": "Houses spread over the fields of Dasmariñas and Imus",
+    "lead": "In July 1990, two blocks of houses stood apart among green fields in the middle of this picture. Today purple-red roofs fill the space between them.",
+    "body": [
+      "Both blocks are in Bagong Bayan, a resettlement area that the government set up in 1975. Pick 1996 to see new estates on the fields. The two blocks already touch by then.",
+      "Dasmariñas had 136,556 people in 1990 and 703,141 in 2020. Imus grew from 92,125 to 496,794 in the same years.",
+      "The wide pale line down the left half of the newest picture is a new motorway, the Cavite-Laguna Expressway."
+    ],
+    "limits": "The 1984 photo is too blurred on its right side to show houses. The pictures come from different months, so shades of green mean little.",
+    "left": "1990",
+    "marks": [
+      { "x": 1170, "y": 675, "side": "then", "on": "1990", "label": "Fields in 1990" },
+      { "x": 1160, "y": 850, "side": "then", "on": "1990", "label": "Southern block in 1990" },
+      { "x": 1170, "y": 675, "side": "now", "label": "Houses today" },
+      { "x": 1330, "y": 720, "side": "now", "on": "1994", "label": "New estate in 1996" }
+    ],
+    "sources": [
+      { "name": "PhilAtlas, census of Dasmariñas", "url": "https://www.philatlas.com/luzon/r04a/cavite/dasmarinas.html" },
+      { "name": "PhilAtlas, census of Imus", "url": "https://www.philatlas.com/luzon/r04a/cavite/imus.html" },
+      { "name": "Wikipedia, Dasmariñas", "url": "https://en.wikipedia.org/wiki/Dasmari%C3%B1as" },
+      { "name": "Wikipedia, Cavite-Laguna Expressway", "url": "https://en.wikipedia.org/wiki/Cavite%E2%80%93Laguna_Expressway" }
+    ]
+  },
+  {
     "id": "newclark",
-    "title": "A new city stands on open ground in Tarlac",
+    "title": "A new city is rising on a former US base in Tarlac",
     "lead": "In March 1990, this was open ground with faint tracks. Today wide roads form a grid here, around a stadium with an oval running track.",
     "body": [
-      "This is New Clark City, which a government agency builds on a former US military base. The stadium was built for the Southeast Asian Games of 2019.",
-      "The dark block in the 1990 picture was a US Navy radio station from 1962 to 1989. Pick 1996 to see new streets inside its outline. Today it is full of houses.",
+      "This is New Clark City, which a government agency builds on a former US military base. The stadium was built for the Southeast Asian Games of 2019. Aeta villagers say they lived here long before the base, and campaigners say the project has displaced hundreds of families. The agency says the government owns the land and that the project displaced nobody.",
+      "The dark block in the 1990 picture was part of a US Navy radio station, which ran from 1962 to 1989. Pick 1996 to see new streets inside its outline. Today it is full of houses.",
       "Rivers at the left turned wide and pale between 1990 and 1996. Pinatubo erupted between those two pictures. We measured one river bed at about 0.5 kilometres in 1990 and 1.1 in 1996."
     ],
-    "limits": "The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.",
+    "limits": "One dot in the 1990 picture covers 30 metres, so small houses do not show. The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.",
     "left": "1990",
     "marks": [
       { "x": 957, "y": 627, "side": "then", "on": "1990", "label": "Open ground in 1990" },
@@ -290,6 +315,7 @@
       { "x": 1070, "y": 480, "side": "now", "on": "1994", "label": "New streets in 1996" }
     ],
     "sources": [
+      { "name": "Al Jazeera, December 2025", "url": "https://www.aljazeera.com/news/2025/12/30/a-filipino-tribe-fights-to-stay-as-a-smart-city-rises-on-a-former-us-base" },
       { "name": "Manila Bulletin, December 2025", "url": "https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub" },
       { "name": "Wikipedia, New Clark City", "url": "https://en.wikipedia.org/wiki/New_Clark_City" },
       { "name": "Wikipedia, US Naval Radio Station, Tarlac", "url": "https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac" }
@@ -322,7 +348,7 @@
     "title": "Fishponds north of Manila became open water",
     "lead": "The green and brown blocks in the March 1990 picture are fishponds with thin walls. Today most of those walls no longer show, and dark open water lies there.",
     "body": [
-      "We drew a line around about 12 square kilometres of ponds in the 1990 picture. In 2026, about half of that area is open water without walls. Earth covers two other parts.",
+      "We drew a line around about 12 square kilometres of ponds in the 1990 picture. In 2026, about half of that area is open water without walls. Two other parts are now a closed landfill and a wide area of fill.",
       "The water at the label was open on five other clear days that we checked, from 2017 to 2025. On two of them, faint lines of old walls show under the water.",
       "Land in this part of the capital sank about 2 centimetres a year from 2003 to 2011, University of the Philippines studies found. They link it to water pumped from wells and for fishponds."
     ],
@@ -335,7 +361,9 @@
     ],
     "sources": [
       { "name": "OpinYon, August 2024", "url": "https://opinyon.net/national/metro-manila-is-sinking" },
-      { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" }
+      { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" },
+      { "name": "Manila Bulletin, August 2025", "url": "https://mb.com.ph/2025/08/26/manila-garbage-now-going-to-san-mateo-as-navotas-landfill-closes" },
+      { "name": "Wikipedia, Navotas Sanitary Landfill (position)", "url": "https://en.wikipedia.org/wiki/Navotas_Sanitary_Landfill" }
     ]
   },
   {
@@ -344,7 +372,8 @@
     "lead": "In November 2001, this was open ground. In December 2025, dark blocks of solar panels cover it, with pale roads between them.",
     "body": [
       "This is MTerra Solar. Work started in November 2024, and the first part opened on 14 July 2026. The newest picture was taken between the two.",
-      "We measured at least 6 square kilometres of panels in that picture. The full plan covers 35 square kilometres in five towns. Pick 1984 to see the same ground in the spy photo."
+      "We measured at least 6 square kilometres of panels in that picture. The full plan covers 35 square kilometres in Gapan city and four towns. Pick 1984 to see the same ground in the spy photo.",
+      "In October 2026, farmers in Gapan said that soil dumped on a road kept them from their farms, and that it was meant to make them sell. The landowner and the mayor said that the farmers do not own that land. The company said that the spot is outside its site and that it did not put the soil there."
     ],
     "limits": "This place has no picture between 2001 and 2025, so the pictures do not show when each block went up. White patches with dark shadows in the newest picture are clouds. White blocks with sharp edges are roofs or bare ground.",
     "left": "2001",
@@ -358,17 +387,18 @@
       { "name": "Meralco PowerGen, July 2026", "url": "https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/" },
       { "name": "Manila Bulletin, July 2026", "url": "https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project" },
       { "name": "Manila Bulletin, November 2024", "url": "https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground" },
+      { "name": "GMA News, October 2026", "url": "https://www.gmanetwork.com/news/topstories/nation/1006241/nueva-ecija-farmers-raise-concerns-over-land-near-mterrasolar-project/story/" },
       { "name": "Wikipedia, Meralco Terra Solar Farm (position)", "url": "https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm" }
     ]
   },
   {
     "id": "lamesa",
-    "title": "The La Mesa forest stayed while the city filled in around it",
+    "title": "The city filled in around the La Mesa forest",
     "lead": "In January 1989, houses, fields and bare ground lay mixed beside this dark forest. Today roofs fill most of that ground, and the forest is still there.",
     "body": [
       "The forest protects the La Mesa reservoir, which stores drinking water for Metro Manila. Roofs now reach the forest on its west and south sides.",
       "San Jose del Monte, to the north, had 142,047 people in 1990 and 651,813 in 2020. Caloocan, to the west, grew from 763,415 to 1,661,584.",
-      "The forest was in danger too. Farmers cleared parts of it with fire. In 1999, groups started to plant trees there, with a plan to fill 15 square kilometres."
+      "The forest was in danger too. A 2015 news report says that few trees were left in 1999, after farmers cleared land with fire. The 1989 and 1995 pictures still show it green. In 1999, groups started to plant trees there. By 2015, they had filled 15 square kilometres."
     ],
     "limits": "The lake and the forest change colour between pictures. Season and light explain some of that, and the pictures do not show how healthy the forest is. Clouds hide parts of the 1979 photo.",
     "left": "1990",
@@ -423,7 +453,7 @@
     ],
     "limits": "Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.",
     "marks": [
-      { "x": 445, "y": 985, "side": "then", "label": "Open land in 1982" },
+      { "x": 350, "y": 1150, "side": "then", "label": "Open land in 1982" },
       { "x": 96, "y": 1200, "side": "then", "label": "No airport in 1982" },
       { "x": 950, "y": 640, "side": "then", "label": "City streets in 1982" },
       { "x": 445, "y": 985, "side": "now", "label": "Houses today" },
@@ -438,12 +468,12 @@
   },
   {
     "id": "cagayandeoro",
-    "title": "Houses covered fields south-west of Cagayan de Oro",
-    "lead": "In August 1993, green fields lay on this flat ground outside the city. Today small roofs cover it.",
+    "title": "Houses covered fields in the south-west of Cagayan de Oro",
+    "lead": "In August 1993, green fields lay on this flat ground away from the city centre. Today small roofs cover it.",
     "body": [
-      "Pick 2002 to see the step between. Large pale blocks show cleared ground, and the first rows of roofs stand to the south of them. In 2026, the roofs cover about 3 square kilometres of this flat ground.",
+      "Pick 2002 to see the step between. Large pale blocks show cleared ground, and the first rows of roofs stand to the south of them. In 2026, houses, shops and streets cover about 4 square kilometres of this flat ground.",
       "The developer of a large project here says that the land was a cattle field when it opened in 1996. The city had 339,598 people in 1990 and 728,402 in 2020.",
-      "New pale strips also follow the big river. Floods from a storm in 2011 killed more than 1,200 people in this part of Mindanao. Dikes and flood walls were then built along the river, with a loan from Japan."
+      "New pale strips also follow the big river. A storm in 2011 killed 1,268 people in the Philippines, 674 of them in this city. Dikes and flood walls were then built along the river, with a loan from Japan."
     ],
     "limits": "The picture cannot tell a dike from a road, so some of the pale strips along the river can be roads. August 1993 was a green month, and fields look brown in some of the other pictures.",
     "left": "1994",
@@ -455,6 +485,7 @@
       { "x": 600, "y": 1000, "side": "now", "on": "2001", "label": "Cleared ground in 2002" }
     ],
     "sources": [
+      { "name": "Philippine Daily Inquirer, what went before: Sendong", "url": "https://newsinfo.inquirer.net/855191/what-went-before-tropical-storm-sendong-2" },
       { "name": "JICA, May 2023", "url": "https://www.jica.go.jp/philippine/english/office/topics/news/230526.html" },
       { "name": "PhilAtlas, census of Cagayan de Oro", "url": "https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html" },
       { "name": "JICA, loan for the river project, March 2015", "url": "https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf" },
@@ -467,7 +498,7 @@
     "lead": "In December 1989, no bridge crossed this river mouth, and the airport had a shorter runway. Today a bridge carries a new road along the shore.",
     "body": [
       "The bridge already crosses the river mouth in the newest picture, from June 2025. It opened to cars on 19 December 2025, together with a new part of the Davao City Coastal Road.",
-      "Pick 2000 to see the airport as a building site, with bare ground around the longer runway. We measured about 2.5 kilometres of runway in 1989 and 3.1 in 2000. The new airport opened on 2 December 2003.",
+      "Pick 2000 to see the airport as a building site, with bare ground around the longer runway. The works made the runway 500 metres longer, so it is now 3 kilometres long. The new airport opened on 2 December 2003.",
       "The city had 849,947 people in 1990 and 1,776,949 in 2020."
     ],
     "limits": "The 1982 photo has bright clouds over the city, each with a black shadow. The purple-grey sea in the newest picture is light on the water.",
@@ -511,7 +542,7 @@
     "lead": "In December 2002, a full lake lay here. Today green plants cover most of it, and open water is left in one channel and a few pools.",
     "body": [
       "Pick 1982 to see rivers and dry land in place of the lake. Work on the dam started that year, and its power station started in December 1985.",
-      "We measured about 10 square kilometres of lake in the 2002 picture, and less than 3 of open water in 2026. On clear days in 2018, 2020 and 2021, the middle of the lake was already green.",
+      "We measured about 10 square kilometres of lake in the 2002 picture, and less than 3 of open water in 2026. On clear days in 2018, 2020 and 2021, plants already covered part of the middle, but more than 4 square kilometres of open water were left.",
       "Mud also fills the lake. It could hold 67 million cubic metres of water in 1985 and only 14 million in 2024, a power company official said."
     ],
     "limits": "The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.",
@@ -545,7 +576,8 @@
       { "x": 802, "y": 243, "side": "now", "label": "Power station from 2006" }
     ],
     "sources": [
-      { "name": "Philippine Center for Investigative Journalism, September 2025", "url": "https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/" },
+      { "name": "Philippine Center for Investigative Journalism, 2 September 2025", "url": "https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/" },
+      { "name": "Philippine Center for Investigative Journalism, 10 September 2025", "url": "https://pcij.org/2025/09/10/its-not-safe-here-anymore-life-in-a-small-philippine-coal-town/" },
       { "name": "Philippine Star, September 2016", "url": "https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/" }
     ]
   },

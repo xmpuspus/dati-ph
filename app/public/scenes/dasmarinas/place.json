@@ -1,6 +1,6 @@
 {
  "id": "dasmarinas",
- "name": "Dasmarinas and Imus",
+ "name": "Dasmariñas and Imus",
  "width": 1840,
  "height": 1380,
  "pixel_m": 10,
@@ -86,6 +86,5 @@
   "p80_m": 22,
   "wide_median_m": 14,
   "near_share": 0.76
- },
- "story": false
+ }
 }

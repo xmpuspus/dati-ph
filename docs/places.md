@@ -1,4 +1,4 @@
-# 25 places with a story, then and now
+# 26 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -78,7 +78,7 @@ The pictures show where the lake is. They do not show how deep the water is or w
 
 The spy photo sits about 36 metres from a picture of 18 March 2002. About 87% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [European Space Agency, Mount Pinatubo](https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines), [VERA Files, February 2019](https://verafiles.org/articles/eruption-lahar-and-resilience), [Philippine Star, September 2002](https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146).
+Sources: [European Space Agency, Mount Pinatubo](https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines), [VERA Files, February 2019](https://verafiles.org/articles/eruption-lahar-and-resilience), [Philippine Star, September 2002](https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146), [Company profile of the mine's owner, Philippine Stock Exchange](https://edge.pse.com.ph/companyInformation/form.do?cmpy_id=68).
 
 ## San Roque Dam turned a river valley into a lake
 
@@ -158,18 +158,31 @@ The spy photo sits about 20 metres from a picture of 3 April 2002. About 37% of 
 
 Sources: [Manila Bulletin, November 2020](https://mb.com.ph/2020/11/15/laguna-technopark-celebrates-30-years), [PhilAtlas, census of Santa Rosa](https://www.philatlas.com/luzon/r04a/laguna/santa-rosa.html), [PhilAtlas, census of Calamba](https://www.philatlas.com/luzon/r04a/laguna/calamba.html), [PhilAtlas, census of Cabuyao](https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html), [OpenStreetMap, Laguna Technopark exit (position)](https://www.openstreetmap.org/node/5400127622).
 
-## A new city stands on open ground in Tarlac
+## Houses spread over the fields of Dasmariñas and Imus
+
+<table>
+<tr><th width="50%">Dasmariñas and Imus, 15 July 1990</th><th width="50%">Dasmariñas and Imus, 17 November 2026</th></tr>
+<tr><td><img src="../app/public/scenes/dasmarinas/1990.webp" alt="Dasmariñas and Imus from space on 15 July 1990"></td><td><img src="../app/public/scenes/dasmarinas/now.webp" alt="Dasmariñas and Imus from space on 17 November 2026"></td></tr>
+</table>
+
+The 1984 photo is too blurred on its right side to show houses. The pictures come from different months, so shades of green mean little.
+
+The spy photo sits about 14 metres from a picture of 26 November 2001. About 76% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [PhilAtlas, census of Dasmariñas](https://www.philatlas.com/luzon/r04a/cavite/dasmarinas.html), [PhilAtlas, census of Imus](https://www.philatlas.com/luzon/r04a/cavite/imus.html), [Wikipedia, Dasmariñas](https://en.wikipedia.org/wiki/Dasmari%C3%B1as), [Wikipedia, Cavite-Laguna Expressway](https://en.wikipedia.org/wiki/Cavite%E2%80%93Laguna_Expressway).
+
+## A new city is rising on a former US base in Tarlac
 
 <table>
 <tr><th width="50%">New Clark City, 25 March 1990</th><th width="50%">New Clark City, 17 November 2026</th></tr>
 <tr><td><img src="../app/public/scenes/newclark/1990.webp" alt="New Clark City from space on 25 March 1990"></td><td><img src="../app/public/scenes/newclark/now.webp" alt="New Clark City from space on 17 November 2026"></td></tr>
 </table>
 
-The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.
+One dot in the 1990 picture covers 30 metres, so small houses do not show. The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.
 
 The spy photo sits about 14 metres from a picture of 3 April 2002. About 69% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [Manila Bulletin, December 2025](https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub), [Wikipedia, New Clark City](https://en.wikipedia.org/wiki/New_Clark_City), [Wikipedia, US Naval Radio Station, Tarlac](https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac).
+Sources: [Al Jazeera, December 2025](https://www.aljazeera.com/news/2025/12/30/a-filipino-tribe-fights-to-stay-as-a-smart-city-rises-on-a-former-us-base), [Manila Bulletin, December 2025](https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub), [Wikipedia, New Clark City](https://en.wikipedia.org/wiki/New_Clark_City), [Wikipedia, US Naval Radio Station, Tarlac](https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac).
 
 ## The Agno River left part of its old bed near Tayug
 
@@ -195,7 +208,7 @@ The pictures do not show why the pond walls went. The 1984 photo is hazy here, s
 
 The spy photo sits about 21 metres from a picture of 3 April 2002. About 23% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sinking), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta).
+Sources: [OpinYon, August 2024](https://opinyon.net/national/metro-manila-is-sinking), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta), [Manila Bulletin, August 2025](https://mb.com.ph/2025/08/26/manila-garbage-now-going-to-san-mateo-as-navotas-landfill-closes), [Wikipedia, Navotas Sanitary Landfill (position)](https://en.wikipedia.org/wiki/Navotas_Sanitary_Landfill).
 
 ## Solar panels cover open ground in Nueva Ecija
 
@@ -208,9 +221,9 @@ This place has no picture between 2001 and 2025, so the pictures do not show whe
 
 The spy photo sits about 14 metres from a picture of 26 November 2001. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
+Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [GMA News, October 2026](https://www.gmanetwork.com/news/topstories/nation/1006241/nueva-ecija-farmers-raise-concerns-over-land-near-mterrasolar-project/story/), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
 
-## The La Mesa forest stayed while the city filled in around it
+## The city filled in around the La Mesa forest
 
 <table>
 <tr><th width="50%">La Mesa and San Jose del Monte, 25 January 1989</th><th width="50%">La Mesa and San Jose del Monte, 17 November 2026</th></tr>
@@ -249,7 +262,7 @@ The spy photo sits about 10 metres from a picture of 19 December 2002. About 49%
 
 Sources: [MindaNews, July 2021](https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/), [Wikipedia, General Santos International Airport](https://en.wikipedia.org/wiki/General_Santos_International_Airport), [PhilAtlas, census of General Santos](https://www.philatlas.com/mindanao/r12/general-santos.html).
 
-## Houses covered fields south-west of Cagayan de Oro
+## Houses covered fields in the south-west of Cagayan de Oro
 
 <table>
 <tr><th width="50%">Cagayan de Oro, 19 August 1993</th><th width="50%">Cagayan de Oro, 25 April 2026</th></tr>
@@ -260,7 +273,7 @@ The picture cannot tell a dike from a road, so some of the pale strips along the
 
 The spy photo sits about 22 metres from a picture of 26 December 2002. About 72% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [JICA, May 2023](https://www.jica.go.jp/philippine/english/office/topics/news/230526.html), [PhilAtlas, census of Cagayan de Oro](https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html), [JICA, loan for the river project, March 2015](https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf), [Pueblo de Oro, the developer's own history](https://pueblodeoro.com/whats-new/embracing-change/).
+Sources: [Philippine Daily Inquirer, what went before: Sendong](https://newsinfo.inquirer.net/855191/what-went-before-tropical-storm-sendong-2), [JICA, May 2023](https://www.jica.go.jp/philippine/english/office/topics/news/230526.html), [PhilAtlas, census of Cagayan de Oro](https://www.philatlas.com/mindanao/r10/cagayan-de-oro.html), [JICA, loan for the river project, March 2015](https://www2.jica.go.jp/yen_loan/pdf/en/6546/20150326_03.pdf), [Pueblo de Oro, the developer's own history](https://pueblodeoro.com/whats-new/embracing-change/).
 
 ## Davao has a longer runway and a road along its shore
 
@@ -312,7 +325,7 @@ The factory with a pier just north-east of the smaller power station is not new.
 
 The spy photo sits about 30 metres from a picture of 26 December 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [Philippine Center for Investigative Journalism, September 2025](https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/), [Philippine Star, September 2016](https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/).
+Sources: [Philippine Center for Investigative Journalism, 2 September 2025](https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/), [Philippine Center for Investigative Journalism, 10 September 2025](https://pcij.org/2025/09/10/its-not-safe-here-anymore-life-in-a-small-philippine-coal-town/), [Philippine Star, September 2016](https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/).
 
 ## The river at Kabacan left a wide loop
 
