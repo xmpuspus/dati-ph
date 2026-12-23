@@ -1,4 +1,4 @@
-# 18 places with a story, then and now
+# 19 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -235,3 +235,16 @@ The 1984 photo is hazy and has clouds over the land, so it does not show this ch
 The spy photo sits about 10 metres from a picture of 8 May 2003. About 28% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Filinvest City, About](https://filinvestcity.com/about), [Wikipedia, Filinvest City](https://en.wikipedia.org/wiki/Filinvest_City), [Wikipedia, Muntinlupa-Cavite Expressway](https://en.wikipedia.org/wiki/Muntinlupa%E2%80%93Cavite_Expressway), [PIDS study of fish pens in the lake, 2007](https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0720.pdf).
+
+## General Santos built a new airport on open land
+
+<table>
+<tr><th width="50%">General Santos, 1 November 1982</th><th width="50%">General Santos, 8 December 2026</th></tr>
+<tr><td><img src="../app/public/scenes/gensan/then.webp" alt="General Santos from space on 1 November 1982"></td><td><img src="../app/public/scenes/gensan/now.webp" alt="General Santos from space on 8 December 2026"></td></tr>
+</table>
+
+Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.
+
+The spy photo sits about 10 metres from a picture of 19 December 2002. About 49% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [MindaNews, July 2021](https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/), [Wikipedia, General Santos International Airport](https://en.wikipedia.org/wiki/General_Santos_International_Airport), [PhilAtlas, census of General Santos](https://www.philatlas.com/mindanao/r12/general-santos.html).

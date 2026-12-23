@@ -411,5 +411,29 @@
       { "name": "Wikipedia, Muntinlupa-Cavite Expressway", "url": "https://en.wikipedia.org/wiki/Muntinlupa%E2%80%93Cavite_Expressway" },
       { "name": "PIDS study of fish pens in the lake, 2007", "url": "https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0720.pdf" }
     ]
+  },
+  {
+    "id": "gensan",
+    "title": "General Santos built a new airport on open land",
+    "lead": "In 1982, open land lay at the lower left of this picture. Today an airport runway crosses it, and a wide district of houses stands beside it.",
+    "body": [
+      "Pick 1994 to see the building site, a bright patch of bare ground at the lower left. The airport opened in July 1996, and the United States helped to pay for it. The runway is 3.2 kilometres long, and its south end lies outside the picture.",
+      "It replaced a smaller airport beside the river on the right. That one is still there, and the air force now uses it.",
+      "General Santos had 149,396 people in 1980 and 697,315 in 2020."
+    ],
+    "limits": "Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.",
+    "marks": [
+      { "x": 445, "y": 985, "side": "then", "label": "Open land in 1982" },
+      { "x": 96, "y": 1200, "side": "then", "label": "No airport in 1982" },
+      { "x": 950, "y": 640, "side": "then", "label": "City streets in 1982" },
+      { "x": 445, "y": 985, "side": "now", "label": "Houses today" },
+      { "x": 96, "y": 1200, "side": "now", "label": "New runway" },
+      { "x": 1640, "y": 740, "side": "now", "label": "The older airport" }
+    ],
+    "sources": [
+      { "name": "MindaNews, July 2021", "url": "https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/" },
+      { "name": "Wikipedia, General Santos International Airport", "url": "https://en.wikipedia.org/wiki/General_Santos_International_Airport" },
+      { "name": "PhilAtlas, census of General Santos", "url": "https://www.philatlas.com/mindanao/r12/general-santos.html" }
+    ]
   }
 ]
