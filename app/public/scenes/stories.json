@@ -526,5 +526,27 @@
       { "name": "Manila Bulletin, August 2024", "url": "https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding" },
       { "name": "Wikipedia, Pulangi Dam", "url": "https://en.wikipedia.org/wiki/Pulangi_Dam" }
     ]
+  },
+  {
+    "id": "tagoloan",
+    "title": "Two coal power stations stand on old fields and open shore",
+    "lead": "In December 2002, fields and bare shore lay here. Today a large power station stands there, with a black yard and a ship at its pier.",
+    "body": [
+      "This is the FDC Misamis coal power station in Villanueva, which started in 2016. The smaller one, about 1.7 kilometres to the north-east, started in 2006.",
+      "We drew a line around the whole site of the larger one in the newest picture. It covers about half a square kilometre.",
+      "Look south of the river mouth too. A long pier and large sheds stand there now, and the 2002 picture shows open ground and shore."
+    ],
+    "limits": "The factory with a pier just north-east of the smaller power station is not new. It is in the 1982 photo too. The river bed looks wide and pale in some pictures, and that can be low water.",
+    "left": "2001",
+    "marks": [
+      { "x": 690, "y": 375, "side": "then", "label": "Open land in 1982" },
+      { "x": 690, "y": 375, "side": "then", "on": "2001", "label": "Fields in 2002" },
+      { "x": 690, "y": 375, "side": "now", "label": "Power station from 2016" },
+      { "x": 802, "y": 243, "side": "now", "label": "Power station from 2006" }
+    ],
+    "sources": [
+      { "name": "Philippine Center for Investigative Journalism, September 2025", "url": "https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/" },
+      { "name": "Philippine Star, September 2016", "url": "https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/" }
+    ]
   }
 ]

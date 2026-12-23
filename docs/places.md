@@ -1,4 +1,4 @@
-# 23 places with a story, then and now
+# 24 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -300,3 +300,16 @@ The pictures do not show how deep the mud in the lake is, or whether the plants 
 The spy photo sits about 22 metres from a picture of 3 December 2002. About 46% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding), [Wikipedia, Pulangi Dam](https://en.wikipedia.org/wiki/Pulangi_Dam).
+
+## Two coal power stations stand on old fields and open shore
+
+<table>
+<tr><th width="50%">Tagoloan and Villanueva, 26 December 2002</th><th width="50%">Tagoloan and Villanueva, 25 April 2026</th></tr>
+<tr><td><img src="../app/public/scenes/tagoloan/2001.webp" alt="Tagoloan and Villanueva from space on 26 December 2002"></td><td><img src="../app/public/scenes/tagoloan/now.webp" alt="Tagoloan and Villanueva from space on 25 April 2026"></td></tr>
+</table>
+
+The factory with a pier just north-east of the smaller power station is not new. It is in the 1982 photo too. The river bed looks wide and pale in some pictures, and that can be low water.
+
+The spy photo sits about 30 metres from a picture of 26 December 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Philippine Center for Investigative Journalism, September 2025](https://pcij.org/2025/09/02/small-philippines-town-coal-plant-key-dirty-energy-exit/), [Philippine Star, September 2016](https://www.philstar.com/business/2016/09/02/1619467/filinvest-power-plant-adds-405-mw-mindanao-grid/amp/).
