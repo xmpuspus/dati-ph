@@ -1,4 +1,4 @@
-# 13 places with a story, then and now
+# 14 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -170,3 +170,16 @@ The older pictures are from dry months and the newest is from November, so some 
 The spy photo sits about 14 metres from a picture of 3 April 2002. About 69% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Manila Bulletin, December 2025](https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub), [Wikipedia, New Clark City](https://en.wikipedia.org/wiki/New_Clark_City), [Wikipedia, US Naval Radio Station, Tarlac](https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac).
+
+## The Agno River left part of its old bed near Tayug
+
+<table>
+<tr><th width="50%">Agno river at Tayug, 25 March 1990</th><th width="50%">Agno river at Tayug, 15 October 2026</th></tr>
+<tr><td><img src="../app/public/scenes/tayug/1990.webp" alt="Agno river at Tayug from space on 25 March 1990"></td><td><img src="../app/public/scenes/tayug/now.webp" alt="Agno river at Tayug from space on 15 October 2026"></td></tr>
+</table>
+
+The pictures do not show why the river changed. The older pictures are from dry months and the newest is from October, so some of the green is the season. In the upper half, the bed is still about as wide as in the 1990 picture.
+
+The spy photo sits about 10 metres from a picture of 3 April 2002. About 74% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA report on the Agno River works](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2008/pdf/e_project19_full.pdf).

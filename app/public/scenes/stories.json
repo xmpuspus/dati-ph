@@ -294,5 +294,27 @@
       { "name": "Wikipedia, New Clark City", "url": "https://en.wikipedia.org/wiki/New_Clark_City" },
       { "name": "Wikipedia, US Naval Radio Station, Tarlac", "url": "https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac" }
     ]
+  },
+  {
+    "id": "tayug",
+    "title": "The Agno River left part of its old bed near Tayug",
+    "lead": "In March 1990, a wide pale river bed crossed this ground. In October 2026, plants and fields cover most of it here, and the water keeps to one narrow channel.",
+    "body": [
+      "We measured along one row of the picture, through the lower label. The bed was about 1 kilometre wide there, or more, in 1990, 1996 and 2002. In 2026 the channel is less than 0.2 kilometres wide.",
+      "Farther up, the river moved. In 1990 it ran through the upper label. By 2002 it ran about 600 metres to the west, and fields lie in the old place today.",
+      "San Roque Dam, upstream, has held back flood water since 2003, a Japanese report says. The move at the upper label came before that."
+    ],
+    "limits": "The pictures do not show why the river changed. The older pictures are from dry months and the newest is from October, so some of the green is the season. In the upper half, the bed is still about as wide as in the 1990 picture.",
+    "left": "1990",
+    "marks": [
+      { "x": 645, "y": 1040, "side": "then", "label": "River bed in 1984" },
+      { "x": 645, "y": 1040, "side": "then", "on": "1990", "label": "Wide river bed in 1990" },
+      { "x": 832, "y": 215, "side": "then", "on": "1990", "label": "River in 1990" },
+      { "x": 645, "y": 1040, "side": "now", "label": "Plants on the old bed" },
+      { "x": 832, "y": 215, "side": "now", "label": "Fields today" }
+    ],
+    "sources": [
+      { "name": "JICA report on the Agno River works", "url": "https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2008/pdf/e_project19_full.pdf" }
+    ]
   }
 ]
