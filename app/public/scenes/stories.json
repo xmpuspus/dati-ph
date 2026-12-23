@@ -504,5 +504,27 @@
     "sources": [
       { "name": "JICA study of the lower Cagayan River, 2002", "url": "https://openjicareport.jica.go.jp/pdf/11871183_01.pdf" }
     ]
+  },
+  {
+    "id": "pulangi",
+    "title": "Plants now cover most of the lake behind Pulangi Dam",
+    "lead": "In December 2002, a full lake lay here. Today green plants cover most of it, and open water is left in one channel and a few pools.",
+    "body": [
+      "Pick 1982 to see rivers and dry land in place of the lake. Work on the dam started that year, and its power station started in December 1985.",
+      "We measured about 10 square kilometres of lake in the 2002 picture, and less than 3 of open water in 2026. On clear days in 2018, 2020 and 2021, the middle of the lake was already green.",
+      "Mud also fills the lake. It could hold 67 million cubic metres of water in 1985 and only 14 million in 2024, a power company official said."
+    ],
+    "limits": "The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.",
+    "left": "2001",
+    "marks": [
+      { "x": 1080, "y": 1095, "side": "then", "label": "Dry land in 1982" },
+      { "x": 1080, "y": 1095, "side": "then", "on": "2001", "label": "Full lake in 2002" },
+      { "x": 1080, "y": 1095, "side": "now", "label": "Green plants in 2026" },
+      { "x": 966, "y": 1335, "side": "now", "label": "Dam" }
+    ],
+    "sources": [
+      { "name": "Manila Bulletin, August 2024", "url": "https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding" },
+      { "name": "Wikipedia, Pulangi Dam", "url": "https://en.wikipedia.org/wiki/Pulangi_Dam" }
+    ]
   }
 ]

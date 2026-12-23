@@ -1,4 +1,4 @@
-# 22 places with a story, then and now
+# 23 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -287,3 +287,16 @@ A river rises and falls through the year, so we measured the banks and not the w
 The spy photo sits about 10 metres from a picture of 23 March 2001. About 90% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA study of the lower Cagayan River, 2002](https://openjicareport.jica.go.jp/pdf/11871183_01.pdf).
+
+## Plants now cover most of the lake behind Pulangi Dam
+
+<table>
+<tr><th width="50%">Pulangi reservoir, 3 December 2002</th><th width="50%">Pulangi reservoir, 23 March 2026</th></tr>
+<tr><td><img src="../app/public/scenes/pulangi/2001.webp" alt="Pulangi reservoir from space on 3 December 2002"></td><td><img src="../app/public/scenes/pulangi/now.webp" alt="Pulangi reservoir from space on 23 March 2026"></td></tr>
+</table>
+
+The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.
+
+The spy photo sits about 22 metres from a picture of 3 December 2002. About 46% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding), [Wikipedia, Pulangi Dam](https://en.wikipedia.org/wiki/Pulangi_Dam).
