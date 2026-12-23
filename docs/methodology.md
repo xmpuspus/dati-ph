@@ -60,6 +60,20 @@ The offset is the middle value of the blocks that agree, so parts of a photo can
 
 To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` stops if a photo failed it. A new build can cut slightly different windows. The build downloads about 1 GB of open pictures. `candidates.py` can rename the Mindanao spots that `picks.tsv` uses, so run it only to look for new ones.
 
+## Map places
+
+`pipeline/atlas/` does the same work for every town and landmark that a strip covers. The names come from GeoNames. A place joins the map only if all of these are true:
+
+- It passes the check of the game photos. Three or more blocks agree, and the offset is 100 m or less.
+- Clouds cover no more than about a quarter of the old photo. The measure is in `screen.py`.
+- Land covers at least 15% of the window.
+- A recent Sentinel-2 picture shows at least 85% of the window without cloud.
+- No more than 40% of the window overlaps the window of another place.
+
+If a town fails on one strip, the script tries up to two more strips. `data/atlas/refusals.json` lists the places that did not pass, with the reason. A town inside the window of another place stays in the search, and the search opens that picture.
+
+`build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
+
 ## Limits
 
 - Each picture shows one day. Tide, season and flood change what looks like land.

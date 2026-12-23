@@ -58,13 +58,21 @@ export function About({ places }: { places: Place[] }) {
         <li>A change you see here does not show who or what caused it.</li>
       </ul>
 
-      <h2>The game uses 60 photos from Luzon, Mindoro, Palawan and Mindanao</h2>
+      <h2>The map shows the places that passed a position check</h2>
       <p>
-        Every visitor gets the same photo each day, and the set starts again after 60 days. None of the photos shows the
-        Visayas, because the archive's few previews of that area are blank. The Mindanao photos look softer, because they
-        come from wider and coarser strips. We compared each photo with a Landsat picture at the same coordinates. Most sit
-        within 100 m of their place. In steep mountains, parts of a photo can be about 300 m off. A guess within 25 km of
-        the centre wins.
+        We tried every town and landmark with a clear old photo. For each one, we compared the old photo with a Landsat
+        picture at the same coordinates. If the two did not agree within 100 metres, we left the place out. In steep
+        mountains, parts of a photo can still be about 300 metres off.
+      </p>
+      <p>
+        The map does not show the Visayas, because the archive's few previews of that area are blank. Clouds hide many
+        towns elsewhere. The Mindanao photos look softer, because they come from wider and coarser strips.
+      </p>
+
+      <h2>The game uses 60 of these photos</h2>
+      <p>
+        Every visitor gets the same photo each day, and the set starts again after 60 days. A guess within 25 km of the
+        centre wins. The map page hides the place of the day until midnight in Manila.
       </p>
 
       <h2>The site keeps your guesses on your device</h2>
