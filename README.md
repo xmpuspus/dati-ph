@@ -17,20 +17,20 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 <table>
 <tr><th width="50%">Then</th><th width="50%">Now</th></tr>
 <tr>
-<td><img src="app/public/scenes/pinatubo/then.webp" alt="Mount Pinatubo in 1984, a rough grey mountain without a lake"></td>
-<td><img src="app/public/scenes/pinatubo/now.webp" alt="Mount Pinatubo in 2025, with a dark lake in its crater and pale ash in the valleys"></td>
+<td><img src="app/public/scenes/sanroque/then.webp" alt="A river winds between steep hills in 1984"></td>
+<td><img src="app/public/scenes/sanroque/now.webp" alt="A dark lake behind a dam in 2026"></td>
 </tr>
-<tr><td colspan="2"><b>Mount Pinatubo, 1984 and 2025.</b> The top of the mountain collapsed in the 1991 eruption. A lake fills the crater now.</td></tr>
+<tr><td colspan="2"><b>San Roque Dam, Pangasinan, 1984 and 2026.</b> The Agno River wound through these hills. Today a lake covers that stretch, behind a dam.</td></tr>
 <tr>
-<td><img src="app/public/scenes/manila/then.webp" alt="Manila Bay in 1984, with open water along the shore"></td>
-<td><img src="app/public/scenes/manila/now.webp" alt="Manila Bay in 2026, with city blocks and new islands in the bay"></td>
+<td><img src="app/public/scenes/tuguegarao/then.webp" alt="Two rivers meet beside a small town in 1984"></td>
+<td><img src="app/public/scenes/tuguegarao/now.webp" alt="A city between the same two rivers in 2026"></td>
 </tr>
-<tr><td colspan="2"><b>Manila Bay, 1984 and 2026.</b> City blocks and new islands stand where the old photo shows open water.</td></tr>
+<tr><td colspan="2"><b>Tuguegarao, Cagayan, 1984 and 2026.</b> A city fills the land between two rivers. The Cagayan River has moved its banks.</td></tr>
 <tr>
-<td><img src="app/public/scenes/bulacan/then.webp" alt="The Bulacan coast in 1984, with fishponds that reach the bay"></td>
-<td><img src="app/public/scenes/bulacan/now.webp" alt="The Bulacan coast in 2025, with open water over many of the old fishponds"></td>
+<td><img src="app/public/scenes/mapanuepe/then.webp" alt="A river valley with a pale open mine in 1984"></td>
+<td><img src="app/public/scenes/mapanuepe/now.webp" alt="A dark lake in the same valley in 2026"></td>
 </tr>
-<tr><td colspan="2"><b>Bulacan coast, 1984 and 2025.</b> Fishponds reached the bay. Open water covers many of them today.</td></tr>
+<tr><td colspan="2"><b>Mapanuepe Lake, Zambales, 1984 and 2026.</b> Mud from Pinatubo's 1991 eruption blocked the river. A lake filled the valley.</td></tr>
 </table>
 
 [All 5 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
@@ -59,7 +59,7 @@ The spy camera swung from side to side, so each photo is a long, curved strip. T
 
 [How Dati lines up a photo](docs/methodology.md) explains every step.
 
-### Story photos sit about 14 to 32 metres from later pictures
+### Story photos sit about 10 to 36 metres from later pictures
 
 To test each story photo, we compare it with a later picture that we did not use to line it up. The test works only where the ground still looks the same, so it covers part of each picture. The [gallery](docs/places.md) gives the result for each place.
 
@@ -78,7 +78,7 @@ Photos on the map and in the game pass a simpler test. At least three parts of t
 | Picture | Years | Source | Terms |
 |---|---|---|---|
 | KH-9 HEXAGON spy photos | 1979 to 1984 | [US Geological Survey](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3) | Public domain |
-| Landsat 5 and 7 | 1988 to 2002 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
+| Landsat 5 and 7 | 1988 to 2003 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
 | Sentinel-2 | 2025 and 2026 | Copernicus, through [Earth Search](https://earth-search.aws.element84.com/v1) | Free to use with credit |
 
 ## Run it on your computer

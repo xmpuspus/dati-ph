@@ -24,7 +24,7 @@ export function About({ places }: { places: Place[] }) {
         such as ridges and roads. Then we bend the strip until those features line up.
       </p>
       <p>
-        The table shows how far apart the old photo and a 2001 or 2002 picture still are. We did not use that picture to
+        The table shows how far apart the old photo and a picture from 2000 to 2003 still are. We did not use that picture to
         line them up. We can measure the gap only where the ground still looks alike, and never on open water. The last
         column shows how much of each picture lies within 1.5 km of a measured spot.
       </p>
@@ -54,7 +54,7 @@ export function About({ places }: { places: Place[] }) {
         <li>Tides, floods and seasons change what looks like land.</li>
         <li>The old photos are black and white. We raised their contrast and smoothed the bands that the scanner left.</li>
         <li>Where one camera saw a cloud, we used the second camera's photo from the same pass if it saw the ground.</li>
-        <li>Pictures from 1988 to 2002 are three times coarser than the others.</li>
+        <li>Pictures from 1988 to 2003 are three times coarser than the newest ones.</li>
         <li>A change you see here does not show who or what caused it.</li>
       </ul>
 

@@ -4,11 +4,11 @@
 
 | Picture | Years used | Detail | Source |
 |---|---|---|---|
-| KH-9 HEXAGON preview | 1979 and 1984 for the five places | About 10 m across the strip | USGS, Declassified Satellite Imagery 3 |
-| Landsat 5 and 7 | 1988 to 2002 | 30 m | USGS Collection 2, through Microsoft Planetary Computer |
+| KH-9 HEXAGON preview | 1979 to 1984 | About 10 m across the strip, and 13 m over Mindanao | USGS, Declassified Satellite Imagery 3 |
+| Landsat 5 and 7 | 1988 to 2003 | 30 m | USGS Collection 2, through Microsoft Planetary Computer |
 | Sentinel-2 | 2025 and 2026 | 10 m | Copernicus, through Earth Search on AWS |
 
-All pictures of a place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 pixels.
+All pictures of a story place share one grid: EPSG:32651, 10 m pixels, 1,840 by 1,380 pixels.
 
 ## Open pictures
 
@@ -20,7 +20,7 @@ If one tile does not cover the box, the script adds the tile beside it. The seco
 - The Landsat cloud mask missed some scenes that are solid cloud. So the script also checks temperature and brightness. Cloud tops are colder than 13 °C, and cloud is bright in blue.
 - Fresh volcanic ash is also bright in blue. For Pinatubo, a person picked 26 January 1992.
 - The 1989 picture of Pinatubo had 202 bad values in its red band, in 32 rows. The script replaces each one with the value that the pixel's green and blue bands call for.
-- `places.json` holds that date and three others that must not change, because the stories describe those pictures.
+- `places.json` fixes the dates that the stories describe, so that a new build picks the same pictures.
 
 ## Spy photos
 
@@ -42,11 +42,11 @@ A few dark patches are marks on the film itself, and they stay in the pictures.
 
 ## Accuracy
 
-The build compares each finished photo with the 2001 or 2002 Landsat picture, which the fit did not use. A patch counts only if it has one clear best position. `place.json` holds the result for each place, and the About page shows it.
+The build compares each finished photo with a Landsat picture from 2000 to 2003, which the fit did not use. A patch counts only if it has one clear best position. `place.json` holds the result for each place, and the About page shows it.
 
 The first search reaches 250 m around each patch. Ground that moved farther drops out of that result, so a second search reaches 1 km. A test checks that the typical gaps of the two searches agree within 10 m.
 
-This check has a limit. It measures only the ground that still looks alike 17 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 31% at Manila Bay to 84% at Subic Bay. The field is `near_share` in `place.json`.
+This check has a limit. It measures only the ground that still looks alike 16 or more years later, and never open water. The share of each picture within 1.5 km of a compared patch runs from 23% at Navotas and Valenzuela to 100% at Santa Cruz, Zambales. The field is `near_share` in `place.json`.
 
 ## Game scenes
 
