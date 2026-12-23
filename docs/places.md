@@ -1,4 +1,4 @@
-# 9 places with a story, then and now
+# 10 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -118,3 +118,16 @@ The pictures do not show how deep the water is or where floods reach. Fields can
 The spy photo sits about 28 metres from a picture of 3 April 2002. About 42% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [JICA report on the Pampanga Delta project, 2005](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2005/pdf/2-14_full.pdf).
+
+## Mud from Pinatubo widened the Bucao river bed
+
+<table>
+<tr><th width="50%">Botolan and the Bucao river, 11 January 1990</th><th width="50%">Botolan and the Bucao river, 5 November 2026</th></tr>
+<tr><td><img src="../app/public/scenes/botolan/1990.webp" alt="Botolan and the Bucao river from space on 11 January 1990"></td><td><img src="../app/public/scenes/botolan/now.webp" alt="Botolan and the Bucao river from space on 5 November 2026"></td></tr>
+</table>
+
+The pictures do not show how thick the mud is. Hills look brown in dry months and green in wet ones, so their colour is not part of this change.
+
+The spy photo sits about 28 metres from a picture of 5 October 2000. About 81% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA study of the rivers west of Pinatubo](https://openjicareport.jica.go.jp/pdf/11734571_02.pdf).

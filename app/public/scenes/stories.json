@@ -200,5 +200,27 @@
     "sources": [
       { "name": "JICA report on the Pampanga Delta project, 2005", "url": "https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2005/pdf/2-14_full.pdf" }
     ]
+  },
+  {
+    "id": "botolan",
+    "title": "Mud from Pinatubo widened the Bucao river bed",
+    "lead": "In January 1990, open brown land lay south of this river. Today the grey river bed covers that ground.",
+    "body": [
+      "Pinatubo erupted in June 1991. Thick mud of ash and water ran down this river until 1995. It buried villages upstream and spread over about 55 square kilometres of farmland along the river, a Japanese study says.",
+      "We measured the bed straight up the picture at the label. It was about 1.2 kilometres wide in 1990, a little over 2 in 2000 and 2.6 in 2026.",
+      "Pick 1984 to see an island in the old river. The north side of the bed is now a straight line. A dike 5.8 kilometres long was built on that bank after the eruption."
+    ],
+    "limits": "The pictures do not show how thick the mud is. Hills look brown in dry months and green in wet ones, so their colour is not part of this change.",
+    "left": "1990",
+    "marks": [
+      { "x": 970, "y": 635, "side": "then", "label": "Island in the river" },
+      { "x": 1100, "y": 770, "side": "then", "on": "1990", "label": "Open land in 1990" },
+      { "x": 1100, "y": 770, "side": "now", "label": "River bed today" },
+      { "x": 1000, "y": 588, "side": "now", "label": "Straight north bank" },
+      { "x": 1100, "y": 770, "side": "now", "on": "2001", "label": "River bed in 2000" }
+    ],
+    "sources": [
+      { "name": "JICA study of the rivers west of Pinatubo", "url": "https://openjicareport.jica.go.jp/pdf/11734571_02.pdf" }
+    ]
   }
 ]
