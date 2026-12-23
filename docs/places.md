@@ -221,7 +221,7 @@ This place has no picture between 2001 and 2025, so the pictures do not show whe
 
 The spy photo sits about 14 metres from a picture of 26 November 2001. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
-Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [GMA News, October 2026](https://www.gmanetwork.com/news/topstories/nation/1006241/nueva-ecija-farmers-raise-concerns-over-land-near-mterrasolar-project/story/), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
+Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [GMA News, October 2026](https://www.gmanetwork.com/news/topstories/nation/1006241/nueva-ecija-farmers-raise-concerns-over-land-near-mterrasolar-project/story/), [Daily Tribune, October 2026](https://tribune.net.ph/2026/10/28/farmers-associations-denounce-harassment-on-land-issue-in-gapan), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
 
 ## The city filled in around the La Mesa forest
 
