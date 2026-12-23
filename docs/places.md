@@ -1,4 +1,4 @@
-# 12 places with a story, then and now
+# 13 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -157,3 +157,16 @@ July is a rainy month, and the later pictures are from dry months, so part of th
 The spy photo sits about 20 metres from a picture of 3 April 2002. About 37% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Manila Bulletin, November 2020](https://mb.com.ph/2020/11/15/laguna-technopark-celebrates-30-years), [PhilAtlas, census of Santa Rosa](https://www.philatlas.com/luzon/r04a/laguna/santa-rosa.html), [PhilAtlas, census of Calamba](https://www.philatlas.com/luzon/r04a/laguna/calamba.html), [PhilAtlas, census of Cabuyao](https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html), [OpenStreetMap, Laguna Technopark exit (position)](https://www.openstreetmap.org/node/5400127622).
+
+## A new city stands on open ground in Tarlac
+
+<table>
+<tr><th width="50%">New Clark City, 25 March 1990</th><th width="50%">New Clark City, 17 November 2026</th></tr>
+<tr><td><img src="../app/public/scenes/newclark/1990.webp" alt="New Clark City from space on 25 March 1990"></td><td><img src="../app/public/scenes/newclark/now.webp" alt="New Clark City from space on 17 November 2026"></td></tr>
+</table>
+
+The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.
+
+The spy photo sits about 14 metres from a picture of 3 April 2002. About 69% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Manila Bulletin, December 2025](https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub), [Wikipedia, New Clark City](https://en.wikipedia.org/wiki/New_Clark_City), [Wikipedia, US Naval Radio Station, Tarlac](https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac).

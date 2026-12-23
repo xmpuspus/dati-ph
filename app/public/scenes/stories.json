@@ -270,5 +270,29 @@
       { "name": "PhilAtlas, census of Cabuyao", "url": "https://www.philatlas.com/luzon/r04a/laguna/cabuyao.html" },
       { "name": "OpenStreetMap, Laguna Technopark exit (position)", "url": "https://www.openstreetmap.org/node/5400127622" }
     ]
+  },
+  {
+    "id": "newclark",
+    "title": "A new city stands on open ground in Tarlac",
+    "lead": "In March 1990, this was open ground with faint tracks. Today wide roads form a grid here, around a stadium with an oval running track.",
+    "body": [
+      "This is New Clark City, which a government agency builds on a former US military base. The stadium was built for the Southeast Asian Games of 2019.",
+      "The dark block in the 1990 picture was a US Navy radio station from 1962 to 1989. Pick 1996 to see new streets inside its outline. Today it is full of houses.",
+      "Rivers at the left turned wide and pale between 1990 and 1996. Pinatubo erupted between those two pictures. We measured one river bed at about 0.5 kilometres in 1990 and 1.1 in 1996."
+    ],
+    "limits": "The older pictures are from dry months and the newest is from November, so some of the green is the season. The pictures do not prove what filled the pale rivers at the left.",
+    "left": "1990",
+    "marks": [
+      { "x": 957, "y": 627, "side": "then", "on": "1990", "label": "Open ground in 1990" },
+      { "x": 1000, "y": 455, "side": "then", "on": "1990", "label": "Old US radio station" },
+      { "x": 957, "y": 627, "side": "now", "label": "Running track" },
+      { "x": 1000, "y": 455, "side": "now", "label": "Houses today" },
+      { "x": 1070, "y": 480, "side": "now", "on": "1994", "label": "New streets in 1996" }
+    ],
+    "sources": [
+      { "name": "Manila Bulletin, December 2025", "url": "https://mb.com.ph/2025/12/17/bcda-grants-philippine-athletes-permanent-access-to-new-clark-city-hub" },
+      { "name": "Wikipedia, New Clark City", "url": "https://en.wikipedia.org/wiki/New_Clark_City" },
+      { "name": "Wikipedia, US Naval Radio Station, Tarlac", "url": "https://en.wikipedia.org/wiki/U.S._Naval_Radio_Station,_Tarlac" }
+    ]
   }
 ]
