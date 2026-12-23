@@ -112,5 +112,92 @@
       { "name": "GMA News and Reuters, November 2019", "url": "https://www.gmanetwork.com/news/topstories/specialreports/717342/rising-seas-threaten-early-end-for-sinking-village-in-bulakan-bulacan/story/" },
       { "name": "USGS, Pampanga River delta", "url": "https://www.usgs.gov/media/images/pampanga-river-delta" }
     ]
+  },
+  {
+    "id": "mapanuepe",
+    "title": "A lake filled this valley after Pinatubo erupted in 1991",
+    "lead": "In 1984, a river ran through this valley south of the volcano. Today a lake covers the valley floor.",
+    "body": [
+      "Pinatubo erupted in June 1991. Mud, ash and rock flowed down from the volcano and blocked the river. The valley and its villages went under water. In 2019, a church steeple still rose from the lake.",
+      "Pick 1993 to see the lake two years after the eruption. We measured almost 7 square kilometres of water in that picture, and a little over 5 in the newest one. The wide grey fan above the lake is mud and rock from the volcano.",
+      "The pale ground to the right of the lake is an old copper mine. It is in the 1984 photo too, and it stopped work in 1997. The bright blue water in the 1990 picture is a pond at the mine."
+    ],
+    "limits": "The pictures show where the water is. They do not show how deep it is or what lies under it.",
+    "marks": [
+      { "x": 1090, "y": 660, "side": "then", "label": "River valley, no lake" },
+      { "x": 1500, "y": 930, "side": "then", "label": "Copper mine" },
+      { "x": 1090, "y": 670, "side": "now", "label": "New lake" },
+      { "x": 780, "y": 300, "side": "now", "label": "Mud and rock from Pinatubo" },
+      { "x": 1090, "y": 670, "side": "now", "on": "1990", "label": "Still no lake" },
+      { "x": 1090, "y": 670, "side": "now", "on": "1994", "label": "The lake in 1993" }
+    ],
+    "sources": [
+      { "name": "European Space Agency, Mount Pinatubo", "url": "https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines" },
+      { "name": "VERA Files, February 2019", "url": "https://verafiles.org/articles/eruption-lahar-and-resilience" },
+      { "name": "Philippine Star, September 2002", "url": "https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146" }
+    ]
+  },
+  {
+    "id": "sanroque",
+    "title": "San Roque Dam turned a river valley into a lake",
+    "lead": "In 1984, the Agno River wound through these hills as a thin pale line. Today a dark lake covers that stretch, behind a dam.",
+    "body": [
+      "Building started in 1998. Pick April 2002 to see the wide pale scar of the building site, four months before the lake began to fill.",
+      "Water started to collect on 8 August 2002. Groups that opposed the dam said the lake would cover eight small villages. The power plant started work in May 2003.",
+      "The dam is 200 metres tall. We measured the lake in the October 2026 picture, and it covers about 11 square kilometres."
+    ],
+    "limits": "A dam lake rises and falls through the year, so its size on another day would differ. The puffy white patches in the 1984 photo are clouds, and the smooth pale strips are river beds.",
+    "marks": [
+      { "x": 803, "y": 822, "side": "then", "label": "Agno River" },
+      { "x": 850, "y": 720, "side": "now", "label": "Lake behind the dam" },
+      { "x": 760, "y": 950, "side": "now", "label": "San Roque Dam" },
+      { "x": 800, "y": 905, "side": "now", "on": "2001", "label": "Building site in 2002" }
+    ],
+    "sources": [
+      { "name": "Water Power magazine, April 2002", "url": "https://www.waterpowermagazine.com/analysis/time-is-of-the-essence/" },
+      { "name": "Statement of local groups, August 2002", "url": "https://foejapan.org/aid/jbic02/sr/statement/20020809.html" },
+      { "name": "Philippine Star, May 2003", "url": "https://philstar.com/nation/2003/05/27/207726/gma-fvr-grace-srmp-inaugurals" }
+    ]
+  },
+  {
+    "id": "santacruz",
+    "title": "Nickel mines now cut into the hills of Santa Cruz",
+    "lead": "In November 2001, these hills had no large bare patches. Today wide pale and orange patches show where mines dig at the surface.",
+    "body": [
+      "The mines dig for nickel ore. They work at the surface, so they strip wide areas of ground.",
+      "Residents told the Supreme Court that mud from the mines reached rivers, farms and fishponds. In July 2014 the government stopped four companies from digging ore. By 2022 they were at work again.",
+      "At least two mines in the town were at work in February 2026. Pick 1983 to see the hills in the spy photo."
+    ],
+    "limits": "The pictures do not show what reached the rivers. Brown slopes are in every colour picture, and only the large pale and orange patches are new. The 1983 photo has no colour, and some of its white patches are clouds.",
+    "left": "2001",
+    "marks": [
+      { "x": 1060, "y": 955, "side": "then", "on": "2001", "label": "The same hills in 2001" },
+      { "x": 1060, "y": 955, "side": "now", "label": "Bare ground at a mine" },
+      { "x": 1520, "y": 505, "side": "now", "label": "More bare ground" }
+    ],
+    "sources": [
+      { "name": "Supreme Court, G.R. No. 236269, March 2022", "url": "https://chanrobles.com/cralaw/2022marchdecisions.php?id=122" },
+      { "name": "InsiderPH, February 2026", "url": "https://insiderph.com/dmci-mining-hits-record-nickel-output-as-zambales-long-point-ramp-up" }
+    ]
+  },
+  {
+    "id": "macabebe",
+    "title": "A wide new river channel crosses the Pampanga delta",
+    "lead": "In 1984, a thin stream crossed these fields and fishponds. Today a wide channel of the Pampanga River runs through them toward Manila Bay.",
+    "body": [
+      "The government widened the river to carry floods to the sea, and built a dike along each side. The work ran from February 1994 to December 2002.",
+      "Pick 1996 to see the thin stream still there. Pick 2002 to see the new channel between two pale dikes. The wide river at the left is older, and it is in the 1984 photo too.",
+      "The dikes stand about 750 metres apart, and in the newest picture the water between them is about 200 metres wide. The work affected 1,851 households. In a later survey, everyone asked on the east bank said that floods had still reached their property."
+    ],
+    "limits": "The pictures do not show how deep the water is or where floods reach. Fields can look pale in one month and green in another, so a change of colour alone proves little.",
+    "marks": [
+      { "x": 1040, "y": 902, "side": "then", "label": "Thin stream" },
+      { "x": 1043, "y": 910, "side": "now", "label": "Wide new channel" },
+      { "x": 1068, "y": 867, "side": "now", "on": "1994", "label": "Still a thin stream" },
+      { "x": 1110, "y": 900, "side": "now", "on": "2001", "label": "New dike" }
+    ],
+    "sources": [
+      { "name": "JICA report on the Pampanga Delta project, 2005", "url": "https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2005/pdf/2-14_full.pdf" }
+    ]
   }
 ]
