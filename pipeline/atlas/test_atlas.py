@@ -9,8 +9,10 @@ from PIL import Image
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "game", "atlas")]
 
+import build
 import check
 import common
+import game_today
 import gate
 import numpy as np
 import publish
@@ -165,6 +167,47 @@ def test_a_moved_window_gets_a_new_recent_picture(tmp_path, monkeypatch):
     assert not publish.stale("x", row)
     row["accepted"]["lon"] = 121.01
     assert publish.stale("x", row)
+
+
+def test_a_fresh_clone_makes_its_folders_and_keeps_no_empty_list(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "WORK", tmp_path)
+    monkeypatch.setattr(build.thumbs, "THUMBS", tmp_path / "game" / "thumbs")
+    seen = []
+
+    def thumb(item):
+        seen.append(build.thumbs.THUMBS.is_dir())
+        return item[0], None  # nothing could be read
+
+    monkeypatch.setattr(build.thumbs, "thumb", thumb)
+    with pytest.raises(SystemExit):
+        build.candidates()
+    assert all(seen) and not (tmp_path / "candidates.json").exists()
+
+
+def test_a_published_place_stays_while_the_archive_does_not_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "WORK", tmp_path)
+    monkeypatch.setattr(publish, "SITE", tmp_path)
+    (tmp_path / "town").mkdir()
+    for kind in ("then", "now"):
+        (tmp_path / "town" / f"{kind}.webp").touch()
+    drawn, old = {"town": {"key": "a"}}, {"town": {"id": "town"}}
+    moved = {"a": {"accepted": {"lon": 121.0, "lat": 15.0}}}
+    assert publish.held(drawn, moved, old) == ["town"]
+    assert publish.held(drawn, {"a": {"reasons": ["cloud"]}}, old) == []
+
+
+def test_a_shifted_game_pair_stops_the_publish(monkeypatch):
+    monkeypatch.setattr(publish.gate, "judge", lambda then, now: "shifted")
+    with pytest.raises(SystemExit):
+        publish.game_pairs({"g001": {"id": "g001"}}, {})
+    assert publish.game_pairs({"g001": {"id": "g001"}}, {"game g001": "steep ground"}) == []
+
+
+def test_every_game_entry_shows_the_scene_that_it_names():
+    scenes = {s["id"]: s for s in common.game_scenes()}
+    assert game_today.stale_map(INDEX, scenes) == []
+    swapped = [{"id": "x", "game": "g001", "photo": scenes["g002"]["photo"], "lon": 121, "lat": 15}]
+    assert game_today.stale_map(swapped, scenes) == ["x"]
 
 
 def test_no_published_pair_is_shifted():

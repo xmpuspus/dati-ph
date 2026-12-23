@@ -74,6 +74,16 @@ def today(scene):
     return info
 
 
+def stale_map(entries, scenes):
+    """List the map entries whose game scene is now another photo or another place."""
+    out = []
+    for e in entries:
+        scene = scenes.get(e.get("game"))
+        if scene and (e["photo"], e["lon"], e["lat"]) != (scene["photo"], scene["lon"], scene["lat"]):
+            out.append(e["id"])
+    return out
+
+
 def main():
     scenes = json.loads((RAW / "scenes.json").read_text())
     if bad := [s["id"] for s in scenes if not check.passes(s)]:
@@ -92,6 +102,9 @@ def main():
         rows.append({**{new: s[old] for old, new in KEEP.items() if s.get(old) is not None}, "today": now})
     (SITE / "scenes.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(len(rows), "scenes,", sum(bool(r["today"]) for r in rows), "with a recent picture")
+    atlas = fo.ROOT / "app" / "public" / "atlas" / "index.json"
+    if atlas.exists() and (wrong := stale_map(json.loads(atlas.read_text()), {r["id"]: r for r in rows})):
+        sys.exit(f"the map names another photo for {' '.join(wrong)}. Run pipeline/atlas/publish.py.")
 
 
 if __name__ == "__main__":

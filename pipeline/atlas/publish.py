@@ -118,12 +118,12 @@ def unfit(cid, row, skip):
     return None
 
 
-def drop_overlaps(shown):
+def drop_overlaps(shown, taken=()):
     """Keep the better of two places that overlap too much: a kept grade first, then the clearer photo.
 
     Only places that have their recent picture compete, so a loser never leaves a hole.
     """
-    centres = [common.metres(s["lon"], s["lat"]) for s in common.game_scenes()]
+    centres = [*taken, *(common.metres(s["lon"], s["lat"]) for s in common.game_scenes())]
     kept = []
     graded = graded_keep()
 
@@ -217,9 +217,37 @@ def game_name(entry, scene, label):
     return name, scene["province"], scene["town"]
 
 
-def names(entries, spots):
+def held(drawn, states, old):
+    """Return the published ids to keep as they are: still accepted, but not read again yet.
+
+    Only a complete answer removes a published place. A silent archive does not.
+    """
+    out = []
+    for pid, mark in drawn.items():
+        row = states.get(mark["key"], {})
+        whole = all((SITE / pid / f"{kind}.webp").exists() for kind in ("then", "now"))
+        if pid in old and whole and row.get("accepted") and stale(mark["key"], row):
+            out.append(pid)
+    return out
+
+
+def game_pairs(game, seen_by_eye):
+    """Return the game pairs without a clear match, and stop on a shifted one that nobody has seen."""
+    public = common.ROOT / "app" / "public" / "game"
+    unclear = []
+    for key in game:
+        verdict = gate.judge(public / "scenes" / f"{key}.webp", public / "today" / f"{key}.webp")
+        if f"game {key}" in seen_by_eye or verdict == "same":
+            continue
+        if verdict == "shifted":
+            sys.exit(f"game pair {key}: the two pictures do not show the same ground")
+        unclear.append(f"game {key}")
+    return unclear
+
+
+def names(entries, spots, ids=(), used=()):
     """Give each entry its name, a direction or number where two share one, and a slug."""
-    ids, used = set(), set()
+    ids, used = set(ids), set(used)
     for e in entries:
         centre = common.metres(e["lon"], e["lat"])
         town, province = common.label(spots, centre)
@@ -316,17 +344,25 @@ def main():
     # The fit grid was 1840 by 1380, and fo.grid must return it again for the reference.
     fo.CONFIG.update(width=1840, height=1380)
 
-    shown = drop_overlaps([(cid, row) for cid, row in accepted if "accepted" in row and not stale(cid, row)])
+    old = {}
+    if (SITE / "index.json").exists():
+        old = {r["id"]: r for r in json.loads((SITE / "index.json").read_text())}
+    keep = held(drawn, dict(accepted), old)
+    waiting_keys = {drawn[pid]["key"] for pid in keep}
+    shown = drop_overlaps(
+        [(cid, row) for cid, row in accepted if "accepted" in row and cid not in waiting_keys and not stale(cid, row)],
+        [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in keep],
+    )
     spots = common.placed(common.places())
     checked = {s["id"]: s for s in json.loads((common.ROOT / "data" / "game" / "scenes.json").read_text())}
     game = {s["id"]: s for s in common.game_scenes()}
     entries = [{"key": k, "lon": s["lon"], "lat": s["lat"], "scene": checked[k]} for k, s in game.items()]
     entries += [{"key": cid, "lon": r["accepted"]["lon"], "lat": r["accepted"]["lat"]} for cid, r in shown]
-    names(entries, spots)
+    names(entries, spots, keep, {f"{old[p]['name']}|{old[p]['province']}" for p in keep})
 
     state = dict(shown)
     quality = 70
-    now_drawn, unclear = {}, []
+    now_drawn, unclear = {pid: drawn[pid] for pid in keep}, []
     for e in entries:
         if e["key"] not in state:
             continue
@@ -345,11 +381,8 @@ def main():
             unclear.append(e["id"])
         now_drawn[e["id"]] = mark
     entries = [e for e in entries if e["key"] in state or e["key"] in game]
-    for key, s in game.items():
-        if gate.judge(common.ROOT / "app" / "public" / "game" / "scenes" / f"{s['id']}.webp",
-                      common.ROOT / "app" / "public" / "game" / "today" / f"{s['id']}.webp") != "same":  # fmt: skip
-            unclear.append(f"game {key}")
     seen_by_eye = json.loads((DATA / "seen.json").read_text()) if (DATA / "seen.json").exists() else {}
+    unclear += game_pairs(game, seen_by_eye)
     unclear = [u for u in unclear if u not in seen_by_eye]
     (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
     print("for a person to look at, no clear match:", len(unclear), flush=True)
@@ -383,6 +416,7 @@ def main():
                 then=f"/atlas/{e['id']}/then.webp", now=f"/atlas/{e['id']}/now.webp", today=state[e["key"]]["today"],
             )  # fmt: skip
         index.append(row)
+    index += [old[pid] for pid in keep]
     for row in index:
         if "game" in row:
             row.update(offset_m=checked[row["game"]]["offset_m"], blocks=checked[row["game"]]["blocks"])

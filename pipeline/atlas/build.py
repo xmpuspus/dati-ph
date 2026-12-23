@@ -137,6 +137,8 @@ def candidates():
     path = WORK / "candidates.json"
     if path.exists():
         return json.loads(path.read_text())
+    thumbs.THUMBS.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     small = {}
     for frame, row in FRAMES.items():
         small[frame] = thumbs.thumb((frame, row))[1]
@@ -167,6 +169,8 @@ def candidates():
         while cid in out:
             cid = f"{base}-{len(out)}"
         out[cid] = {"lon": lon, "lat": lat, "frames": [f for _, f in sorted(found)[:TRIES]], "score": min(found)[0]}
+    if not out:
+        sys.exit("no candidates: no thumbnail could be read, so nothing is saved")
     path.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
