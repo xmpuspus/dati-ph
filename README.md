@@ -33,9 +33,9 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 <tr><td colspan="2"><b>Mapanuepe Lake, Zambales, 1984 and 2026.</b> Mud from Pinatubo's 1991 eruption blocked the river. A lake filled the valley.</td></tr>
 </table>
 
-[All 5 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
+[All 26 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
 
-## Find your town among 136 places
+## Find your town among 220 places
 
 The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres.
 

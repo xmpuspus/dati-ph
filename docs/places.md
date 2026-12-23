@@ -152,7 +152,7 @@ Sources: [JICA report on the Cavite export zone](https://www.jica.go.jp/english/
 <tr><td><img src="../app/public/scenes/calamba/1990.webp" alt="Santa Rosa to Calamba from space on 15 July 1990"></td><td><img src="../app/public/scenes/calamba/now.webp" alt="Santa Rosa to Calamba from space on 16 April 2026"></td></tr>
 </table>
 
-July is a rainy month, and the later pictures are from dry months, so part of the change from green to brown is the season. The small white blobs at the lower left of the 1990 picture are clouds.
+July is a rainy month, and the later pictures are from dry months, so part of the change from green to brown is the season. In the 1990 picture, small white blobs with a dark shadow beside them are clouds.
 
 The spy photo sits about 20 metres from a picture of 3 April 2002. About 37% of the picture lies within 1.5 km of a spot that we measured.
 
