@@ -23,7 +23,7 @@ export function placesPage(places: Place[], stories: Story[]): string {
 
 ${story.limits}
 
-The spy photo sits about ${check.median_m} metres from a picture of ${checked}. That check covers ${Math.round(check.near_share * 100)}% of the picture.
+The spy photo sits about ${check.median_m} metres from a picture of ${checked}. About ${Math.round(check.near_share * 100)}% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: ${story.sources.map((s) => `[${s.name}](${s.url})`).join(", ")}.
 `;
