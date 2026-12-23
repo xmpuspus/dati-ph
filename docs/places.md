@@ -1,6 +1,8 @@
-# 26 places with a story, then and now
+# 28 places with a story, then and now
 
-Each place has its own page on the site, with more years and labels on the picture. The [table](#how-far-off-each-spy-photo-is) at the end shows how well each spy photo fits.
+Each place has its own page on the site, with more years and labels on the picture. The [table](#how-far-off-each-old-picture-is) at the end shows how well each old picture fits.
+
+26 places use spy photos from 1979 to 1984. The free previews of those photos are blank in the Visayas, so Cebu and Tacloban use Landsat pictures from 1973.
 
 ## Pinatubo had no crater lake before 1991
 
@@ -288,11 +290,33 @@ The pictures do not show why the river moved, and we found no source that says. 
 
 Sources: [Wikipedia, Rio Grande de Mindanao](https://en.wikipedia.org/wiki/Rio_Grande_de_Mindanao).
 
-## How far off each spy photo is
+## Cebu City spread along its coast after 1973
 
-We compared each spy photo with a later picture that we did not use to line it up. The last column shows how much of the picture lies within 1.5 km of a spot that we measured.
+<table>
+<tr><th width="50%">Cebu and Mactan, 26 January 1973 (Landsat)</th><th width="50%">Cebu and Mactan, 18 January 2025</th></tr>
+<tr><td><img src="../app/public/scenes/cebu/then.webp" alt="Cebu and Mactan from space on 26 January 1973"></td><td><img src="../app/public/scenes/cebu/now.webp" alt="Cebu and Mactan from space on 18 January 2025"></td></tr>
+</table>
 
-| Place | Spy photo | Compared with | Typical error | Near a measured spot |
+The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. Some later pictures have many clouds over the hills.
+
+Sources: [PhilAtlas, Cebu City census figures](https://www.philatlas.com/visayas/r07/cebu-city.html), [Wikipedia, Mactan Cebu International Airport](https://en.wikipedia.org/wiki/Mactan%E2%80%93Cebu_International_Airport), [JICA evaluation of the Metro Cebu Development Project](https://www2.jica.go.jp/en/evaluation/pdf/2012_PH-P158_4_f.pdf).
+
+## Tacloban grew south from its peninsula
+
+<table>
+<tr><th width="50%">Tacloban, 25 January 1973 (Landsat)</th><th width="50%">Tacloban, 26 July 2025</th></tr>
+<tr><td><img src="../app/public/scenes/tacloban/then.webp" alt="Tacloban from space on 25 January 1973"></td><td><img src="../app/public/scenes/tacloban/now.webp" alt="Tacloban from space on 26 July 2025"></td></tr>
+</table>
+
+The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. The pictures do not show the damage or the recovery after the typhoon.
+
+Sources: [PhilAtlas, Tacloban census figures](https://www.philatlas.com/visayas/r08/tacloban.html), [Tohoku University IRIDeS report on Typhoon Haiyan, 2014](https://irides.tohoku.ac.jp/media/files/IRIDeS_Report_Haiyan_20140527.pdf), [Brookings, resettlement after Typhoon Haiyan](https://www.brookings.edu/articles/resettlement-in-the-wake-of-typhoon-haiyan-in-the-philippines-a-strategy-to-mitigate-risk-or-a-risky-strategy/).
+
+## How far off each old picture is
+
+We compared each old picture with a later one that we did not use to line it up. The last column shows how much of the picture lies within 1.5 km of a spot that we measured. For Cebu and Mactan, which shows a wider area, that distance is 3 km.
+
+| Place | Old picture | Compared with | Typical error | Near a measured spot |
 |---|---|---|---:|---:|
 | Mount Pinatubo | 20 February 1984 | 3 April 2002 | 32 m | 51% |
 | Manila Bay | 21 February 1984 | 26 November 2001 | 14 m | 31% |
@@ -313,10 +337,12 @@ We compared each spy photo with a later picture that we did not use to line it u
 | Nueva Ecija solar farm | 21 February 1984 | 26 November 2001 | 14 m | 84% |
 | La Mesa and San Jose del Monte | 11 July 1979 | 3 April 2002 | 20 m | 40% |
 | Alabang and Laguna de Bay | 21 February 1984 | 8 May 2003 | 10 m | 28% |
-| General Santos | 1 November 1982 | 19 December 2002 | 10 m | 49% |
+| General Santos | 1 November 1982 | 19 December 2002 | 10 m | 34% |
 | Cagayan de Oro | 1 November 1982 | 26 December 2002 | 22 m | 72% |
 | Davao City | 1 November 1982 | 24 September 2000 | 10 m | 57% |
 | Tuguegarao | 21 February 1984 | 23 March 2001 | 10 m | 90% |
-| Pulangi reservoir | 1 November 1982 | 3 December 2002 | 22 m | 46% |
+| Pulangi reservoir | 1 November 1982 | 3 December 2002 | 14 m | 59% |
 | Tagoloan and Villanueva | 1 November 1982 | 26 December 2002 | 30 m | 74% |
 | Kabacan | 1 November 1982 | 9 March 2003 | 14 m | 30% |
+| Cebu and Mactan | 26 January 1973 (Landsat) | 18 September 2001 | 20 m | 54% |
+| Tacloban | 25 January 1973 (Landsat) | 26 May 2000 | 22 m | 51% |

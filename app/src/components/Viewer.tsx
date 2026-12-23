@@ -1,4 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { isShortcut } from "../lib/input";
+import { usePhone } from "../lib/phone";
 import {
   clampPan,
   coverScale,
@@ -13,9 +24,8 @@ import {
   type Size,
   type View,
 } from "../lib/view";
-import type { Mark } from "../types";
-
-export type Side = { src: string; label: string; detail: string; alt: string };
+import type { Mark, Side } from "../types";
+import { Developing } from "./Developing";
 
 type Props = {
   left: Side;
@@ -26,6 +36,8 @@ type Props = {
   introKey?: string;
   /** Shortens the opening move, for visitors who go through many places. */
   brisk?: boolean;
+  /** Leaves out the buttons and the labels, and leaves the mouse wheel to the page around a frame. */
+  plain?: boolean;
   children?: ReactNode;
 };
 
@@ -35,12 +47,98 @@ const MOVE_MS = 1900;
 const PAN = 70;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", brisk = false, children }: Props) {
+type ShotProps = {
+  side: Side;
+  narrow: boolean;
+  zoomed: boolean;
+  /** A new number asks for the full file again after a failure. */
+  attempt: number;
+  style: CSSProperties;
+  onEnd: (state: "yes" | "failed") => void;
+  /** Says whether the small copy stands in for a full file that did not load. */
+  onBlurry: (blurry: boolean) => void;
+};
+
+/** The width of a date box that holds "30 September 2026", in the text of the phone layout and of the wide one. */
+const dateWidth = (phone: boolean) => (phone ? 140 : 162);
+
+/**
+ * Where the line comes to rest. A plain viewer keeps room for both date boxes, so that a frame shows both dates,
+ * and it never rests in the outer quarter of the frame.
+ */
+function restAt(notes: Mark[], view: View, stage: Size, image: Size, frame: { plain: boolean; phone: boolean }) {
+  const room = Math.max(dateWidth(frame.phone) + (stage.w < 700 ? 20 : 32), stage.w * 0.26);
+  return restSplit(notes, view, stage, image, frame.plain ? room : 0);
+}
+
+/** Keeps the date of "Landsat, 15 July 1990" on one line. */
+function detail(text: string): ReactNode {
+  const at = text.indexOf(", ") + 2;
+  return at < 2 ? (
+    text
+  ) : (
+    <>
+      {text.slice(0, at)}
+      <time>{text.slice(at)}</time>
+    </>
+  );
+}
+
+/** One photo. A narrow viewer opens with the small copy and brings the full file when the visitor zooms in. */
+function Shot({ side, narrow, zoomed, attempt, style, onEnd, onBlurry }: ShotProps) {
+  const [src, setSrc] = useState(narrow && side.small ? side.small : side.src);
+  const asked = useRef(false);
+  const first = useRef(attempt);
+  // "Try again" asks for the full file at every zoom.
+  const full = zoomed || !narrow || attempt !== first.current;
+
+  // A note from an earlier visit to this picture must not come back.
+  useEffect(() => onBlurry(false), []);
+
+  // The small copy stays until the full file can be drawn, so that the photo never goes blank.
+  useEffect(() => {
+    if (!full || asked.current || src === side.src) return;
+    asked.current = true;
+    const next = new Image();
+    next.src = side.src;
+    next.decode().then(
+      () => {
+        setSrc(side.src);
+        onBlurry(false);
+      },
+      () => {
+        asked.current = false;
+        onBlurry(true);
+      },
+    );
+  }, [full, attempt]);
+
+  return (
+    <img
+      className="shot"
+      src={src}
+      alt={side.alt}
+      style={style}
+      decoding="sync"
+      draggable={false}
+      onLoad={() => onEnd("yes")}
+      onError={() => onEnd("failed")}
+    />
+  );
+}
+
+export function Viewer(props: Props) {
+  const { left, right, image, marks = NO_MARKS, introKey = "", brisk = false, plain = false, children } = props;
   const box = useRef<HTMLDivElement>(null);
+  const phone = usePhone();
   const [stage, setStage] = useState<Size>({ w: 0, h: 0 });
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
   const [split, setSplit] = useState(() => (introKey && !still() ? 1 : 0.5));
   const [loaded, setLoaded] = useState<Record<string, "yes" | "failed">>({});
+  /** The pictures that show their small copy because the full file did not load. */
+  const [blurry, setBlurry] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const [whole, setWhole] = useState(false);
   const [sizes, setSizes] = useState<Record<string, Size>>({});
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);
@@ -66,13 +164,20 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     return () => watch.disconnect();
   }, []);
 
+  // The visitor can also leave full screen without the button, so the browser says which state it is.
+  useEffect(() => {
+    const check = () => setWhole(document.fullscreenElement === box.current);
+    document.addEventListener("fullscreenchange", check);
+    return () => document.removeEventListener("fullscreenchange", check);
+  }, []);
+
   // A new window size, for example a phone on its side, opens the place again unless the visitor moved something.
   useEffect(() => {
     if (!stage.w) return;
     if (opened.current !== introKey || steered.current === introKey) return setView((v) => clampPan(v, stage, image));
     const home = homeView(notes.current, stage, image);
     setView(home);
-    if (slid.current !== introKey) setSplit(restSplit(notes.current, home, stage, image));
+    if (slid.current !== introKey) setSplit(restAt(notes.current, home, stage, image, { plain, phone }));
   }, [stage, image]);
 
   // Measure each label's text once it has its font, so that the text can go where it fits.
@@ -88,10 +193,21 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     measure();
     void document.fonts.ready.then(measure);
     return () => void (on = false);
-  }, [names, narrow]);
+  }, [names, narrow, whole]);
 
   const bothReady = loaded[left.src] === "yes" && loaded[right.src] === "yes";
   const failed = loaded[left.src] === "failed" || loaded[right.src] === "failed";
+  const retry = () => setLoaded((r) => Object.fromEntries(Object.entries(r).filter(([, state]) => state === "yes")));
+  const sharpen = () => {
+    setBlurry([]);
+    setAttempt((n) => n + 1);
+  };
+
+  const toggleWhole = () => {
+    const done = whole ? document.exitFullscreen() : box.current!.requestFullscreen();
+    // The browser can refuse, and then the picture stays as it is.
+    done.catch(() => {});
+  };
 
   // The opening move: the past fills the screen, then the present slides in and stops beside its labels.
   useEffect(() => {
@@ -99,7 +215,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     if (!stage.w || opened.current === introKey) return;
     // A visitor who already zoomed or moved the photo keeps that view.
     const home = steered.current === introKey ? viewNow.current : homeView(notes.current, stage, image);
-    const rest = restSplit(notes.current, home, stage, image);
+    const rest = restAt(notes.current, home, stage, image, { plain, phone });
     const finish = () => {
       opened.current = introKey;
       setSplit(rest);
@@ -160,9 +276,17 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
       steered.current = introKey;
       setView((v) => zoomAt(v, v.zoom * Math.exp(-e.deltaY * 0.0016), at, stage, image));
     };
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  }, [stage, image, introKey]);
+    // One finger can scroll the page of a phone. Two fingers zoom the photo, also when they move up and down.
+    const touch = (e: TouchEvent) => {
+      if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    };
+    if (!plain) el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("touchmove", touch, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("touchmove", touch);
+    };
+  }, [stage, image, introKey, plain]);
 
   const down = (e: PointerEvent) => {
     const target = e.target as HTMLElement;
@@ -173,7 +297,8 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     if (fingers.current.size > 1) holding.current = null;
     else if (target.closest("[role=slider]")) {
       holding.current = e.pointerId;
-      slide(here(e).x / stage.w);
+      // For a finger the line waits for the first move, because the finger can also start to scroll the page.
+      if (e.pointerType === "mouse") slide(here(e).x / stage.w);
     }
   };
 
@@ -199,7 +324,8 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
   };
 
   const photoKeys = (e: KeyboardEvent) => {
-    if (e.target !== box.current) return;
+    if (whole && e.key === "Escape") return toggleWhole();
+    if (e.target !== box.current || isShortcut(e)) return;
     if (e.key === "ArrowLeft") panBy(PAN, 0);
     else if (e.key === "ArrowRight") panBy(-PAN, 0);
     else if (e.key === "ArrowUp") panBy(0, PAN);
@@ -217,20 +343,27 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
     transform: `translate(${stage.w / 2 + view.x - (image.w * s) / 2}px, ${stage.h / 2 + view.y - (image.h * s) / 2}px)`,
   };
   const cut = split * 100;
-  const ring = narrow ? 23 : 32;
+  // Text on a projector is one and a half times as large. The sizes in index.css match these.
+  const big = whole ? 1.5 : 1;
+  const ring = narrow ? 23 : 32 * big;
   const rim = narrow ? 12 : 24;
   /** Each date box stays on its own side of the line. With less room it shows only the year, and then it goes. */
   const dateBox = (side: number) => {
     const room = side * stage.w - rim - 8;
-    const year = narrow ? 76 : 90;
-    if (room < 104) return { w: year, h: 46, full: false, on: room >= year };
-    const w = Math.min(narrow ? stage.w * 0.34 : 260, room);
-    return { w, h: w < 235 ? 90 : 66, full: true, on: true };
+    const year = (phone ? 76 : 90) * big;
+    const date = dateWidth(phone) * big;
+    if (room < date) return { w: year, h: 46 * big, full: false, on: room >= year };
+    const w = Math.min(narrow ? Math.max(stage.w * 0.34, date) : 260 * big, room);
+    return { w, h: (w < 235 * big ? 90 : 66) * big, full: true, on: true };
   };
   const [before, after] = [dateBox(split), dateBox(1 - split)];
-  /** The parts that a label must not cover: zoom buttons, the handle on the line, and the two date tags. */
+  const buttons = !plain;
+  const canFill = buttons && document.fullscreenEnabled;
+  const foot = stage.h - (narrow ? 38 : 44);
+  /** The parts that a label must not cover: the buttons, the handle on the line, and the two date tags. */
   const controls: Rect[] = [
-    { x: stage.w - rim - 44, y: stage.h - (narrow ? 38 : 44) - 88, w: 44, h: 88 },
+    ...(buttons ? [{ x: stage.w - rim - 44, y: foot - 88, w: 44, h: 88 }] : []),
+    ...(canFill ? [{ x: rim, y: foot - 40, w: whole ? 160 : 104, h: 40 }] : []),
     { x: split * stage.w - 26, y: stage.h / 2 - 26, w: 52, h: 52 },
     ...(before.on ? [{ x: rim, y: rim, w: before.w, h: before.h }] : []),
     ...(after.on ? [{ x: stage.w - rim - after.w, y: rim, w: after.w, h: after.h }] : []),
@@ -245,24 +378,27 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
       return wide > 0 && high > 0 && wide * high > 0.2 * (2 * ring) ** 2;
     });
 
-  const shot = (side: Side) => (
-    // A new picture gets a new element. A reused one shows the old picture under the new date until the load ends.
-    <img
-      key={side.src}
-      className="shot"
-      src={side.src}
-      alt={side.alt}
-      style={placed}
-      draggable={false}
-      onLoad={() => setLoaded((r) => ({ ...r, [side.src]: "yes" }))}
-      onError={() => setLoaded((r) => ({ ...r, [side.src]: "failed" }))}
-    />
-  );
+  // The size of the viewer decides which file to load, so nothing loads before the size is known.
+  const shot = (side: Side) =>
+    stage.w > 0 &&
+    loaded[side.src] !== "failed" && (
+      // A new picture gets a new element. A reused one shows the old picture under the new date until the load ends.
+      <Shot
+        key={side.src}
+        side={side}
+        narrow={narrow}
+        zoomed={view.zoom > 1}
+        attempt={attempt}
+        style={placed}
+        onEnd={(state) => setLoaded((r) => ({ ...r, [side.src]: state }))}
+        onBlurry={(on) => setBlurry((all) => [...all.filter((src) => src !== side.src), ...(on ? [side.src] : [])])}
+      />
+    );
 
   /** Labels belong to their own photo, so the line hides them together with it. */
   const written = (side: Mark["side"]) => {
     const [from, to] = side === "then" ? [0, split * stage.w] : [split * stage.w, stage.w];
-    const rings = marks
+    const rings = (plain ? NO_MARKS : marks)
       .filter((m) => m.side === side)
       .map((m) => ({ m, p: toStage(m, view, stage, image) }))
       .map(({ m, p }) => ({ m, p, seen: p.x > from + 24 && p.x < to - 24 && !covered(p) }));
@@ -297,7 +433,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
 
   return (
     <div
-      className="viewer"
+      className={view.zoom > 1 ? "viewer zoomed" : "viewer"}
       ref={box}
       role="group"
       tabIndex={0}
@@ -308,17 +444,20 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
       onPointerUp={up}
       onPointerCancel={up}
     >
+      {left.thumb && !bothReady && <img className="thumb" src={left.thumb} alt="" style={placed} draggable={false} />}
       {shot(left)}
       <div className="reveal" style={{ clipPath: `inset(0 0 0 ${cut}%)` }}>
         {shot(right)}
       </div>
 
-      {failed ? (
-        <p className="developing failed" role="alert">
-          This photo did not load. Check your connection, then load the page again.
-        </p>
-      ) : (
-        !bothReady && <p className="developing">Developing the photo…</p>
+      {!bothReady && <Developing onRetry={failed ? retry : undefined} />}
+      {bothReady && [left, right].some((s) => blurry.includes(s.src)) && (
+        <div className="blurry" role="alert">
+          <p>The sharper picture did not load.</p>
+          <button type="button" onClick={sharpen}>
+            Try again
+          </button>
+        </div>
       )}
 
       <div className="written" style={{ clipPath: `inset(0 ${100 - cut}% 0 0)` }}>
@@ -329,14 +468,16 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
       </div>
 
       <p className="tag left" style={{ opacity: before.on ? 1 : 0, maxWidth: before.w }}>
-        <b>{left.label}</b> <span hidden={!before.full}>{left.detail}</span>
+        <b>{left.label}</b> <span hidden={!before.full}>{detail(left.detail)}</span>
       </p>
       <p className="tag right" style={{ opacity: after.on ? 1 : 0, maxWidth: after.w }}>
-        <b>{right.label}</b> <span hidden={!after.full}>{right.detail}</span>
+        <b>{right.label}</b> <span hidden={!after.full}>{detail(right.detail)}</span>
       </p>
 
+      {/* Until then the line can stand at an edge, with half of its handle cut off. */}
       <div
         className="line"
+        hidden={!bothReady}
         style={{ left: `${cut}%` }}
         role="slider"
         tabIndex={0}
@@ -346,6 +487,7 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
         aria-valuenow={Math.round(cut)}
         aria-valuetext={`${Math.round(cut)}% ${left.label}`}
         onKeyDown={(e) => {
+          if (isShortcut(e)) return;
           const step = e.shiftKey ? 0.1 : 0.02;
           if (e.key === "ArrowLeft" || e.key === "ArrowDown") slide(split - step);
           else if (e.key === "ArrowRight" || e.key === "ArrowUp") slide(split + step);
@@ -362,14 +504,21 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", br
         </i>
       </div>
 
-      <div className="zoom" role="group" aria-label="Zoom">
-        <button type="button" onClick={() => zoomBy(1.5)} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom in">
-          +
+      {canFill && (
+        <button type="button" className="fill" onClick={toggleWhole}>
+          {whole ? "Leave full screen" : "Full screen"}
         </button>
-        <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={view.zoom <= 1} aria-label="Zoom out">
-          −
-        </button>
-      </div>
+      )}
+      {buttons && (
+        <div className="zoom" role="group" aria-label="Zoom">
+          <button type="button" onClick={() => zoomBy(1.5)} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={view.zoom <= 1} aria-label="Zoom out">
+            −
+          </button>
+        </div>
+      )}
       {children}
     </div>
   );

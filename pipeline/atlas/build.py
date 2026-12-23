@@ -142,7 +142,7 @@ def candidates():
     """List every place that some frame covers, with its three best frames."""
     path = WORK / "candidates.json"
     if path.exists():
-        return json.loads(path.read_text())
+        return common.candidates()
     thumbs.THUMBS.mkdir(parents=True, exist_ok=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     small = {}
@@ -178,7 +178,7 @@ def candidates():
     if not out:
         sys.exit("no candidates: no thumbnail could be read, so nothing is saved")
     path.write_text(json.dumps(out, indent=1) + "\n")
-    return out
+    return common.candidates()
 
 
 def taken_centres(cands):

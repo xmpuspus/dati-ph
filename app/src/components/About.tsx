@@ -1,12 +1,16 @@
+import { startsWithLandsat, taken } from "../lib/captions";
 import { longDate } from "../lib/dates";
 import type { Place } from "../types";
+import { CebuAndTacloban } from "./CebuAndTacloban";
 
 const USGS = "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3";
 
-export function About({ places }: { places: Place[] }) {
+type Props = { places: Place[]; go: (to: string) => void };
+
+export function About({ places, go }: Props) {
   return (
     <main className="about">
-      <h1>The old photos came from a US spy satellite</h1>
+      <h1>Most of the old photos came from a US spy satellite</h1>
       <p>
         "Dati" is Tagalog for "before". From 1971 to 1984, the KH-9 HEXAGON satellites photographed the world on film. The
         film fell back to Earth in capsules. The United States released the photos in 2011, and{" "}
@@ -17,22 +21,35 @@ export function About({ places }: { places: Place[] }) {
         full film shows much more detail, and most of it is not scanned yet.
       </p>
 
-      <h2>Each old photo is lined up with a modern map by its own features</h2>
+      <h2>Cebu and Tacloban start with Landsat pictures from 1973</h2>
+      <p>
+        {places.filter((p) => !startsWithLandsat(p)).length} places with a story use spy photos. In the Visayas, the free
+        previews of those photos are blank. So <CebuAndTacloban go={go} /> use pictures that the Landsat 1 satellite took in
+        January 1973.
+      </p>
+      <p>
+        One pixel of these pictures covers about 60 to 80 metres, so streets do not show. The camera saw no blue light. We
+        mix its green, red and infrared pictures so that plants look green and water looks dark.
+      </p>
+
+      <h2>Each spy photo is lined up with a modern map by its own features</h2>
       <p>
         The camera swung from side to side, so each photo is a long, bent strip. The archive gives rough corner positions
         that can be kilometres off. We find hundreds of features that appear in both the old photo and a Landsat picture,
-        such as ridges and roads. Then we bend the strip until those features line up.
+        such as ridges and roads. Then we bend the strip until those features line up. The two Landsat pictures from 1973
+        come from the archive with their position, so we do not bend them.
       </p>
       <p>
-        The table shows how far apart the old photo and a picture from 2000 to 2003 still are. We did not use that picture to
-        line them up. We can measure the gap only where the ground still looks alike, and never on open water. The last
-        column shows how much of each picture lies within 1.5 km of a measured spot.
+        The table shows how far apart the old picture and a picture from 2000 to 2003 still are. We did not use that picture
+        to line them up. We can measure the gap only where the ground still looks alike, and never on open water. The last
+        column shows how much of each picture lies within 1.5 km of a measured spot. For Cebu and Mactan, which shows a wider
+        area, that distance is 3 km.
       </p>
       <table>
         <thead>
           <tr>
             <th scope="col">Place</th>
-            <th scope="col">Old photo</th>
+            <th scope="col">Old picture</th>
             <th scope="col">Typical gap</th>
             <th scope="col">Checked area</th>
           </tr>
@@ -41,7 +58,7 @@ export function About({ places }: { places: Place[] }) {
           {places.map((p) => (
             <tr key={p.id}>
               <th scope="row">{p.name}</th>
-              <td>{longDate(p.stops[0]!.date)}</td>
+              <td>{startsWithLandsat(p) ? taken("landsat", p.stops[0]!.date) : longDate(p.stops[0]!.date)}</td>
               <td>{p.check_2001 ? `${p.check_2001.median_m} m` : "Not measured"}</td>
               <td>{p.check_2001 ? `${Math.round(p.check_2001.near_share * 100)}%` : "None"}</td>
             </tr>
@@ -52,8 +69,9 @@ export function About({ places }: { places: Place[] }) {
       <h2>The pictures show single days, not causes</h2>
       <ul>
         <li>Tides, floods and seasons change what looks like land.</li>
-        <li>The old photos are black and white. We raised their contrast and smoothed the bands that the scanner left.</li>
-        <li>Where one camera saw a cloud, we used the second camera's photo from the same pass if it saw the ground.</li>
+        <li>The spy photos are black and white. We raised their contrast and smoothed the bands that the scanner left.</li>
+        <li>Where a cloud hid the ground, we used another photo from the same day if it saw the ground.</li>
+        <li>In the colour satellite pictures, we lighten dark land and correct a purple cast.</li>
         <li>Pictures from 1988 to 2003 are three times coarser than the newest ones.</li>
         <li>A change you see here does not show who or what caused it.</li>
       </ul>
@@ -65,8 +83,8 @@ export function About({ places }: { places: Place[] }) {
         mountains, parts of a photo can still be about 300 metres off.
       </p>
       <p>
-        The map does not show the Visayas, because the archive's few previews of that area are blank. Clouds hide many
-        towns elsewhere. The Mindanao photos look softer, because they come from wider and coarser strips.
+        The map does not show the Visayas, because the archive's few previews of spy photos of that area are blank. Clouds
+        hide many towns elsewhere. The Mindanao photos look softer, because they come from wider and coarser strips.
       </p>
 
       <h2>The game uses 60 of these photos</h2>

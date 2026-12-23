@@ -23,6 +23,7 @@ jobs:
       - run: uv run ruff check pipeline
       - run: uv run ruff format --check pipeline
       - run: uv run pytest
+      - run: bash pipeline/fresh_clone.sh
 
   app:
     runs-on: ubuntu-24.04

@@ -6,9 +6,9 @@
 
 Between 1979 and 1984, US spy satellites photographed the Philippines on film. Dati puts those photos on top of recent satellite pictures, so you can drag a line across a place and see what changed.
 
-"Dati" is Tagalog for "before". The site is not online yet, but you can [run it on your computer](#run-dati-on-your-computer). It is free, and you don't need an account.
+"Dati" is Tagalog for "before". Open it at [dati-ph.vercel.app](https://dati-ph.vercel.app), or [run it on your computer](#run-dati-on-your-computer). It is free, and you don't need an account.
 
-[![A recording of the page. A yellow line slides from a grey 1984 photo of Mount Pinatubo to a green recent picture, and a crater lake appears. Then the Bulacan coast shows open water over old fishponds.](docs/demo/slide.gif)](docs/demo/slide.mp4)
+[![A recording of the page. A yellow line slides from a grey 1984 photo of Mount Pinatubo to a green recent picture, and a crater lake appears. Then a Landsat picture of Cebu City from 1973 slides to a picture from 2025.](docs/demo/slide.gif)](docs/demo/slide.mp4)
 
 <sub>A recording of the real page. Click a recording to open the video.</sub>
 
@@ -33,13 +33,17 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 <tr><td colspan="2"><b>Mapanuepe Lake, Zambales, 1984 and 2026.</b> Mud from Pinatubo's 1991 eruption blocked the river. A lake filled the valley.</td></tr>
 </table>
 
-[All 26 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
+[All 28 places with a story](docs/places.md) are in the gallery. On the site, each one has its own page. It explains what changed, labels the pictures, and shows the years in between.
 
-## Find your town among 300 places
+26 of them start with a spy photo. Cebu and Tacloban start with a Landsat picture from 1973, because the free previews of the spy photos are blank in the Visayas.
 
-The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres. Most dots are on Luzon, because the archive has few clear photos of the other islands.
+## Find your town among 301 places
 
-[![A recording of the map page. A visitor taps a dot and drags the line between the two pictures. Then the visitor types the name of a town and opens it.](docs/demo/find.gif)](docs/demo/find.mp4)
+The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres. Most dots are on Luzon, because the archive has few clear photos of the other islands. The page leaves out the place in today's puzzle, so it shows 300.
+
+The map does not show the Visayas. A search for a town there leads to the stories of Cebu and Tacloban.
+
+[![A recording of the map page. A visitor taps a dot and drags the line between the two pictures. Then the visitor types Davao City and opens it from the results.](docs/demo/find.gif)](docs/demo/find.mp4)
 
 ## Guess the place in a new photo every day
 
@@ -47,28 +51,43 @@ The map has a dot for each place where the old photo is clear. Type the name of 
 
 [![A recording of the game. A visitor taps the map, reads how far away the guess was, and guesses again. Then the old photo slides open to a recent picture.](docs/demo/guess.gif)](docs/demo/guess.mp4)
 
+## You can share, save, print and reuse a comparison
+
+- **Share** sends the address of a place with the years that you picked.
+- **Download** makes one picture file with both pictures, their dates and the credit.
+- **Embed** copies the code that puts a story on your own site.
+- **Full screen** fills a classroom screen and makes the labels larger.
+- Print a story to get a one-page handout with room for an answer.
+- The page `/stories` lists every story by theme.
+- The game counts your wins in a row, and you can send your result without giving the answer away.
+
+The pictures are free to use. Keep the credit line, because the CC BY 4.0 licence asks for it.
+
 ## The site also fits a phone screen
 
 <a href="docs/demo/phone.mp4"><img src="docs/demo/phone.gif" width="300" alt="A recording on a phone screen. A finger drags the line across Mount Pinatubo and picks the year 1992."></a>
 
-## A program stretches each old photo to fit the map
+## A program stretches each spy photo to fit the map
 
 The spy camera swung from side to side, so each photo is a long, curved strip. The archive lists where each strip lies, but the position can be wrong by kilometres. The program finds points that the old photo shares with a later satellite picture. Then it stretches the photo until those points line up.
 
 ![Three steps with real pictures of Taal Volcano. First, the whole 1979 strip with the volcano outlined. Second, lines join the same points in the old photo and in a 1990 picture. Third, the finished photo beside a recent picture, with a shore that continues across the line.](docs/img/how-it-lines-up.jpg)
 
+For Cebu and Tacloban, `pipeline/old_landsat.py` makes the 1973 picture from one Landsat scene. It mends the red lines of a faulty detector and mixes green, red and infrared light into a colour picture. The archive gives the position of the scene, so the program does not stretch it.
+
 [How Dati lines up a photo](docs/methodology.md) explains every step.
 
-### The typical error of a story photo is about 10 to 36 metres
+### The typical error of an old story picture is about 10 to 36 metres
 
-To test each story photo, we compare it with a later picture that we did not use to line it up. The test works only where the ground still looks the same, so it covers part of each picture. The [gallery](docs/places.md) gives the result for each place.
+To test each old picture, we compare it with a later picture that we did not use to line it up. The test works only where the ground still looks the same, so it covers part of each picture. The [gallery](docs/places.md) gives the result for each place.
 
-Photos on the map and in the game pass a simpler test. At least three parts of the photo must agree on the position, and the typical error must be 100 metres or less. In steep mountains, parts of a photo can be about 300 metres off.
+Photos on the map and in the game pass a simpler test. At least three parts of the photo must agree on the position, and the typical error must be 100 metres or less. In steep mountains, parts of a photo can be farther off.
 
 ## What the pictures cannot tell you
 
 - Each picture shows one day. Tides, seasons and floods change what looks like land.
 - One pixel covers 10 metres or more, so small houses do not show.
+- One pixel of the 1973 pictures of Cebu and Tacloban covers 60 to 80 metres, so streets do not show.
 - The pictures show that a place changed. They do not show who or what changed it.
 - Clouds hide many towns in the old photos, so the map has gaps.
 - Dati uses the free previews of the old film. A copy with full detail costs $30 per photo.
@@ -78,12 +97,13 @@ Photos on the map and in the game pass a simpler test. At least three parts of t
 | Picture | Years | Source | Terms |
 |---|---|---|---|
 | KH-9 HEXAGON spy photos | 1979 to 1984 | [US Geological Survey](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-3) | Public domain |
+| Landsat 1 (Cebu and Tacloban) | 1973 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
 | Landsat 4, 5 and 7 | 1988 to 2003 | US Geological Survey, through [Planetary Computer](https://planetarycomputer.microsoft.com/) | Public domain |
 | Sentinel-2 | 2025 and 2026 | Copernicus, through [Earth Search](https://earth-search.aws.element84.com/v1) | Free to use with credit |
 
 ## Run Dati on your computer
 
-You need [pnpm](https://pnpm.io/) and [Node.js](https://nodejs.org/) 22, 24 or 26. For Node.js 22, use 22.12 or later. The pictures are in this repository, so the download is about 150 MB.
+You need [pnpm](https://pnpm.io/) and [Node.js](https://nodejs.org/) 22, 24 or 26. For Node.js 22, use 22.12 or later. The pictures are in this repository, so the download is about 200 MB.
 
 ```bash
 git clone --depth 1 https://github.com/xmpuspus/dati-ph.git
@@ -105,7 +125,7 @@ You need the next steps only to build the story pictures again from the archives
 ```bash
 uv sync                              # gets Python 3.12 or later if you need it
 uv run python pipeline/get_spy.py    # old photo previews, no account
-pipeline/build_places.sh             # later pictures, line-up and position test
+pipeline/build_places.sh             # Landsat and Sentinel-2 pictures, line-up, position test and small copies
 uv run pytest
 ```
 

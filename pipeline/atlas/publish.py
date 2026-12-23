@@ -3,7 +3,14 @@
 Writes app/public/atlas/<id>/then.webp and now.webp, app/public/atlas/index.json,
 data/atlas/refusals.json and the contact sheets of the new places.
 
-Usage: publish.py
+A place that has not changed stays on the site as it is. The list of the site and
+data/atlas/candidates.json hold the fit of each published place, so this works in a new
+copy of the repository too. The new pictures and their dates go to the site together.
+
+Usage: publish.py | publish.py --check
+
+--check works offline and writes nothing. It names each published place that a publish
+would lose, and ends with exit code 1 if there is one.
 """
 
 import concurrent.futures as cf
@@ -15,6 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in (".", "game", "atlas")]
+sys.dont_write_bytecode |= "--check" in sys.argv  # the check writes nothing, not even __pycache__
 
 import common
 import cv2
@@ -24,12 +32,14 @@ import numpy as np
 import rasterio
 import screen
 import tone
-from common import DATA, SITE, WORK
-from game_today import PERIOD, lift
+from common import DATA, SITE, WORK, read_json
+from game_today import PERIOD, lift, stale_map
 from PIL import Image, ImageDraw
 
 MIN_CLEAR = 0.85
 BUDGET = 112_000_000
+QUALITY = 70
+NOW_TONE = 1  # raise this when balance() or game_today.lift() changes, so that each recent picture is made again
 SHORT = {
     "Bongo Island in the Moro Gulf": "Bongo Island",
     "Agos River mouth at Infanta": "Agos River mouth",
@@ -97,11 +107,14 @@ def recent(job):
     return cid, "no clear recent picture"
 
 
-def unfit(cid, row, skip):
+def skipped(cid, got, skip):
+    """Return why a person took this photo out, or None."""
+    return skip[cid]["why"] if cid in skip and skip[cid]["frame"] == got["frame"] else None
+
+
+def unfit(cid, row):
     """Return why a place must not be shown, measured on its cut."""
     got = row["accepted"]
-    if cid in skip and skip[cid]["frame"] == got["frame"]:
-        return skip[cid]["why"]
     cut = np.asarray(Image.open(WORK / "cut" / f"{cid}.png"))
     ref = reference(cid, got)
     if screen.cloud_share(cut, ref) > screen.MAX_CLOUD:
@@ -155,12 +168,6 @@ def reference(cid, got):
     return np.asarray(Image.open(path).convert("RGB").crop((x0, y0, x0 + 1200, y0 + 900)))
 
 
-def webp(img, quality):
-    out = io.BytesIO()
-    img.save(out, "WEBP", quality=quality, method=4)
-    return out.getvalue()
-
-
 def balance(picture, ref):
     """Give every recent picture the same mild colour correction.
 
@@ -194,23 +201,25 @@ def balance(picture, ref):
     return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
 
 
-def write_pictures(cid, got, folder, quality):
-    folder.mkdir(parents=True, exist_ok=True)
+def files_of(pid):
+    """Return the paths of the old and the recent picture of a published place."""
+    return [SITE / pid / f"{kind}.webp" for kind in ("then", "now")]
+
+
+def new_pictures(cid, got):
+    """Make the old and the recent picture of a place. They stay in memory until every pair is judged."""
     cut = Image.open(WORK / "cut" / f"{cid}.png")
     now = lift(Image.open(WORK / "open" / cid / "now.png").convert("RGB"))
     ref = reference(cid, got)
-    now = balance(now, ref)
-    (folder / "then.webp").write_bytes(webp(tone.tone(cut, ref), quality))
-    (folder / "now.webp").write_bytes(webp(now, quality))
+    return [io.BytesIO(fo.webp(picture, QUALITY, 4)) for picture in (tone.tone(cut, ref), balance(now, ref))]
 
 
-def refuse(cid, row, folder):
+def refuse(cid, row, pair):
     """Take a pair out because its two pictures do not show the same ground."""
-    dx, dy, _ = gate.shift(folder / "then.webp", folder / "now.webp")
+    dx, dy, _ = gate.shift(*pair)
     row["reasons"].append(f"the two pictures lie {abs(dx)} m and {abs(dy)} m apart")
     del row["accepted"]
     common.save_state(cid, row)
-    shutil.rmtree(folder)
     print("shifted", cid, dx, dy, flush=True)
 
 
@@ -222,6 +231,33 @@ def game_name(entry, scene, label):
     return name, scene["province"], scene["town"]
 
 
+def mark_of(cid, row):
+    """Return all that the two pictures of a place depend on. When it changes, publish.py makes them again."""
+    got, today = row["accepted"], row.get("today") or {}
+    return {
+        "place": cid,
+        "lon": got["lon"],
+        "lat": got["lat"],
+        "frame": got["frame"],
+        "tone": tone.VERSION,
+        "now": today.get("date"),
+        "now_tone": NOW_TONE,
+    }
+
+
+def whole(pid):
+    """Tell whether both pictures of a published place are on the site."""
+    return all(path.exists() for path in files_of(pid))
+
+
+def unchanged(pid, mark, row, old):
+    """Tell whether the pictures on the site still belong to the fit. Such a place needs no cut and no download."""
+    if pid not in old or not row.get("accepted") or not whole(pid):
+        return False
+    centre = (row.get("today") or {}).get("centre")
+    return mark == mark_of(mark["place"], row) and centre == centre_of(row)
+
+
 def held(drawn, states, old):
     """Return the published ids to keep as they are: still accepted, but not read again yet.
 
@@ -230,24 +266,29 @@ def held(drawn, states, old):
     out = []
     for pid, mark in drawn.items():
         row = states.get(mark["place"], {})
-        whole = all((SITE / pid / f"{kind}.webp").exists() for kind in ("then", "now"))
-        if pid in old and whole and row.get("accepted") and stale(mark["place"], row):
+        if pid in old and whole(pid) and row.get("accepted") and stale(mark["place"], row):
             out.append(pid)
     return out
 
 
-def game_pairs(game, seen_by_eye):
+def noted(notes, name, frame, lon, lat):
+    """Tell whether a person has looked at this pair. A note holds for one photo at one position only."""
+    note = notes.get(name, {})
+    return [note.get(k) for k in ("frame", "lon", "lat")] == [frame, lon, lat]
+
+
+def game_verdict(scene, notes):
+    """Compare the two pictures of a game scene. A person's note outranks the measure, but not a lost picture."""
+    verdict = gate.judge(*(common.GAME_SITE / kind / f"{scene['id']}.webp" for kind in ("scenes", "today")))
+    return "same" if noted(notes, f"game {scene['id']}", scene["photo"], scene["lon"], scene["lat"]) else verdict
+
+
+def game_pairs(game, notes):
     """Return the game pairs without a clear match, and stop on a shifted one that nobody has seen."""
-    public = common.ROOT / "app" / "public" / "game"
-    unclear = []
-    for key in game:
-        verdict = gate.judge(public / "scenes" / f"{key}.webp", public / "today" / f"{key}.webp")
-        if f"game {key}" in seen_by_eye or verdict == "same":
-            continue
-        if verdict == "shifted":
-            sys.exit(f"game pair {key}: the two pictures do not show the same ground")
-        unclear.append(f"game {key}")
-    return unclear
+    verdicts = {key: game_verdict(scene, notes) for key, scene in game.items()}
+    if shifted := [key for key, verdict in verdicts.items() if verdict == "shifted"]:
+        sys.exit(f"game pair {' '.join(shifted)}: the two pictures do not show the same ground")
+    return [f"game {key}" for key, verdict in verdicts.items() if verdict == "unclear"]
 
 
 def names(entries, spots, ids=(), used=()):
@@ -281,10 +322,8 @@ def names(entries, spots, ids=(), used=()):
 
 
 def graded_keep():
-    """Return the marks of the windows that a checker kept, so that no one grades them twice."""
-    path = WORK / "keep.json"
-    graded = json.loads(path.read_text()) if path.exists() else {}
-    return {f"{i} {photo} {lon}" for i, (photo, lon, _) in graded.items()}
+    """Return the marks of the windows that a checker kept. Every copy of the repository reads the same list."""
+    return {f"{i} {photo} {lon}" for i, (photo, lon, _) in common.graded().items()}
 
 
 def sheet(rows, number):
@@ -311,30 +350,122 @@ def side_of(centre, at):
     return ways[round(math.degrees(math.atan2(centre[0] - at[0], centre[1] - at[1])) / 45) % 8]
 
 
-def guard(states):
-    """Stop when the fit results are gone, because publishing then would remove every photo."""
-    path = DATA / "drawn.json"
-    drawn = json.loads(path.read_text()) if path.exists() else {}
-    known = {cid for cid, _ in states}
-    lost = [v["place"] for v in drawn.values() if v["place"] not in known]
-    if lost or (not states and any(SITE.glob("*/then.webp"))):
-        sys.exit(f"tmp/atlas/state lacks {len(lost) or 'all'} of the published places. Run build.py first.")
-    return drawn
+def lacks(pid, mark, row, old):
+    """Return what a publish needs for a published place and cannot find, or None."""
+    if row is None:
+        return "no fit result in tmp/atlas/state, and data/atlas/candidates.json or index.json does not list it"
+    if not row.get("accepted") or unchanged(pid, mark, row, old):
+        return None
+    cid = mark["place"]
+    landsat = any((WORK / "open" / cid / f"{year}.png").exists() for year in ("1990", "2001"))
+    if landsat and (WORK / "cut" / f"{cid}.png").exists():
+        return None
+    return "its pictures must be made again, and tmp/atlas lacks its cut or its Landsat picture"
+
+
+def guard(states, drawn, old):
+    """Stop when a publish would remove a photo only because a file is gone."""
+    lost = [f"{pid}: {why}" for pid, m in drawn.items() if (why := lacks(pid, m, states.get(m["place"]), old))]
+    if not drawn and not states and any(SITE.glob("*/then.webp")):
+        lost = ["all: no fit result and no data/atlas/drawn.json"]
+    if lost:
+        sys.exit(f"{lost[0]}\n{len(lost)} published places lack a file. publish.py --check names them. Nothing was written.")
+
+
+def checked_by_eye(cid, got, graded):
+    """Tell whether a checker gave this very window a KEEP grade. No other place goes on the map."""
+    return graded.get(cid) == [got["frame"], got["lon"], got["lat"]]
+
+
+def loss(pid, mark, row, stays, taken, skip, graded):
+    """Return why a publish would take a place off the map, or None. A changed place goes through the tests of main()."""
+    cid = mark["place"]
+    if not (got := row.get("accepted")):
+        return f"the fit was refused: {', '.join(row['reasons'])}"
+    if why := skipped(cid, got, skip) or (not stays and unfit(cid, row)):
+        return why
+    if not checked_by_eye(cid, got, graded):
+        return "graded.json has no KEEP grade for this window"
+    if common.crowded(common.metres(got["lon"], got["lat"]), taken):
+        return "its window overlaps a game photo or another place"
+    if not stays and stale(cid, row):
+        return "its recent picture must be downloaded, so this check cannot tell"
+    if gate.judge(*(files_of(pid) if stays else new_pictures(cid, got))) == "shifted":
+        return "the two pictures do not show the same ground"
+    return None
+
+
+def game_loss(entry, game, checked, notes):
+    """Return why a publish would take a game photo off the map, or None."""
+    if entry["game"] not in game or entry["game"] not in checked:
+        return "the game does not have this photo"
+    if stale_map([entry], game):
+        return "the game shows another photo under this number"
+    if game_verdict(game[entry["game"]], notes) == "shifted":
+        return "the two pictures do not show the same ground"
+    return None
+
+
+def check():
+    """Name each published place that a publish would lose. Return the exit code."""
+    old, drawn, states = common.on_site(), common.drawn(), common.states()
+    skip, notes, graded, checked = common.skipped(), common.notes(), common.graded(), common.checked_scenes()
+    game = {s["id"]: s for s in common.game_scenes()}
+    CANDIDATES.update(common.candidates())
+    fo.OUT = WORK / "open"
+    games = [common.metres(s["lon"], s["lat"]) for s in game.values()]
+    settled = {pid for pid, m in drawn.items() if unchanged(pid, m, states.get(m["place"], {}), old)}
+    taken = [*games, *(common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in settled)]
+
+    def why(pid):
+        mark = drawn.get(pid)
+        try:
+            if pid not in old:
+                return "index.json does not list it"
+            if "game" in old[pid]:
+                return game_loss(old[pid], game, checked, notes)
+            if mark is None:
+                return "drawn.json does not list it"
+            row, stays = states.get(mark["place"]), pid in settled
+            return lacks(pid, mark, row, old) or loss(pid, mark, row, stays, games if stays else taken, skip, graded)
+        except OSError as e:
+            return f"a picture is missing or damaged: {e}"
+
+    every = [*old, *(pid for pid in drawn if pid not in old)]
+    with cf.ThreadPoolExecutor(8) as pool:
+        lost = [f"{pid}: {reason}" for pid, reason in zip(every, pool.map(why, every), strict=True) if reason]
+    print(*lost, f"{len(every) - len(lost)} of {len(every)} places have what a publish needs", sep="\n")
+    return 1 if lost else 0
+
+
+def candidate_lines(places, states):
+    """Return what a new copy of the repository needs beside the list of the site, one line for each place."""
+    lines = []
+    for cid in sorted(places):
+        row = {k: CANDIDATES[cid][k] for k in ("lon", "lat")}
+        if "now_period" in states[cid]:
+            row["now_period"] = states[cid]["now_period"]
+        lines.append(f"{json.dumps(cid)}: {json.dumps(row)}")
+    return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
 def main():
-    states = [(p.stem, json.loads(p.read_text())) for p in sorted((WORK / "state").glob("*.json"))]
-    drawn = guard(states)
-    for d in (SITE, DATA, WORK / "sheets", WORK / "now", WORK / "removed"):
+    states, drawn, old = common.states(), common.drawn(), common.on_site([])
+    guard(states, drawn, old)
+    skip, notes, graded, checked = common.skipped(), common.notes(), common.graded(), common.checked_scenes()
+    game = {s["id"]: s for s in common.game_scenes()}
+    unclear_games = game_pairs(game, notes)
+    for d in (SITE, DATA, WORK / "state", WORK / "sheets", WORK / "now", WORK / "removed"):
         d.mkdir(parents=True, exist_ok=True)
-    CANDIDATES.update(json.loads((WORK / "candidates.json").read_text()))
-    skip = json.loads((DATA / "skip.json").read_text()) if (DATA / "skip.json").exists() else {}
+    CANDIDATES.update(common.candidates())
     fo.OUT = WORK / "open"
+    # These stay on the site as they are, by place. Only a person's decision takes one out.
+    settled = {m["place"]: pid for pid, m in drawn.items() if unchanged(pid, m, states[m["place"]], old)}
     accepted = []
-    for cid, row in states:
+    for cid, row in states.items():
         if not row.get("accepted"):
             continue
-        if why := unfit(cid, row, skip):
+        if why := skipped(cid, row["accepted"], skip) or (cid not in settled and unfit(cid, row)):
             # Another strip may still give a clear photo of the same town.
             row["reasons"].append(why)
             del row["accepted"]
@@ -342,81 +473,59 @@ def main():
         else:
             accepted.append((cid, row))
     fo.CONFIG.update(width=1200, height=900)
-    waiting = [(cid, row) for cid, row in accepted if stale(cid, row)]
+    waiting = [(cid, row) for cid, row in accepted if cid not in settled and stale(cid, row)]
     with cf.ThreadPoolExecutor(8) as pool:
         for i, (cid, what) in enumerate(pool.map(recent, waiting), 1):
             print(i, len(waiting), cid, what, flush=True)
     # The fit grid was 1840 by 1380, and fo.grid must return it again for the reference.
     fo.CONFIG.update(width=1840, height=1380)
 
-    old = {}
-    if (SITE / "index.json").exists():
-        old = {r["id"]: r for r in json.loads((SITE / "index.json").read_text())}
-    # A place goes on the map only with a checker's KEEP grade for this very window.
-    graded = json.loads((DATA / "graded.json").read_text())
-
-    def checked_by_eye(cid, got):
-        return graded.get(cid) == [got["frame"], got["lon"], got["lat"]]
-
-    waiting_grade = [cid for cid, row in accepted if "accepted" in row and not checked_by_eye(cid, row["accepted"])]
+    waiting_grade = [cid for cid, row in accepted if "accepted" in row and not checked_by_eye(cid, row["accepted"], graded)]
     print(len(waiting_grade), "places wait for a grade", flush=True)
-    accepted_graded = [(cid, row) for cid, row in accepted if "accepted" in row and cid not in waiting_grade]
-    keep = [p for p in held(drawn, dict(accepted_graded), old) if drawn[p]["place"] in graded]
-    waiting_keys = {drawn[pid]["place"] for pid in keep}
+    ready = {cid: row for cid, row in accepted if "accepted" in row and cid not in waiting_grade}
+    # A new game photo of the same ground still comes before a place on the map.
+    drop_overlaps([(cid, ready[cid]) for cid in settled if cid in ready])
+    ready = {cid: row for cid, row in ready.items() if "accepted" in row}
+    settled = {cid: pid for cid, pid in settled.items() if cid in ready}
+    others = {pid: mark for pid, mark in drawn.items() if mark["place"] not in settled}
+    keep = [p for p in held(others, ready, old) if drawn[p]["place"] in graded]
+    stay = [*settled.values(), *keep]
+    done = {drawn[pid]["place"] for pid in stay}
     shown = drop_overlaps(
-        [(cid, row) for cid, row in accepted_graded if cid not in waiting_keys and not stale(cid, row)],
-        [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in keep],
+        [(cid, row) for cid, row in ready.items() if cid not in done and not stale(cid, row)],
+        [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in stay],
     )
     spots = common.placed(common.places())
-    checked = {s["id"]: s for s in json.loads((common.ROOT / "data" / "game" / "scenes.json").read_text())}
-    game = {s["id"]: s for s in common.game_scenes()}
     entries = [{"key": k, "lon": s["lon"], "lat": s["lat"], "scene": checked[k]} for k, s in game.items()]
     entries += [{"key": cid, "lon": r["accepted"]["lon"], "lat": r["accepted"]["lat"]} for cid, r in shown]
-    names(entries, spots, keep, {f"{old[p]['name']}|{old[p]['province']}" for p in keep})
+    names(entries, spots, stay, {f"{old[p]['name']}|{old[p]['province']}" for p in stay})
+    entries += [{"key": cid, **{k: old[pid][k] for k in ("id", "name", "province", "also")}} for cid, pid in settled.items()]
 
-    state = dict(shown)
-    quality = 70
+    state = dict(shown) | {cid: ready[cid] for cid in settled}
     now_drawn, unclear = {pid: drawn[pid] for pid in keep}, []
-    stretched = {}
+    stretched, made = {}, {}
     for e in entries:
         if e["key"] not in state:
             continue
         got = state[e["key"]]["accepted"]
         if state[e["key"]]["today"]["centre"] != [got["lon"], got["lat"]]:
             sys.exit(f"{e['id']}: the recent picture was cut for another window")
-        mark = {"place": e["key"], "lon": got["lon"], "lat": got["lat"], "frame": got["frame"], "tone": tone.VERSION}
-        folder = SITE / e["id"]
-        if drawn.get(e["id"]) != mark or not (folder / "then.webp").exists() or not (folder / "now.webp").exists():
-            write_pictures(e["key"], got, folder, quality)
-        verdict = gate.judge(folder / "then.webp", folder / "now.webp")
+        mark = mark_of(e["key"], state[e["key"]])
+        stays = drawn.get(e["id"]) == mark and whole(e["id"])
+        pair = files_of(e["id"]) if stays else new_pictures(e["key"], got)
+        verdict = gate.judge(*pair)
         if verdict == "shifted":
-            refuse(e["key"], state.pop(e["key"]), folder)
+            refuse(e["key"], state.pop(e["key"]), pair)
             continue
-        if verdict == "unclear":
+        if not stays:
+            made |= dict(zip(files_of(e["id"]), (picture.getvalue() for picture in pair), strict=True))
+        if verdict == "unclear" and not noted(notes, e["id"], got["frame"], got["lon"], got["lat"]):
             unclear.append(e["id"])
-        if len(far := gate.stretched(folder / "then.webp", folder / "now.webp")) >= 2:
+        if len(far := gate.stretched(*pair)) >= 2:
             stretched[e["id"]] = far
         now_drawn[e["id"]] = mark
     entries = [e for e in entries if e["key"] in state or e["key"] in game]
-    seen_by_eye = json.loads((DATA / "seen.json").read_text()) if (DATA / "seen.json").exists() else {}
-    unclear += game_pairs(game, seen_by_eye)
-    unclear = [u for u in unclear if u not in seen_by_eye]
-    (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
-    print("for a person to look at, no clear match:", len(unclear), flush=True)
-    # Steep ground bends a picture too, so a person decides about these.
-    (DATA / "stretched.json").write_text(json.dumps(stretched, indent=0) + "\n")
-    print("for a person to look at, parts far off:", len(stretched), flush=True)
-    (DATA / "drawn.json").write_text(json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n")
-    for folder in SITE.iterdir():
-        if folder.is_dir() and folder.name not in now_drawn:
-            shutil.rmtree(WORK / "removed" / folder.name, ignore_errors=True)
-            folder.rename(WORK / "removed" / folder.name)
-    total = sum(p.stat().st_size for p in SITE.rglob("*.webp"))
-    while total > BUDGET and quality > 30:
-        quality -= 8
-        for path in SITE.rglob("*.webp"):
-            path.write_bytes(webp(Image.open(path).convert("L" if path.stem == "then" else "RGB"), quality))
-        total = sum(p.stat().st_size for p in SITE.rglob("*.webp"))
+    unclear += unclear_games
 
     index = []
     for e in entries:
@@ -441,24 +550,49 @@ def main():
         if "game" in row:
             row.update(offset_m=checked[row["game"]]["offset_m"], blocks=checked[row["game"]]["blocks"])
     index.sort(key=lambda r: r["id"])
-    (SITE / "index.json").write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    # The new pictures reach the site together with their dates, so a stop never leaves one without the other.
+    made[DATA / "candidates.json"] = candidate_lines({mark["place"] for mark in now_drawn.values()}, states).encode()
+    made[DATA / "drawn.json"] = (json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n").encode()
+    made[SITE / "index.json"] = fo.json_line(index)
+    fo.swap_in(made)
+    for folder in SITE.iterdir():
+        if folder.is_dir() and folder.name not in now_drawn:
+            shutil.rmtree(WORK / "removed" / folder.name, ignore_errors=True)
+            folder.rename(WORK / "removed" / folder.name)
+    quality, total = QUALITY, sum(p.stat().st_size for p in SITE.rglob("*.webp"))
+    while total > BUDGET and quality > 30:
+        quality -= 8
+        for path in SITE.rglob("*.webp"):
+            path.write_bytes(fo.webp(Image.open(path).convert("L" if path.stem == "then" else "RGB"), quality, 4))
+        total = sum(p.stat().st_size for p in SITE.rglob("*.webp"))
 
-    states = [(p.stem, json.loads(p.read_text())) for p in sorted((WORK / "state").glob("*.json"))]
-    refused = {cid: row["reasons"] for cid, row in states if row["reasons"] and not row.get("accepted")}
-    (DATA / "refusals.json").write_text(json.dumps(refused, indent=0, ensure_ascii=False) + "\n")
+    (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
+    print("for a person to look at, no clear match:", len(unclear), flush=True)
+    # Steep ground bends a picture too, so a person decides about these.
+    (DATA / "stretched.json").write_text(json.dumps(stretched, indent=0) + "\n")
+    print("for a person to look at, parts far off:", len(stretched), flush=True)
+    # A copy that lacks the fit of a refused place keeps what the list says about it.
+    refused = {cid: why for cid, why in read_json(DATA / "refusals.json", dict, {}).items() if cid not in states}
+    refused |= {cid: row["reasons"] for cid, row in states.items() if row["reasons"] and not row.get("accepted")}
+    (DATA / "refusals.json").write_text(json.dumps(dict(sorted(refused.items())), indent=0, ensure_ascii=False) + "\n")
 
     seen_path = WORK / "sheeted.json"
     seen = json.loads(seen_path.read_text()) if seen_path.exists() else {"ids": [], "sheets": 0}
-    marks = {r["id"]: f"{r['id']} {r['photo']} {r['lon']}" for r in index if "game" not in r}
-    kept = graded_keep()
-    new = [r for r in index if "game" not in r and marks[r["id"]] not in kept and marks[r["id"]] not in seen["ids"]]
+    marks = {r["id"]: f"{r['id']} {r['photo']} {r['lon']}" for r in index if "game" not in r and r["id"] not in stay}
+    new = [r for r in index if r["id"] in marks and marks[r["id"]] not in seen["ids"]]
     for start in range(0, len(new), 12):
         seen["sheets"] += 1
         print("sheet", sheet(new[start : start + 12], seen["sheets"]))
     seen["ids"] += [marks[r["id"]] for r in new]
     seen_path.write_text(json.dumps(seen) + "\n")
     print(len(index), "entries,", len(index) - len(game), "beyond the game,", round(total / 1e6), "MB")
+    print("Now run pipeline/web_sizes.py. It makes the small copies and the previews of these pictures.")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] not in ([], ["--check"]):
+        sys.exit("Usage: publish.py | publish.py --check")
+    try:
+        sys.exit(check() if sys.argv[1:] else main())
+    except OSError as e:
+        sys.exit(f"The run stopped, because a file is missing or damaged: {e}\npublish.py --check names the places.")

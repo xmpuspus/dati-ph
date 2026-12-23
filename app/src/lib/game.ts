@@ -40,7 +40,8 @@ export type Saved = Record<string, Spot[]>;
 
 const isSpot = (s: unknown): s is Spot => {
   const p = s as Spot | null;
-  return typeof p === "object" && p !== null && Number.isFinite(p.lon) && Number.isFinite(p.lat);
+  const within = (n: unknown, most: number) => typeof n === "number" && Math.abs(n) <= most;
+  return typeof p === "object" && p !== null && within(p.lon, 180) && within(p.lat, 90);
 };
 
 /** Reads the stored guesses and drops anything that is not a guess. */
@@ -78,23 +79,45 @@ export function dayDate(day: number): string {
   return new Date(FIRST_DAY + (day - 1) * DAY).toISOString().slice(0, 10);
 }
 
-/** Puts the scenes in a fixed mixed order, so that every visitor gets the same one each day. */
-export function order(ids: string[]): string[] {
-  const out = [...ids].sort();
-  // This seed opens with Corregidor and keeps the hardest photos out of the first week.
-  let seed = 848;
-  for (let i = out.length - 1; i > 0; i--) {
-    seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-    const j = (seed >>> 8) % (i + 1);
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
+/**
+ * The scenes of the first 60 days. Saved guesses belong to these days, so an id must never move.
+ * The list opens with Corregidor and keeps the hardest photos out of the first week.
+ */
+const FIRST_DAYS = [
+  ..."g042 g053 g059 g027 g008 g020 g026 g023 g055 g005 g003 g032 g048 g052 g051".split(" "),
+  ..."g057 g046 g054 g024 g004 g011 g040 g030 g038 g013 g033 g043 g056 g002 g021".split(" "),
+  ..."g017 g039 g041 g047 g045 g036 g009 g022 g031 g058 g029 g044 g060 g015 g049".split(" "),
+  ..."g010 g001 g012 g025 g016 g007 g037 g019 g050 g028 g034 g035 g014 g006 g018".split(" "),
+];
+
+/** Returns the scene of one day. New photos come after the stored list, and then the set starts again. */
+export function sceneOfDay(ids: string[], day: number): string {
+  const days = [...FIRST_DAYS, ...ids.filter((id) => !FIRST_DAYS.includes(id)).sort()];
+  const scene = days[(day - 1) % days.length]!;
+  if (ids.includes(scene)) return scene;
+  // This photo left the set. A photo from half a round away takes its day, so that no photo shows two days in a row.
+  const left = days.filter((id) => ids.includes(id));
+  return left[(day - 1 + Math.floor(left.length / 2)) % left.length] ?? "";
 }
 
-/** Returns the scene of one day. The set starts again after its last scene. */
-export function sceneOfDay(ids: string[], day: number): string {
-  const mixed = order(ids);
-  return mixed[(day - 1) % mixed.length] ?? "";
+/** Says how many games a player finished, and how many wins in a row lead up to today. A new player gets no text. */
+export function recordText(saved: Saved, scenes: (Spot & { id: string })[], today: number): string {
+  const ids = scenes.map((s) => s.id);
+  const result = (day: number) => {
+    const guesses = saved[day] ?? [];
+    const answer = scenes.find((s) => s.id === sceneOfDay(ids, day));
+    if (!answer || !isOver(guesses, answer)) return "open";
+    return guesses.some((g) => distanceKm(g, answer) <= WIN_KM) ? "won" : "lost";
+  };
+  const played = Object.keys(saved).filter((key) => {
+    const day = Number(key);
+    return Number.isInteger(day) && String(day) === key && day >= 1 && day <= today && result(day) !== "open";
+  }).length;
+  if (!played) return "";
+  let wins = 0;
+  // Today joins the row when its game is over. Until then the row ends yesterday.
+  for (let day = result(today) === "open" ? today - 1 : today; day >= 1 && result(day) === "won"; day--) wins++;
+  return `${played} played${wins ? `, ${wins} ${wins === 1 ? "win" : "wins"} in a row` : ""}`;
 }
 
 export function grade(km: number): Grade {
@@ -108,5 +131,7 @@ const BAR: Record<Grade, string> = { hit: "◉", close: "◍", warm: "◌", far:
 
 export function shareText(day: number, kms: number[], won: boolean): string {
   const marks = kms.map((k) => BAR[grade(k)]).join(" ");
-  return `Saan ito? #${day}  ${won ? kms.length : "X"}/${TRIES}\n${marks}\nGuess the place from a 1970s or 1980s spy photo.`;
+  const best = Math.min(...kms.filter(Number.isFinite));
+  const closest = Number.isFinite(best) ? `, closest: ${kmText(best)}` : "";
+  return `Saan ito? #${day}  ${won ? kms.length : "X"}/${TRIES}${closest}\n${marks}\nGuess the place from a 1970s or 1980s spy photo.`;
 }

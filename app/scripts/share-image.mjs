@@ -14,7 +14,7 @@ await page.keyboard.press("ArrowRight");
 await page.evaluate(() => document.activeElement.blur());
 await page.addStyleTag({
   content: `
-    .top, .dock, .story, .zoom, .edge, .written { display: none !important; }
+    .top, .dock, .story, .tools, .fill, .zoom, .edge, .written { display: none !important; }
     .place { display: block !important; height: 630px !important; min-height: 0 !important; }
     .tag { top: auto !important; bottom: 28px; }
     .tag b { font-size: 46px !important; }

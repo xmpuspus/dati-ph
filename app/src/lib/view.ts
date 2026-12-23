@@ -42,14 +42,20 @@ export function homeView(notes: Note[], stage: Size, image: Size): View {
   return clampPan({ x: stage.w * 0.04 - (key.x - image.w / 2) * s, y, zoom: 1 }, stage, image);
 }
 
-/** Stops the line just left of today's labels, so that the change shows before anyone touches it. */
-export function restSplit(notes: Note[], v: View, stage: Size, image: Size): number {
+/**
+ * Stops the line just left of today's labels, so that the change shows before anyone touches it.
+ * `room` is the width in pixels that each side keeps. A frame needs it for its two date boxes.
+ */
+export function restSplit(notes: Note[], v: View, stage: Size, image: Size, room = 0): number {
   const xs = notes
     .filter((n) => n.side === "now")
     .map((n) => toStage(n, v, stage, image).x)
     .filter((x) => x > 0 && x < stage.w);
   if (!xs.length) return 0.5;
-  return Math.min(0.7, Math.max(0.14, (Math.min(...xs) - 56) / stage.w));
+  // A narrow stage still needs room for the year of the old picture.
+  const least = Math.max(0.14, Math.min(0.5, Math.max(room, stage.w < 700 ? 100 : 0) / stage.w));
+  const most = room ? Math.min(0.7, Math.max(0.5, 1 - room / stage.w)) : 0.7;
+  return Math.min(most, Math.max(least, (Math.min(...xs) - 56) / stage.w));
 }
 
 export type Rect = Point & Size;

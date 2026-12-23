@@ -15,14 +15,13 @@ import sys
 
 import cv2
 import numpy as np
-from fetch_open import CONFIG, ROOT, grid
+from fetch_open import CONFIG, REFERENCES, ROOT, grid, helpers, pixel_m
 from PIL import Image
 from rasterio.warp import transform
 
 Image.MAX_IMAGE_PIXELS = None
 SPY = ROOT / "data" / "spy"
 ALIGNED = ROOT / "data" / "aligned"
-REFERENCES = ("1990", "1994")  # merge.py keeps the 2001 picture for its accuracy check
 MARGIN = 700  # extra pixels around the box, because the corners are off by up to 7 km
 FRAME_ROWS = 1840  # the rows below this hold the film edge and its label
 MIN_MATCHES = 100
@@ -299,7 +298,26 @@ def run(place, frame):
     """Line up one strip. A failed strip leaves no earlier result behind."""
     for end in (".png", "-seen.png", ".json"):
         (ALIGNED / place["id"] / f"{frame}{end}").unlink(missing_ok=True)
-    return line_up(place, frame)
+    box = next((b for b in helpers(place) if b["id"].endswith(frame)), None)
+    if not box:
+        return line_up(place, frame)
+    report = {**run(box, frame), "place": place["id"]}
+    return carry(box, place, frame, report) if report["ok"] else report
+
+
+def carry(box, place, frame, report):
+    """Move a strip from its helper box into the place's picture, by whole pixels."""
+    size = (CONFIG["width"], CONFIG["height"])
+    dx, dy = box["shift"]
+    img, seen = load_strip(ALIGNED / box["id"], frame)
+    move = np.array([[1, 0, dx], [0, 1, dy]], "f4")
+    img, seen = (cv2.warpAffine(a, move, size, flags=cv2.INTER_NEAREST) for a in (img, seen.astype("u1")))
+    folder = ALIGNED / place["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    save_strip(folder, frame, img, seen > 0)
+    report = {**report, "picture_covered": round(float(seen.mean()), 3)}
+    (folder / f"{frame}.json").write_text(json.dumps(report, indent=1) + "\n")
+    return report
 
 
 def line_up(place, frame):
@@ -352,7 +370,7 @@ def line_up_from(place, frame, swung, start):
     m, k = agree(m, 3, 12, 5)
     if not len(m):
         return {"place": place["id"], "frame": frame, "ok": False, "coarse": (n, total, period)}
-    err = held_out_error(m, 3) * CONFIG["pixel_m"]
+    err = held_out_error(m, 3) * pixel_m(place)
     if len(m) < MIN_MATCHES or not np.isfinite(err).all():
         return {"place": place["id"], "frame": frame, "ok": False, "coarse": (n, total, period), "fine_matches": len(m)}
     if not keeps_shape(k):

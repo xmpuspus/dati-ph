@@ -1,6 +1,8 @@
 [
   {
     "id": "pinatubo",
+    "theme": "Volcanoes and mudflows",
+    "corner": [120.2637, 15.19631],
     "title": "Pinatubo had no crater lake before 1991",
     "lead": "Compare 1984 with today. The mountain top collapsed, and a dark crater lake lies there now. Pale ash still marks the valleys.",
     "body": [
@@ -25,11 +27,13 @@
   },
   {
     "id": "manila",
+    "theme": "New land and lost land by the sea",
+    "corner": [120.91403, 14.62163],
     "title": "Manila Bay had less land in 1984",
-    "lead": "Drag the line across the shore. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
+    "lead": "Look along the shore. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
     "body": [
       "Some land made from the bay was already there in 1984. It includes the Cultural Center land and two blocks farther south.",
-      "The label \"Still open water\" marks a gap that was mostly water until 1995. By November 2001 it was land, and today it holds city blocks.",
+      "Drag the line to the right to see the label \"Still open water\". It marks a gap that was mostly water until 1995. By November 2001 almost all of it was land, and today it holds city blocks.",
       "The pale islands offshore are the newest land. Work on two Pasay projects was still going on in June 2026, and both are due in 2028."
     ],
     "limits": "The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.",
@@ -37,7 +41,7 @@
       { "x": 755, "y": 780, "side": "then", "label": "Cultural Center land" },
       { "x": 760, "y": 1085, "side": "then", "label": "Still open water" },
       { "x": 580, "y": 830, "side": "now", "label": "New islands" },
-      { "x": 760, "y": 1085, "side": "now", "label": "Filled after 1995" }
+      { "x": 760, "y": 1085, "side": "now", "label": "Mostly filled after 1995" }
     ],
     "sources": [
       { "name": "Philippine Star, June 2026", "url": "https://www.philstar.com/nation/2026/06/04/2532601/pra-2-reclamation-projects-resume-soon" },
@@ -47,6 +51,8 @@
   },
   {
     "id": "subic",
+    "theme": "Airports and old bases",
+    "corner": [120.1888, 14.88632],
     "title": "Subic Bay was a US naval base in 1984",
     "lead": "A US spy satellite photographed a US navy base. Look for the long runway and the docks. Both are still there today.",
     "body": [
@@ -68,6 +74,8 @@
   },
   {
     "id": "taal",
+    "theme": "Volcanoes and mudflows",
+    "corner": [120.90931, 14.10163],
     "title": "Taal erupted in 2020 after 43 quiet years",
     "lead": "In July 1990, plants covered most of the volcano's island. In April 2026, six years after the eruption, most of it is brown.",
     "body": [
@@ -92,6 +100,8 @@
   },
   {
     "id": "bulacan",
+    "theme": "New land and lost land by the sea",
+    "corner": [120.69892, 14.82651],
     "title": "The sea covers old fishponds on the Bulacan coast",
     "lead": "In 1984, fishponds reached the edge of Manila Bay. Today, open water covers many of them on the west side.",
     "body": [
@@ -115,6 +125,8 @@
   },
   {
     "id": "mapanuepe",
+    "theme": "Volcanoes and mudflows",
+    "corner": [120.19375, 15.04128],
     "title": "A lake filled this valley after Pinatubo erupted in 1991",
     "lead": "In 1984, a river ran through this valley south of the volcano. Today a lake covers the valley floor.",
     "body": [
@@ -140,6 +152,8 @@
   },
   {
     "id": "sanroque",
+    "theme": "Dams and lakes",
+    "corner": [120.61324, 16.23142],
     "title": "San Roque Dam turned a river valley into a lake",
     "lead": "In 1984, the Agno River wound through these hills as a thin pale line. Today a dark lake covers that stretch, behind a dam.",
     "body": [
@@ -162,6 +176,8 @@
   },
   {
     "id": "santacruz",
+    "theme": "Factories, mines and power",
+    "corner": [119.89328, 15.83105],
     "title": "Nickel mines now cut into the hills of Santa Cruz",
     "lead": "In November 2001, these hills had no large pale or orange patches. Today wide pale and orange patches show where mines dig at the surface.",
     "body": [
@@ -184,6 +200,8 @@
   },
   {
     "id": "macabebe",
+    "theme": "Rivers that moved",
+    "corner": [120.59383, 14.9314],
     "title": "A wide new river channel crosses the Pampanga delta",
     "lead": "In 1984, a thin stream crossed these fields and fishponds. Today a wide channel of the Pampanga River runs through them toward Manila Bay.",
     "body": [
@@ -204,6 +222,8 @@
   },
   {
     "id": "botolan",
+    "theme": "Volcanoes and mudflows",
+    "corner": [119.96351, 15.33116],
     "title": "Mud from Pinatubo widened the Bucao river bed",
     "lead": "In January 1990, open brown land lay south of this river. Today the grey river bed covers that ground.",
     "body": [
@@ -226,6 +246,8 @@
   },
   {
     "id": "kawit",
+    "theme": "Factories, mines and power",
+    "corner": [120.81407, 14.50153],
     "title": "Factories replaced fields on the Cavite coast",
     "lead": "In March 1988, this was mostly open land, with a few new roads and some first buildings. Today large factory roofs cover that ground, and houses fill many of the fields around it.",
     "body": [
@@ -250,6 +272,8 @@
   },
   {
     "id": "calamba",
+    "theme": "Factories, mines and power",
+    "corner": [121.02425, 14.32166],
     "title": "Factories replaced fields from Santa Rosa to Calamba",
     "lead": "In July 1990, green and brown fields lay along most of this motorway. Look for the white roofs. Today factories cover many of those fields.",
     "body": [
@@ -274,6 +298,8 @@
   },
   {
     "id": "dasmarinas",
+    "theme": "Growing towns and cities",
+    "corner": [120.85417, 14.39157],
     "title": "Houses spread over the fields of Dasmariñas and Imus",
     "lead": "In July 1990, two blocks of houses stood apart among green fields in the middle of this picture. Today purple-red roofs fill most of the space between them.",
     "body": [
@@ -298,6 +324,8 @@
   },
   {
     "id": "newclark",
+    "theme": "Airports and old bases",
+    "corner": [120.44361, 15.40131],
     "title": "A new city is rising on a former US base in Tarlac",
     "lead": "In March 1990, this was open ground with faint tracks. Today wide roads form a grid here, around a stadium with an oval running track.",
     "body": [
@@ -323,6 +351,8 @@
   },
   {
     "id": "tayug",
+    "theme": "Rivers that moved",
+    "corner": [120.64333, 16.09137],
     "title": "The Agno River left part of its old bed near Tayug",
     "lead": "In March 1990, a wide pale river bed crossed this ground. In October 2026, plants and fields cover most of it here, and the water keeps to one narrow channel.",
     "body": [
@@ -345,6 +375,8 @@
   },
   {
     "id": "navotas",
+    "theme": "New land and lost land by the sea",
+    "corner": [120.85403, 14.74153],
     "title": "Fishponds north of Manila became open water",
     "lead": "The green and brown blocks in the March 1990 picture are fishponds with thin walls. Today most of those walls no longer show, and dark open water lies there.",
     "body": [
@@ -368,6 +400,8 @@
   },
   {
     "id": "solar",
+    "theme": "Factories, mines and power",
+    "corner": [120.97371, 15.3616],
     "title": "Solar panels cover open ground in Nueva Ecija",
     "lead": "In November 2001, this was open ground. In December 2025, dark blocks of solar panels cover it, with pale roads between them.",
     "body": [
@@ -394,6 +428,8 @@
   },
   {
     "id": "lamesa",
+    "theme": "Growing towns and cities",
+    "corner": [120.98403, 14.81165],
     "title": "The city filled in around the La Mesa forest",
     "lead": "In January 1989, houses, fields and bare ground lay mixed beside this dark forest. Today roofs fill most of that ground, and the forest is still there.",
     "body": [
@@ -420,6 +456,8 @@
   },
   {
     "id": "alabang",
+    "theme": "Growing towns and cities",
+    "corner": [120.95412, 14.48165],
     "title": "A business district stands on an old stock farm in Alabang",
     "lead": "In March 1988, this was open brown ground. Today large buildings stand inside a round pattern of roads, about 1.2 kilometres across.",
     "body": [
@@ -445,21 +483,22 @@
   },
   {
     "id": "gensan",
+    "theme": "Airports and old bases",
+    "corner": [125.05096, 6.1593],
     "title": "General Santos built a new airport on open land",
     "lead": "In 1982, open land lay at the lower left of this picture. Today an airport runway crosses it, and a wide district of houses stands beside it.",
     "body": [
-      "Pick 1994 to see the building site, a bright patch of bare ground at the lower left. The airport opened in July 1996, and the United States helped to pay for it. The runway is 3.2 kilometres long, and its south end lies outside the picture.",
-      "It replaced a smaller airport beside the river on the right. That one is still there, and the air force now uses it.",
+      "Pick 1994 to see the building site, a bright patch of bare ground at the lower left. The airport opened in July 1996, and the United States helped to pay for it. The runway is 3.2 kilometres long.",
+      "It replaced a smaller airport about 2 kilometres east of this picture. That one is still there, and the air force now uses it.",
       "General Santos had 149,396 people in 1980 and 697,315 in 2020."
     ],
     "limits": "Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.",
     "marks": [
-      { "x": 350, "y": 1150, "side": "then", "label": "Open land in 1982" },
-      { "x": 96, "y": 1200, "side": "then", "label": "No airport in 1982" },
-      { "x": 950, "y": 640, "side": "then", "label": "City streets in 1982" },
-      { "x": 445, "y": 985, "side": "now", "label": "Houses today" },
-      { "x": 96, "y": 1200, "side": "now", "label": "New runway" },
-      { "x": 1640, "y": 740, "side": "now", "label": "The older airport" }
+      { "x": 748, "y": 1002, "side": "then", "label": "Open land in 1982" },
+      { "x": 494, "y": 1052, "side": "then", "label": "No airport in 1982" },
+      { "x": 1348, "y": 492, "side": "then", "label": "City streets in 1982" },
+      { "x": 843, "y": 837, "side": "now", "label": "Houses today" },
+      { "x": 494, "y": 1052, "side": "now", "label": "New runway" }
     ],
     "sources": [
       { "name": "MindaNews, July 2021", "url": "https://mindanews.com/top-stories/2021/07/after-25-years-plane-passenger-tube-will-be-available-at-gensan-airport/" },
@@ -469,6 +508,8 @@
   },
   {
     "id": "cagayandeoro",
+    "theme": "Growing towns and cities",
+    "corner": [124.56667, 8.54274],
     "title": "Houses covered fields in the south-west of Cagayan de Oro",
     "lead": "In August 1993, green fields lay on this flat ground away from the city centre. Today small roofs cover it.",
     "body": [
@@ -495,6 +536,8 @@
   },
   {
     "id": "davao",
+    "theme": "New land and lost land by the sea",
+    "corner": [125.52716, 7.14279],
     "title": "Davao has a longer runway and a road along its shore",
     "lead": "In December 1989, no bridge crossed this river mouth, and the airport had a shorter runway. Today a bridge carries a new road along the shore.",
     "body": [
@@ -519,8 +562,10 @@
   },
   {
     "id": "tuguegarao",
+    "theme": "Rivers that moved",
+    "corner": [121.61285, 17.68178],
     "title": "The Cagayan River moved its banks near Tuguegarao",
-    "lead": "In 1984, dry land lay at the upper label and bare white sand at the lower one. Today the river covers the first, and fields cover the second.",
+    "lead": "In 1984, dry land lay in the upper middle of this picture and bare white sand near the bottom. Today the river covers the first, and fields cover the second.",
     "body": [
       "We measured the banks on one line through each label. From 1984 to 2026, the east bank at the upper label moved about 400 metres. The south bank below the lower label moved about 600.",
       "The river cuts into the land on one side and leaves sand on the other. A Japanese study from 2002 listed 73 bad spots along it. Where it estimated the loss, the river took 6 to 28 metres of bank each year.",
@@ -539,6 +584,8 @@
   },
   {
     "id": "pulangi",
+    "theme": "Dams and lakes",
+    "corner": [124.93671, 7.87063],
     "title": "Plants now cover most of the lake behind Pulangi Dam",
     "lead": "In December 2002, a full lake lay here. Today green plants cover most of it, and open water is left in one channel and a few pools.",
     "body": [
@@ -549,9 +596,9 @@
     "limits": "The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.",
     "left": "2001",
     "marks": [
-      { "x": 1080, "y": 1095, "side": "then", "label": "Dry land in 1982" },
-      { "x": 1080, "y": 1095, "side": "then", "on": "2001", "label": "Full lake in 2002" },
-      { "x": 1080, "y": 1095, "side": "now", "label": "Green plants in 2026" }
+      { "x": 1080, "y": 696, "side": "then", "label": "Dry land in 1982" },
+      { "x": 1080, "y": 696, "side": "then", "on": "2001", "label": "Full lake in 2002" },
+      { "x": 1080, "y": 696, "side": "now", "label": "Green plants in 2026" }
     ],
     "sources": [
       { "name": "Manila Bulletin, August 2024", "url": "https://mb.com.ph/2024/8/2/cotabato-boosts-safety-protocols-vs-central-mindanao-flooding" },
@@ -560,6 +607,8 @@
   },
   {
     "id": "tagoloan",
+    "theme": "Factories, mines and power",
+    "corner": [124.6867, 8.59278],
     "title": "Two coal power stations stand on old fields and open shore",
     "lead": "In December 2002, fields and bare shore lay here. Today a large power station stands there, with a black yard and a ship at its pier.",
     "body": [
@@ -583,6 +632,8 @@
   },
   {
     "id": "kabacan",
+    "theme": "Rivers that moved",
+    "corner": [124.73699, 7.17267],
     "title": "The river at Kabacan left a wide loop",
     "lead": "In March 2003, the river swung west in a wide loop here. Today fields cover the loop, and the river takes a short cut past it.",
     "body": [
@@ -599,6 +650,55 @@
     ],
     "sources": [
       { "name": "Wikipedia, Rio Grande de Mindanao", "url": "https://en.wikipedia.org/wiki/Rio_Grande_de_Mindanao" }
+    ]
+  },
+  {
+    "id": "cebu",
+    "theme": "Growing towns and cities",
+    "corner": [123.76235, 10.43022],
+    "title": "Cebu City spread along its coast after 1973",
+    "lead": "Drag the line across the city. In 1973 the pale city area is small beside the channel. In 2025 buildings cover much of the coast on both sides.",
+    "body": [
+      "Cebu City had 347,116 people in the 1970 census and 964,169 in the 2020 census. The picture also shows other towns, and these numbers do not count them.",
+      "The runway on Mactan island is in the 1973 picture. Civilian flights moved there from the Lahug airport in April 1966. Today buildings surround much of the airport.",
+      "The South Road Properties is land made from the sea. A project report gives its area as about 296 hectares, with a 61-hectare pond inside, and says that the building work ended in December 2004. Pick 2001 to see the new land while most of it was still bare."
+    ],
+    "limits": "The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. Some later pictures have many clouds over the hills.",
+    "marks": [
+      { "x": 1207, "y": 648, "side": "then", "label": "Airport runway" },
+      { "x": 817, "y": 680, "side": "then", "label": "City beside the channel" },
+      { "x": 610, "y": 885, "side": "now", "label": "South Road Properties" },
+      { "x": 1190, "y": 640, "side": "now", "label": "Airport" },
+      { "x": 610, "y": 895, "side": "now", "on": "2001", "label": "New bare land" }
+    ],
+    "sources": [
+      { "name": "PhilAtlas, Cebu City census figures", "url": "https://www.philatlas.com/visayas/r07/cebu-city.html" },
+      { "name": "Wikipedia, Mactan Cebu International Airport", "url": "https://en.wikipedia.org/wiki/Mactan%E2%80%93Cebu_International_Airport" },
+      { "name": "JICA evaluation of the Metro Cebu Development Project", "url": "https://www2.jica.go.jp/en/evaluation/pdf/2012_PH-P158_4_f.pdf" }
+    ]
+  },
+  {
+    "id": "tacloban",
+    "theme": "Growing towns and cities",
+    "corner": [124.91614, 11.29795],
+    "title": "Tacloban grew south from its peninsula",
+    "lead": "In 1973 the town is a small pale patch on the peninsula. In 2025 buildings run far down the coast to the south.",
+    "body": [
+      "Tacloban had 76,531 people in the 1970 census and 251,881 in the 2020 census.",
+      "Pick 1996 to see buildings already spreading south along the bay. Pick 2000 to compare the town with the newest picture.",
+      "Typhoon Haiyan, called Yolanda in the Philippines, struck on 8 November 2013. Researchers measured storm surge heights of up to 6 metres near the shore of Tacloban. None of these pictures shows that day. After the storm, the government advised against new homes within 40 metres of the high water mark."
+    ],
+    "limits": "The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. The pictures do not show the damage or the recovery after the typhoon.",
+    "marks": [
+      { "x": 955, "y": 585, "side": "then", "label": "Town on the peninsula" },
+      { "x": 955, "y": 580, "side": "now", "label": "Town centre" },
+      { "x": 1010, "y": 975, "side": "now", "label": "Buildings to the south" },
+      { "x": 1228, "y": 707, "side": "now", "label": "Airport runway" }
+    ],
+    "sources": [
+      { "name": "PhilAtlas, Tacloban census figures", "url": "https://www.philatlas.com/visayas/r08/tacloban.html" },
+      { "name": "Tohoku University IRIDeS report on Typhoon Haiyan, 2014", "url": "https://irides.tohoku.ac.jp/media/files/IRIDeS_Report_Haiyan_20140527.pdf" },
+      { "name": "Brookings, resettlement after Typhoon Haiyan", "url": "https://www.brookings.edu/articles/resettlement-in-the-wake-of-typhoon-haiyan-in-the-philippines-a-strategy-to-mitigate-risk-or-a-risky-strategy/" }
     ]
   }
 ]

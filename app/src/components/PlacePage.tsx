@@ -1,38 +1,40 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { longDate, shortDate } from "../lib/dates";
-import type { Place, Stop, Story } from "../types";
-import { Viewer, type Side } from "./Viewer";
+import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import { leftStops, pairQuery, readPair, shownMarks, year, yearsQuery, type Pair } from "../lib/address";
+import { creditLine, introLine, KIND, startsWithLandsat, storySide } from "../lib/captions";
+import { shortDate } from "../lib/dates";
+import { follow, isShortcut } from "../lib/input";
+import { placeTitle } from "../lib/pages";
+import { embedCode } from "../lib/take";
+import type { Place, Side, Stop, Story } from "../types";
+import { Ask } from "./Ask";
+import { CebuAndTacloban } from "./CebuAndTacloban";
+import { Tools } from "./Tools";
+import { Viewer } from "./Viewer";
 
-type Props = { places: Place[]; stories: Story[]; id: string; go: (to: string) => void };
-
-const KIND: Record<Stop["source"], string> = {
-  spy: "Spy satellite",
-  landsat: "Landsat",
-  sentinel: "Sentinel-2",
+type Props = {
+  places: Place[];
+  stories: Story[];
+  place: Place;
+  /** Set on the first page of the site, which also says where the old pictures come from. */
+  home: boolean;
+  /** The part of the address with the chosen years. */
+  query: string;
+  go: (to: string) => void;
+  /** Changes the address without a new step for the Back button. */
+  keep: (to: string) => void;
 };
 
-const year = (s: Stop) => s.date.slice(0, 4);
-
-function side(place: Place, stop: Stop): Side {
-  return {
-    src: `/scenes/${place.id}/${stop.file}`,
-    label: year(stop),
-    detail: `${KIND[stop.source]}, ${longDate(stop.date)}`,
-    alt: `${place.name} from space on ${longDate(stop.date)}`,
-  };
-}
-
-type YearsProps = { label: string; stops: Stop[]; picked: Stop; onPick: (id: string) => void };
+type YearsProps = { label: string; stops: Stop[]; picked: Stop; onPick: (stop: Stop) => void };
 
 function Years({ label, stops, picked, onPick }: YearsProps) {
   if (stops.length === 1) return <span className="fixed">{year(picked)}</span>;
   const arrows = (e: KeyboardEvent<HTMLElement>) => {
     const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
-    if (!by) return;
+    if (!by || isShortcut(e)) return;
     e.preventDefault();
     const next = (stops.indexOf(picked) + by + stops.length) % stops.length;
     (e.currentTarget.children[next] as HTMLElement).focus();
-    onPick(stops[next]!.id);
+    onPick(stops[next]!);
   };
   return (
     <div className="years" role="radiogroup" aria-label={label} onKeyDown={arrows}>
@@ -43,7 +45,7 @@ function Years({ label, stops, picked, onPick }: YearsProps) {
           role="radio"
           aria-checked={s.id === picked.id}
           tabIndex={s.id === picked.id ? 0 : -1}
-          onClick={() => onPick(s.id)}
+          onClick={() => onPick(s)}
         >
           {year(s)}
         </button>
@@ -52,20 +54,18 @@ function Years({ label, stops, picked, onPick }: YearsProps) {
   );
 }
 
-export function PlacePage({ places, stories, id, go }: Props) {
-  const place = places.find((p) => p.id === id) ?? places[0]!;
+export function PlacePage({ places, stories, place, home, query, go, keep }: Props) {
   const story = stories.find((s) => s.id === place.id)!;
   const stops = place.stops;
-  const spy = stops[0]!;
   const last = stops[stops.length - 1]!;
-  const [choice, setChoice] = useState({ place: "", left: "", right: "" });
 
-  // A choice belongs to one place. Every other place opens with its own pair.
-  const mine = choice.place === place.id ? choice : { left: story.left ?? spy.id, right: last.id };
-  const left = stops.find((s) => s.id === mine.left) ?? spy;
-  const later = stops.slice(stops.indexOf(left) + 1);
-  const right = later.find((s) => s.id === mine.right) ?? last;
-  const pick = (next: Partial<typeof mine>) => setChoice({ ...mine, ...next, place: place.id });
+  const pair = readPair(query, place, story);
+  const { left, right } = pair;
+  const sides = [storySide(place, left), storySide(place, right)] as [Side, Side];
+  /** The address for other people. A map place has one pair of pictures, so only a story needs its years. */
+  const path = `/${place.id}${yearsQuery(pair)}`;
+  const after = (s: Stop) => stops.slice(stops.indexOf(s) + 1);
+  const pick = (pair: Pair) => keep(`/${place.id}${pairQuery(pair, place, story)}`);
 
   const step = (by: number) => places[(places.indexOf(place) + by + places.length) % places.length]!;
 
@@ -77,27 +77,56 @@ export function PlacePage({ places, stories, id, go }: Props) {
   }, [place.id]);
 
   const image = useMemo(() => ({ w: place.width, h: place.height }), [place.width, place.height]);
-  const marks = story.marks.filter((m) =>
-    m.side === "then" ? (m.on ?? spy.id) === left.id : (m.on ?? last.id) === right.id,
-  );
+  const [wide, tall] = [place.width, place.height].map((px) => ((px * place.pixel_m) / 1000).toFixed(1));
+  const marks = shownMarks(place, story, pair);
 
   return (
     <main className="place">
-      <Viewer left={side(place, left)} right={side(place, right)} image={image} marks={marks} introKey={place.id}>
+      <Viewer left={sides[0]} right={sides[1]} image={image} marks={marks} introKey={place.id}>
+        {/* A narrow screen shows the first photo number only, so that no number ends in the middle. */}
         <p className="edge" aria-hidden="true">
-          {left === spy
-            ? spy.photos.map((f) => `${f}   ${shortDate(spy.date)}`).join("      ")
-            : `${KIND[left.source].toUpperCase()}   ${shortDate(left.date)}`}
+          {left.source === "spy" ? (
+            left.photos.map((f, i) => (
+              <span key={f}>{`${i ? "      " : ""}${f}   ${shortDate(left.date)}`}</span>
+            ))
+          ) : (
+            <span>{`${KIND[left.source].toUpperCase()}   ${shortDate(left.date)}`}</span>
+          )}
         </p>
       </Viewer>
+      <Tools
+        key={path}
+        id={place.id}
+        title={placeTitle(place)}
+        picture={{
+          name: place.name,
+          image,
+          sides,
+          credit: creditLine([left.source, right.source], place),
+          address: location.origin + path,
+        }}
+        embed={embedCode(location.origin, `/embed${path}`, `${place.name}, ${year(left)} and ${year(right)}, from Dati`)}
+      />
 
       <section className="story" aria-label={`About ${place.name}`} tabIndex={0} key={place.id}>
+        <p className="what">
+          {introLine(pair, place)}
+          {home && (
+            <>
+              {" "}
+              {places.filter((p) => !startsWithLandsat(p)).length} places use spy photos. <CebuAndTacloban go={go} /> use
+              Landsat pictures from 1973.
+            </>
+          )}
+        </p>
         <h1>{story.title}</h1>
         <p className="lead">{story.lead}</p>
         {story.body.map((t) => (
           <p key={t}>{t}</p>
         ))}
-        <p className="limits">{story.limits}</p>
+        <p className="limits">
+          {story.limits} The pictures show {wide} by {tall} kilometres, with north up.
+        </p>
         <p className="from">
           Sources:{" "}
           {story.sources.map((s, i) => (
@@ -109,20 +138,31 @@ export function PlacePage({ places, stories, id, go }: Props) {
             </span>
           ))}
         </p>
+        <p className="onward">
+          <a href={`/${step(1).id}`} onClick={follow(() => go(`/${step(1).id}`))}>
+            Next: {step(1).name}
+          </a>
+        </p>
+        <Ask />
       </section>
 
       <div className="dock">
         <div className="times">
           <Years
             label="Choose the earlier picture"
-            stops={story.left ? stops.filter((s) => s === spy || s.id === story.left) : [spy]}
+            stops={leftStops(place, story)}
             picked={left}
-            onPick={(next) => pick({ left: next })}
+            onPick={(next) => pick({ left: next, right: after(next).includes(right) ? right : last })}
           />
           <span className="to" aria-hidden="true">
             to
           </span>
-          <Years label="Choose the later picture" stops={later} picked={right} onPick={(next) => pick({ right: next })} />
+          <Years
+            label="Choose the later picture"
+            stops={after(left)}
+            picked={right}
+            onPick={(next) => pick({ left, right: next })}
+          />
         </div>
         <div className="strips">
           <button type="button" aria-label={`Previous place: ${step(-1).name}`} onClick={() => go(`/${step(-1).id}`)}>
@@ -134,11 +174,7 @@ export function PlacePage({ places, stories, id, go }: Props) {
                 key={p.id}
                 href={`/${p.id}`}
                 aria-current={p.id === place.id ? "page" : undefined}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey) return;
-                  e.preventDefault();
-                  go(`/${p.id}`);
-                }}
+                onClick={follow(() => go(`/${p.id}`))}
               >
                 <img src={`/scenes/${p.id}/thumb.webp`} alt="" width={160} height={120} loading="lazy" />
                 <span>{p.name}</span>
@@ -149,6 +185,9 @@ export function PlacePage({ places, stories, id, go }: Props) {
             ›
           </button>
         </div>
+        <a className="all" href="/stories" onClick={follow(() => go("/stories"))}>
+          All {stories.length} stories
+        </a>
       </div>
     </main>
   );

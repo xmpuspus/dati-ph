@@ -100,7 +100,6 @@ button:disabled {
   place-items: center;
   min-height: 44px;
   padding: 0 14px;
-  font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -123,11 +122,49 @@ button:disabled {
   pointer-events: none;
 }
 
+/* The text stays readable over the small picture. */
+.viewer > .developing {
+  color: var(--paper);
+  text-shadow:
+    0 0 3px var(--film),
+    0 0 10px var(--film);
+}
+
 .developing.failed {
+  align-content: center;
+  gap: 14px;
   padding: 24px;
   background: rgb(14 15 12 / 72%);
   color: var(--paper);
   text-align: center;
+}
+
+.developing button,
+.blurry button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid var(--rule);
+  background: var(--film);
+  pointer-events: auto;
+}
+
+.developing button:hover,
+.blurry button:hover {
+  background: var(--rule);
+}
+
+/* The small picture stays in sight behind this note. */
+.blurry {
+  position: absolute;
+  left: 12px;
+  bottom: 92px;
+  z-index: 8;
+  display: grid;
+  gap: 8px;
+  max-width: 230px;
+  padding: 10px 12px 12px;
+  background: rgb(14 15 12 / 92%);
+  font-size: 14px;
 }
 
 /* Viewer */
@@ -159,7 +196,8 @@ button:disabled {
   pointer-events: none;
 }
 
-.shot {
+.shot,
+.thumb {
   position: absolute;
   top: 0;
   left: 0;
@@ -249,6 +287,10 @@ button:disabled {
   color: var(--soft);
 }
 
+.tag time {
+  white-space: nowrap;
+}
+
 .tag.left {
   left: 24px;
 }
@@ -287,7 +329,7 @@ button:disabled {
   left: 0;
   top: 0;
   width: max-content;
-  max-width: 190px;
+  max-width: 240px;
   padding: 2px 8px 1px;
   background: rgb(14 15 12 / 72%);
   color: var(--pencil);
@@ -324,6 +366,98 @@ button:disabled {
   color: #74766a;
 }
 
+.fill {
+  position: absolute;
+  left: 24px;
+  bottom: 44px;
+  z-index: 7;
+  width: 104px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: var(--film);
+  font-size: 14px;
+}
+
+.fill:hover {
+  background: var(--rule);
+}
+
+/* Full screen is for a projector, so the back row must be able to read the text. Viewer.tsx uses the same sizes. */
+.viewer:fullscreen .fill {
+  width: 160px;
+  font-size: 16px;
+}
+
+.viewer:fullscreen .tag {
+  font-size: 21px;
+}
+
+.viewer:fullscreen .tag b {
+  font-size: 39px;
+}
+
+.viewer:fullscreen .mark svg {
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+}
+
+.viewer:fullscreen .mark em {
+  max-width: 360px;
+  font-size: 36px;
+}
+
+/* The row under the two pictures */
+
+.tools,
+.acts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+}
+
+.tools {
+  padding: 2px 24px 0 14px;
+}
+
+.acts-row {
+  flex: 1 1 330px;
+}
+
+.tools button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: #74766a;
+  text-underline-offset: 4px;
+}
+
+.tools button:hover:not(:disabled) {
+  text-decoration-color: currentcolor;
+}
+
+.tools button:disabled {
+  color: var(--soft);
+}
+
+/* The room for the reply is always there, so a reply does not move the credit. */
+.tools [role="status"] {
+  flex: 1 1 120px;
+  color: var(--pencil);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.credit {
+  color: var(--soft);
+  font-size: 13px;
+}
+
 .edge {
   position: absolute;
   inset: auto 0 0;
@@ -343,13 +477,17 @@ button:disabled {
 
 .place {
   display: grid;
-  grid-template: "story photo" minmax(0, 1fr) "dock dock" auto / 392px minmax(0, 1fr);
+  grid-template: "story photo" minmax(0, 1fr) "story tools" auto "dock dock" auto / 392px minmax(0, 1fr);
   height: calc(100dvh - 60px);
   min-height: 560px;
 }
 
 .place > .viewer {
   grid-area: photo;
+}
+
+.place > .tools {
+  grid-area: tools;
 }
 
 .story {
@@ -363,6 +501,11 @@ button:disabled {
   scrollbar-color: var(--rule) transparent;
   /* The text fades at the bottom edge, which shows that more of it follows. */
   mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+
+.what {
+  color: var(--soft);
+  font-size: 14px;
 }
 
 .story h1 {
@@ -386,14 +529,41 @@ button:disabled {
   font-size: 14px;
 }
 
+.onward a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--pencil);
+}
+
+.ask,
+.accuracy {
+  display: none;
+}
+
 .dock {
   grid-area: dock;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
+  display: grid;
+  grid-template: "times strips" auto "all strips" auto / auto minmax(0, 1fr);
+  align-content: center;
+  gap: 2px 32px;
   padding: 14px 24px 16px;
   background: var(--film);
+}
+
+.times {
+  grid-area: times;
+}
+
+.all {
+  grid-area: all;
+  justify-self: start;
+  padding: 8px 0 4px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.all:hover {
+  color: var(--paper);
 }
 
 .times,
@@ -443,10 +613,13 @@ button:disabled {
 }
 
 .strips {
+  grid-area: strips;
+  justify-self: end;
   display: flex;
   align-items: flex-start;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .strips > button {
@@ -511,6 +684,109 @@ button:disabled {
   outline: 3px solid var(--pencil);
 }
 
+/* All stories */
+
+.stories {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+
+.stories h1 {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.stories h2 {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 21px;
+}
+
+.stories ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px 28px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.stories a {
+  display: grid;
+  grid-template: "photo title" auto "photo years" 1fr / 120px minmax(0, 1fr);
+  gap: 2px 14px;
+  text-decoration: none;
+}
+
+.stories img {
+  grid-area: photo;
+  width: 100%;
+  height: auto;
+}
+
+.stories b {
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.stories a:hover b {
+  text-decoration: underline;
+}
+
+.stories span {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* A story in a frame on another site */
+
+.embed {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+
+/* Only a screen reader needs the name, because the page around the frame has its own title. */
+.embed h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.embed footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 4px 12px;
+}
+
+.embed .credit,
+.embed a {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.embed a {
+  padding: 4px 0;
+}
+
+/* A swipe on the picture scrolls the page around the frame. */
+.embed .viewer:not(.zoomed),
+.embed .viewer:not(.zoomed) .line {
+  touch-action: pan-y;
+}
+
+.embed .line i {
+  touch-action: none;
+}
+
 /* Game */
 
 .game {
@@ -566,6 +842,11 @@ button:disabled {
 .play header p {
   margin-top: 6px;
   font-size: 15px;
+}
+
+.play header .record {
+  margin: 0 0 4px;
+  color: var(--pencil);
 }
 
 .guessmap {
@@ -670,6 +951,11 @@ button:disabled {
   line-height: 1.25;
 }
 
+.result .acts {
+  gap: 4px 10px;
+  margin-top: 10px;
+}
+
 .go,
 .acts button {
   min-height: 48px;
@@ -710,6 +996,13 @@ button:disabled {
   flex: 1 1 100%;
 }
 
+.tomap {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+
 .acts .last {
   display: none;
 }
@@ -725,17 +1018,36 @@ button:disabled {
 
 .atlas {
   display: grid;
-  grid-template: "finder look" minmax(0, 1fr) / 392px minmax(0, 1fr);
+  grid-template:
+    "title look" auto
+    "why look" auto
+    "finder look" auto
+    "map look" minmax(200px, 1fr)
+    "list look" minmax(96px, 26%) / 392px minmax(0, 1fr);
+  row-gap: 12px;
   height: calc(100dvh - 60px);
   min-height: 560px;
+}
+
+.atlas > :not(.look) {
+  margin-inline: 24px;
 }
 
 .look {
   grid-area: look;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   min-width: 0;
   min-height: 0;
+}
+
+.away {
+  display: grid;
+  grid-row: 1 / -1;
+  place-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--base);
 }
 
 .caption {
@@ -743,7 +1055,7 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 28px;
   align-items: center;
-  padding: 14px 24px 16px;
+  padding: 8px 24px 16px;
 }
 
 .caption h2 {
@@ -770,25 +1082,23 @@ button:disabled {
   justify-content: flex-end;
 }
 
-.finder {
-  grid-area: finder;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(200px, 1fr) minmax(96px, 26%);
-  gap: 12px;
-  min-height: 0;
-  padding: 14px 24px 16px;
-}
-
-.finder h1 {
+.atlas > h1 {
+  grid-area: title;
+  margin-top: 14px;
   font-size: 26px;
   line-height: 1.2;
   text-wrap: balance;
 }
 
-.finder > p {
+.atlas > .why {
+  grid-area: why;
   margin-top: -6px;
   color: var(--soft);
   font-size: 13px;
+}
+
+.finder {
+  grid-area: finder;
 }
 
 .finder label span {
@@ -814,6 +1124,7 @@ button:disabled {
 }
 
 .atlasmap {
+  grid-area: map;
   position: relative;
   min-height: 0;
   background: #1b2624;
@@ -837,6 +1148,15 @@ button:disabled {
   bottom: auto;
 }
 
+.blank {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 24px;
+  color: var(--soft);
+  text-align: center;
+}
+
 .dot {
   fill: var(--pencil);
   stroke: none;
@@ -851,8 +1171,10 @@ button:disabled {
   stroke: var(--paper);
 }
 
-.list {
+.atlas > .list {
+  grid-area: list;
   overflow: auto;
+  margin-bottom: 16px;
   padding-right: 8px;
   font-size: 15px;
   scrollbar-color: var(--rule) transparent;
@@ -883,9 +1205,28 @@ button:disabled {
   text-decoration: none;
 }
 
+/* A link inside a sentence must look like one. */
+.list p a {
+  padding: 0;
+  text-decoration: underline;
+}
+
 .list small {
   color: var(--soft);
   font-size: 13px;
+}
+
+.nostories {
+  color: var(--soft);
+}
+
+.nostories button {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-decoration: underline;
 }
 
 .list a:hover {
@@ -967,7 +1308,7 @@ button:disabled {
   }
 
   .dock {
-    gap: 20px;
+    column-gap: 20px;
   }
 
   .times .fixed,
@@ -997,7 +1338,7 @@ button:disabled {
   .caption {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-    padding: 12px 20px 14px;
+    padding: 6px 24px 14px;
   }
 
   .caption .acts {
@@ -1018,30 +1359,89 @@ button:disabled {
   }
 
   .look {
-    grid-template-rows: min(54dvh, 520px) auto;
+    grid-template-rows: min(54dvh, 520px) auto auto;
   }
 
   .caption {
     gap: 10px;
-    padding: 14px 16px;
+    padding: 6px 16px 14px;
   }
 
-  .finder {
-    display: flex;
-    flex-direction: column;
-    padding: 10px 16px 40px;
+  .tools {
+    padding: 2px 16px 0 6px;
+  }
+
+  .tools button {
+    min-height: 44px;
+  }
+
+  .tools .credit {
+    padding-left: 10px;
+  }
+
+  /* On a story, the credit goes below the row of places, so that the years stay on the first screen. */
+  .place > .tools {
+    display: contents;
+  }
+
+  .place .acts-row {
+    flex: none;
+    padding: 2px 16px 0 6px;
+  }
+
+  .place .credit {
+    order: 2;
+    margin: 0 16px 14px;
+    padding: 0;
+  }
+
+  /* Atlas.tsx puts the parts in the order of this layout. */
+  .atlas > :not(.look) {
+    margin-inline: 16px;
+  }
+
+  .atlas > .why {
+    margin-top: 10px;
+  }
+
+  .atlas > .list {
+    margin-bottom: 0;
   }
 
   .atlasmap {
     height: 70dvh;
   }
 
-  .list {
+  .atlas > .list {
     overflow: visible;
+    padding-bottom: 28px;
+  }
+
+  .asked > .list {
+    padding-bottom: 0;
   }
 
   .list a {
     padding: 9px 0;
+  }
+
+  /* Results of a search must look like links, and a finger must hit them. */
+  .asked .list li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  /* The same side padding as the header. */
+  .about {
+    padding-inline: 16px;
+  }
+
+  /* A narrow screen has room for one photo number. */
+  .edge span + span {
+    display: none;
   }
 
   .top {
@@ -1058,11 +1458,6 @@ button:disabled {
     gap: 0;
   }
 
-  .top nav a {
-    padding: 0 10px;
-    font-size: 14px;
-  }
-
   .place {
     display: flex;
     flex-direction: column;
@@ -1077,10 +1472,16 @@ button:disabled {
 
   .dock {
     order: 1;
+    display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
-    padding: 12px 16px;
+    gap: 6px;
+    padding: 8px 16px 12px;
+  }
+
+  .all {
+    align-self: flex-start;
+    padding: 6px 0 12px;
   }
 
   .years {
@@ -1098,19 +1499,6 @@ button:disabled {
     font-size: 16px;
   }
 
-  /* A finger scrolls the row, so a phone does not need the two buttons. */
-  .strips > button {
-    display: none;
-  }
-
-  .strips {
-    margin: 0 -16px;
-  }
-
-  .strip {
-    padding: 3px 16px 6px;
-  }
-
   .strip a {
     flex: 0 0 104px;
   }
@@ -1126,15 +1514,34 @@ button:disabled {
     font-size: 16px;
   }
 
+  .story > .what {
+    order: -1;
+    margin: 6px 16px 0;
+    font-size: 14px;
+  }
+
   .story h1 {
     order: -1;
-    margin: 12px 16px 14px;
+    margin: 6px 16px 10px;
     font-size: 24px;
   }
 
   .story > .from {
-    margin-bottom: 40px;
     font-size: 14px;
+  }
+
+  .story > .onward {
+    margin-bottom: 40px;
+  }
+
+  /* A swipe up or down scrolls the page. The handle and a zoomed photo keep every direction for themselves. */
+  .viewer:not(.zoomed),
+  .viewer:not(.zoomed) .line {
+    touch-action: pan-y;
+  }
+
+  .line i {
+    touch-action: none;
   }
 
   .tag {
@@ -1160,12 +1567,18 @@ button:disabled {
     bottom: 38px;
   }
 
+  .fill {
+    left: 12px;
+    bottom: 38px;
+  }
+
   .edge {
     padding: 0 12px;
     font-size: 10px;
   }
 
-  .mark svg {
+  .mark svg,
+  .viewer:fullscreen .mark svg {
     width: 46px;
     height: 46px;
     margin: -23px 0 0 -23px;
@@ -1174,6 +1587,19 @@ button:disabled {
   .mark em {
     max-width: 128px;
     font-size: 19px;
+  }
+
+  .viewer:fullscreen .tag {
+    font-size: 16px;
+  }
+
+  .viewer:fullscreen .tag b {
+    font-size: 30px;
+  }
+
+  .viewer:fullscreen .mark em {
+    max-width: 180px;
+    font-size: 27px;
   }
 
   .game {
@@ -1201,8 +1627,9 @@ button:disabled {
   }
 
   .game:not(.over) .acts {
-    bottom: 12px;
+    bottom: 0;
     gap: 0;
+    padding-bottom: 12px;
   }
 
   /* The list of guesses is below the map, out of sight. So the newest reply also shows above the button. */
@@ -1224,12 +1651,39 @@ button:disabled {
     flex: 1 1 100%;
   }
 
-  .about h1 {
+  .about h1,
+  .stories h1 {
     font-size: 28px;
+  }
+
+  .stories {
+    padding: 20px 16px 56px;
   }
 
   .about table {
     font-size: 14px;
+  }
+}
+
+/* Only phones. A tablet has room for larger menu text and for the two buttons beside the row of places. */
+
+@media (max-width: 599px) {
+  .top nav a {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .strips > button {
+    display: none;
+  }
+
+  .strips {
+    margin: 0 -16px;
+    max-width: none;
+  }
+
+  .strip {
+    padding: 3px 16px 6px;
   }
 }
 
@@ -1254,10 +1708,203 @@ button:disabled {
     padding: 0 6px;
     font-size: 13px;
   }
+
+  .about {
+    padding-inline: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* Paper. A story is a handout on one page: the pictures, the short text, and room for an answer. */
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  :root {
+    --film: #fff;
+    --base: #fff;
+    --rule: #8a8a8a;
+    --paper: #111;
+    --soft: #333;
+    --pencil: #111;
+    color-scheme: light;
+  }
+
+  .top,
+  .dock,
+  .story > .what,
+  .story > .onward,
+  /* The long text answers the question on the page. */
+  .story > p:not([class]),
+  .acts-row,
+  .atlas > :not(.look),
+  .caption .near,
+  .acts,
+  .viewer > :not(.shot, .reveal, .tag) {
+    display: none !important;
+  }
+
+  .place,
+  .atlas {
+    display: grid;
+    grid-template: none / 1fr 1fr;
+    gap: 2mm 6mm;
+    /* The width of the paper between its margins. */
+    width: 277mm;
+    height: auto;
+    min-height: 0;
+  }
+
+  .story {
+    display: contents;
+  }
+
+  .story > *,
+  .story > h1 {
+    order: 0;
+    margin: 0;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .place h1 {
+    grid-area: 1 / 1 / 2 / 3;
+    font-size: 20pt;
+    line-height: 1.2;
+  }
+
+  .place > .viewer {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .place > .tools {
+    display: block;
+    grid-area: 3 / 1 / 4 / 3;
+  }
+
+  .story > .lead {
+    grid-area: 4 / 1;
+    font-size: 11pt;
+  }
+
+  .story > .limits {
+    grid-area: 5 / 1;
+    padding: 0;
+    border: 0;
+  }
+
+  .story > .from {
+    grid-area: 6 / 1;
+  }
+
+  .story > .ask {
+    display: block;
+    grid-area: 4 / 2 / 7 / 3;
+    font-size: 11pt;
+  }
+
+  /* A map place reads from the top: name, pictures, question, credit, accuracy. */
+  .look > .ask,
+  .look > .accuracy {
+    display: block;
+    order: 1;
+    margin: 2mm 0 0;
+    font-size: 11pt;
+  }
+
+  .look > .tools {
+    order: 2;
+    margin-top: 3mm;
+  }
+
+  .look > .accuracy {
+    order: 3;
+    font-size: 9pt;
+  }
+
+  .look .ask hr {
+    height: 11mm;
+  }
+
+  .ask hr {
+    height: 13mm;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tools {
+    padding: 0;
+  }
+
+  .tools .credit {
+    margin: 0;
+    padding: 0;
+    font-size: 9pt;
+  }
+
+  /* The line cuts two pictures in the same place on a screen. On paper they stand side by side. */
+  .viewer,
+  .place > .viewer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1mm 6mm;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .shot {
+    position: static;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .reveal {
+    position: static;
+    grid-area: 1 / 2;
+    clip-path: none !important;
+  }
+
+  .tag,
+  .viewer .tag {
+    position: static;
+    grid-area: 2 / 1;
+    max-width: none !important;
+    padding: 0;
+    background: none;
+    font-size: 11pt;
+    text-align: left;
+    opacity: 1 !important;
+  }
+
+  .viewer .tag.right {
+    grid-area: 2 / 2;
+  }
+
+  .tag b,
+  .tag span[hidden] {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .look {
+    grid-area: 1 / 1 / 2 / 3;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .caption {
+    order: -1;
+    padding: 0 0 3mm;
   }
 }

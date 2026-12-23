@@ -9,6 +9,7 @@ import {
   isOver,
   kmText,
   readSaved,
+  recordText,
   sceneOfDay,
   shareText,
   TRIES,
@@ -17,8 +18,10 @@ import {
   type Spot,
 } from "../lib/game";
 import type { Shapes } from "../lib/map";
+import { copy, share } from "../lib/take";
 import { useToday } from "../lib/today";
 import type { Scene } from "../types";
+import { Developing } from "./Developing";
 import { GuessMap } from "./GuessMap";
 import { Viewer } from "./Viewer";
 
@@ -56,17 +59,26 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
     );
     return scenes.find((s) => s.id === id)!;
   }, [scenes, day]);
+  const record = day === today ? recordText(load(), scenes, today) : "";
   // The key gives each day its own guesses, pin and map view.
-  return <Round key={day} day={day} today={today} scene={scene} shapes={shapes} onDay={setDay} />;
+  return <Round key={day} day={day} today={today} record={record} scene={scene} shapes={shapes} onDay={setDay} />;
 }
 
-type RoundProps = { day: number; today: number; scene: Scene; shapes: Shapes; onDay: (day: number) => void };
+type RoundProps = {
+  day: number;
+  today: number;
+  /** The games and the wins in a row before this puzzle. */
+  record: string;
+  scene: Scene;
+  shapes: Shapes;
+  onDay: (day: number) => void;
+};
 
-function Round({ day, today, scene, shapes, onDay }: RoundProps) {
+function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
   const [guesses, setGuesses] = useState<Spot[]>(() => load()[day] ?? []);
   const [pin, setPin] = useState<Spot | null>(null);
   const [copied, setCopied] = useState("");
-  const [broken, setBroken] = useState(false);
+  const [film, setFilm] = useState<"loading" | "ready" | "failed">("loading");
   const photo = useRef<HTMLElement>(null);
   const startedToday = useRef(day === today);
 
@@ -100,14 +112,12 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
     }
   };
 
-  const share = async () => {
+  const send = async () => {
     const text = `${shareText(day, kms, won)}\n${location.origin}/saan-ito`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied("Copied. Paste it anywhere.");
-    } catch {
-      setCopied(text);
-    }
+    // The button says "Copy", so only a phone or a tablet opens its share menu.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const sent = await (touch ? share({ text }, text) : copy(text));
+    setCopied({ shared: "", closed: "", copied: "Copied. Paste it anywhere.", failed: text }[sent]);
   };
 
   const hints = [
@@ -120,7 +130,8 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
   const old = {
     src: `/game/scenes/${scene.id}.webp`,
     label: scene.date.slice(0, 4),
-    detail: "Spy satellite",
+    // The date would help a player too much, so it comes with the answer.
+    detail: over ? `Spy satellite, ${taken}` : "Spy satellite",
     alt: over ? `${scene.label} from space on ${taken}` : "The mystery place, seen from space",
   };
 
@@ -147,18 +158,24 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
           />
         ) : (
           <figure className="film">
-            <img src={old.src} alt={old.alt} width={IMAGE.w} height={IMAGE.h} onError={() => setBroken(true)} />
-            {broken && (
-              <p className="developing failed" role="alert">
-                This photo did not load. Check your connection, then load the page again.
-              </p>
+            {film !== "failed" && (
+              <img
+                src={old.src}
+                alt={old.alt}
+                width={IMAGE.w}
+                height={IMAGE.h}
+                onLoad={() => setFilm("ready")}
+                onError={() => setFilm("failed")}
+              />
             )}
+            {film !== "ready" && <Developing onRetry={film === "failed" ? () => setFilm("loading") : undefined} />}
           </figure>
         )}
       </section>
 
       <section className="play" aria-label="Your guess">
         <header>
+          {!over && record && <p className="record">{record}</p>}
           <h1>
             Saan ito?{" "}
             <span>
@@ -184,6 +201,12 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
               <p>
                 {scene.province}, photographed on {taken}. {scene.hint}
               </p>
+              <div className="acts">
+                <button type="button" className="go" onClick={send}>
+                  Copy your result
+                </button>
+                <p role="status">{copied}</p>
+              </div>
             </div>
           )}
           {guesses.length > 0 && (
@@ -207,20 +230,12 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
         <div className="acts">
           {over ? (
             <>
-              <button type="button" className="go" onClick={share}>
-                Copy your result
-              </button>
               {day > 1 && (
                 <button type="button" onClick={() => onDay(day - 1)}>
                   Play the puzzle before this
                 </button>
               )}
               {toToday}
-              {copied && (
-                <p role="status" className="copied">
-                  {copied}
-                </p>
-              )}
               {day === today && <p className="next">The next photo comes at midnight, Manila time.</p>}
             </>
           ) : (
@@ -231,7 +246,7 @@ function Round({ day, today, scene, shapes, onDay }: RoundProps) {
                   {hints[hints.length - 1]}
                 </p>
               )}
-              <button type="button" className="go" disabled={!pin || broken} onClick={guess}>
+              <button type="button" className="go" disabled={!pin || film !== "ready"} onClick={guess}>
                 {pin ? `Guess here (${guesses.length + 1} of ${TRIES})` : "Tap the map to place your pin"}
               </button>
               {toToday}

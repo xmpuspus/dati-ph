@@ -15,6 +15,8 @@ export default defineConfig({
   webServer: {
     // A production build in its own folder, so a test run never changes app/dist.
     command: `pnpm exec vite build --outDir dist-e2e --emptyOutDir && pnpm exec vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
+    // Shared links need full addresses, so the test build gets a made-up public home.
+    env: { SITE_URL: "https://dati.example" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

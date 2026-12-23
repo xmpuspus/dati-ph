@@ -5,6 +5,7 @@ import math
 import re
 import sys
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,8 +13,12 @@ for folder in (ROOT / "pipeline", ROOT / "pipeline" / "game"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
+from fetch_open import NUMBER, damaged, fits, read_json, read_rows
 from rasterio.warp import transform
 
+AT = {"lon": NUMBER, "lat": NUMBER}
+FIT = {"photo": str, "date": str, **AT, "offset_m": NUMBER, "blocks": int}  # a fit, as the list of the site calls its facts
+MAYBE_DICT = (dict, type(None))
 WORK = ROOT / "tmp" / "atlas"
 DATA = ROOT / "data" / "atlas"
 SITE = ROOT / "app" / "public" / "atlas"
@@ -102,9 +107,92 @@ def also(spots, centre, own):
     return [{"name": n, "province": p} for n, p in sorted(found)]
 
 
+def drawn():
+    """Return what the pictures of each published place were made from."""
+    return read_rows(DATA / "drawn.json", dict, {"place": str, "frame": str, **AT}, {})
+
+
+def on_site(missing=None):
+    """Return the list of places on the site, by id."""
+    needs = {"name": str, "province": str, "also": list, **FIT, "today": MAYBE_DICT, "game": (str, type(None))}
+    return read_rows(SITE / "index.json", list, needs, missing)
+
+
+def skipped():
+    """Return the photos that a person took out, by place."""
+    return read_rows(DATA / "skip.json", dict, {"frame": str, "why": str}, {})
+
+
+def notes():
+    """Return what a person said about the pairs without a clear match."""
+    return read_rows(DATA / "seen.json", dict, {"frame": str, "why": str, **AT}, {})
+
+
+def graded():
+    """Return the window of each place that a checker kept, as its photo, its longitude and its latitude."""
+    path = DATA / "graded.json"
+    rows = read_json(path, dict)
+    for cid, row in rows.items():
+        named = isinstance(row, list) and len(row) == 3 and dict(zip(("frame", "lon", "lat"), row, strict=True))
+        if not fits(named, {"frame": str, **AT}):
+            damaged(path, cid)
+    return rows
+
+
+def checked_scenes():
+    """Return the game scenes as pipeline/game wrote them, by id."""
+    needs = {"place": str, "province": str, "town": str, "offset_m": NUMBER, "blocks": int}
+    return read_rows(ROOT / "data" / "game" / "scenes.json", list, needs)
+
+
+@lru_cache(maxsize=1)
+def published():
+    """Return the fit of each published place, for a copy that lacks tmp/atlas.
+
+    The list of the site holds the facts, and data/atlas/candidates.json holds what the list lacks.
+    """
+    index, listed = on_site([]), read_rows(DATA / "candidates.json", dict, AT, {})
+    out = {}
+    for pid, mark in drawn().items():
+        if pid in index and mark["place"] in listed:
+            row, more = index[pid], listed[mark["place"]]
+            fit = {"frame": row["photo"], **{k: row[k] for k in FIT if k != "photo"}}
+            out[mark["place"]] = {"accepted": fit, "today": row["today"], "candidate": more}
+            if "now_period" in more:
+                out[mark["place"]]["now_period"] = more["now_period"]
+    return out
+
+
+def read_state(path):
+    """Read the fit of one place from tmp/atlas."""
+    row = read_json(path, dict)
+    fit = {"frame" if k == "photo" else k: kind for k, kind in FIT.items()}
+    sound = fits(row, {"tried": list, "reasons": list, "today": MAYBE_DICT})
+    if not sound or ("accepted" in row and not fits(row["accepted"], fit)):
+        damaged(path, path.stem)
+    return row
+
+
 def state(cid):
+    """Return the fit of a place from tmp/atlas, or else from the tracked files."""
     path = WORK / "state" / f"{cid}.json"
-    return json.loads(path.read_text()) if path.exists() else {"tried": [], "reasons": []}
+    return read_state(path) if path.exists() else {"tried": [], "reasons": [], **published().get(cid, {})}
+
+
+def states():
+    """Return the fit of every place by its id, as state() does for one."""
+    rows = {cid: {"tried": [], "reasons": [], **row} for cid, row in published().items()}
+    rows |= {p.stem: read_state(p) for p in (WORK / "state").glob("*.json")}
+    return dict(sorted(rows.items()))
+
+
+def candidates():
+    """Return the list of candidates. The published places are in it even when tmp/atlas lacks them.
+
+    The tracked file names no strips, so build.py does not try such a place again.
+    """
+    rows = {cid: {k: row["candidate"][k] for k in ("lon", "lat")} for cid, row in published().items()}
+    return {cid: {**at, "frames": [], "score": 0} for cid, at in rows.items()} | read_json(WORK / "candidates.json", dict, {})
 
 
 def save_state(cid, row):
@@ -114,4 +202,5 @@ def save_state(cid, row):
 
 
 def game_scenes():
-    return json.loads((GAME_SITE / "scenes.json").read_text())
+    needs = {"date": str, "photo": str, "today": MAYBE_DICT, **AT}
+    return list(read_rows(GAME_SITE / "scenes.json", list, needs).values())

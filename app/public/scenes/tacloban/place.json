@@ -1,0 +1,90 @@
+{
+ "id": "tacloban",
+ "name": "Tacloban",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   124.91614,
+   11.29795
+  ],
+  [
+   125.08464,
+   11.29682
+  ],
+  [
+   125.08375,
+   11.17209
+  ],
+  [
+   124.91532,
+   11.17322
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1973-01-25",
+   "satellite": "landsat-1",
+   "source": "landsat",
+   "photos": [
+    "LM01_L1TP_121052_19730125_02_T2"
+   ],
+   "native_m": 60
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_113052_19890528_02_T1"
+   ],
+   "date": "1989-05-28",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_113052_19960523_02_T1"
+   ],
+   "date": "1996-05-23",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_113052_20000526_02_T1"
+   ],
+   "date": "2000-05-26",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2A_51PYN_20250726_0_L2A"
+   ],
+   "date": "2025-07-26",
+   "satellite": "sentinel-2a",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 71,
+  "median_m": 22,
+  "p80_m": 36,
+  "wide_median_m": 22,
+  "near_share": 0.51
+ }
+}

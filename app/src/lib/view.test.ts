@@ -53,6 +53,25 @@ describe("where the line comes to rest", () => {
       }
   });
 
+  it("leaves room for the year of the old picture on a narrow stage", () => {
+    const stage = { w: 320, h: 370 };
+    for (const s of stories) {
+      const marks = s.marks.filter((m) => !m.on);
+      const line = restSplit(marks, homeView(marks, stage, image), stage, image) * stage.w;
+      expect(line, s.id).toBeGreaterThanOrEqual(100);
+    }
+  });
+
+  it("leaves room on both sides of the line when a frame asks for it", () => {
+    for (const s of stories)
+      for (const w of [320, 390, 640, 1200]) {
+        const stage = { w, h: (w * 3) / 4 };
+        const line = restSplit(s.marks, homeView(s.marks, stage, image), stage, image, 162) * w;
+        expect(line, `${s.id} at ${w}`).toBeGreaterThanOrEqual(Math.min(162, w / 2) - 0.01);
+        expect(w - line, `${s.id} at ${w}`).toBeGreaterThanOrEqual(Math.min(162, w / 2) - 0.01);
+      }
+  });
+
   it("rests in the middle when there is no label", () => {
     const stage = { w: 1000, h: 750 };
     expect(restSplit([], homeView([], stage, image), stage, image)).toBe(0.5);

@@ -1,0 +1,91 @@
+{
+ "id": "cebu",
+ "name": "Cebu and Mactan",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 20,
+ "corners": [
+  [
+   123.76235,
+   10.43022
+  ],
+  [
+   124.09853,
+   10.42924
+  ],
+  [
+   124.09767,
+   10.17966
+  ],
+  [
+   123.76175,
+   10.18061
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1973-01-26",
+   "satellite": "landsat-1",
+   "source": "landsat",
+   "photos": [
+    "LM01_L1TP_122053_19730126_02_T2"
+   ],
+   "native_m": 60
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_113053_19890512_02_T1"
+   ],
+   "date": "1989-05-12",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_113053_19950505_02_T1"
+   ],
+   "date": "1995-05-05",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_113053_20010918_02_T1"
+   ],
+   "date": "2001-09-18",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2A_51PWM_20250118_0_L2A",
+    "S2A_51PXM_20250118_0_L2A"
+   ],
+   "date": "2025-01-18",
+   "satellite": "sentinel-2a",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 111,
+  "median_m": 20,
+  "p80_m": 40,
+  "wide_median_m": 20,
+  "near_share": 0.54
+ }
+}

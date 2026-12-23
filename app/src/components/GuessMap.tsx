@@ -1,5 +1,6 @@
 import { useEffect, type KeyboardEvent } from "react";
 import { WIN_KM, type Spot } from "../lib/game";
+import { isShortcut } from "../lib/input";
 import { keepOnMap, kmToMap, type Shapes } from "../lib/map";
 import { PhMap, usePhMap, type Tap } from "./PhMap";
 
@@ -36,7 +37,7 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
       ArrowUp: { lon: p.lon, lat: p.lat + step },
       ArrowDown: { lon: p.lon, lat: p.lat - step },
     }[e.key];
-    if (!to || answer) return;
+    if (!to || answer || isShortcut(e)) return;
     e.preventDefault();
     const kept = keepOnMap(to, project);
     onPin(kept);

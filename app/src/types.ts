@@ -20,25 +20,47 @@ export type Place = {
   check_2001: { patches: number; median_m: number; p80_m: number; wide_median_m: number; near_share: number } | null;
 };
 
+/** One of the two pictures in the viewer. */
+export type Side = {
+  src: string;
+  /** A smaller copy, for a narrow viewer. */
+  small?: string;
+  /** A tiny copy of this same picture, which shows while the photos load. */
+  thumb?: string;
+  label: string;
+  detail: string;
+  alt: string;
+};
+
 export type Mark = {
   /** Position in picture pixels. */
   x: number;
   y: number;
   side: "then" | "now";
-  /** The picture that this label belongs to. Without it: the spy photo for "then", the newest picture for "now". */
+  /** The picture that this label belongs to. Without it: the oldest picture for "then", the newest one for "now". */
   on?: string;
   label: string;
 };
 
 export type Source = { name: string; url: string };
 
+export type Theme =
+  | "Volcanoes and mudflows"
+  | "Rivers that moved"
+  | "Dams and lakes"
+  | "New land and lost land by the sea"
+  | "Growing towns and cities"
+  | "Airports and old bases"
+  | "Factories, mines and power";
+
 export type Story = {
   id: string;
+  theme: Theme;
   title: string;
   lead: string;
   body: string[];
   limits: string;
-  /** Opens the place with this picture on the left. The spy photo stays one tap away. */
+  /** Opens the place with this picture on the left. The oldest picture stays one tap away. */
   left?: string;
   marks: Mark[];
   sources: Source[];

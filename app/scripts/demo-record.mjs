@@ -78,7 +78,8 @@ async function record(name, path, viewport, script, { speed, width, colors, fps 
       });
       // The caption has its own strip under the page, so it does not cover any of it.
       const room = document.createElement("style");
-      room.textContent = `@media (min-width: 861px) { .place, .game, .atlas { height: calc(100dvh - 60px - ${height}px) !important; } }`;
+      room.textContent = `@media (min-width: 861px) { .place, .game, .atlas { height: calc(100dvh - 60px - ${height}px) !important; } }
+        @media (max-width: 860px) { .place > .viewer { height: 440px !important; } }`;
       document.head.append(room);
       document.body.append(dot, caption);
       addEventListener(
@@ -210,13 +211,22 @@ async function slide({ page, say, wait, press, drag }) {
   await expect(page.locator(".tag.right b")).toHaveText("1992");
   await wait(900);
   await drag(0.7, 0.18);
-  await say("On the Bulacan coast, open water now covers old fishponds");
-  await openPlace(page, press, "Bulacan coast", "Bulacan");
-  await drag(0.8, 0.12);
-  await wait(900);
+  await say("Now scroll the row of places to Cebu");
+  // Cebu is near the end of the row, so a visitor scrolls to it.
+  const strip = page.getByRole("navigation", { name: "Places" });
+  const box = await strip.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.wheel(10_000, 0);
+  await wait(500);
+  await openPlace(page, press, "Cebu and Mactan", "Cebu City");
+  await say("Cebu City spread along its coast after 1973. The old picture is from Landsat");
+  // The line rests where the old city and its label still show.
+  await drag(0.85, 0.12, 0.62);
+  await wait(1500);
 }
 
-const [DOT, TOWN] = (process.env.TOWNS ?? "Vigan,Baler").split(",");
+const DOT = "Baguio";
+const TOWN = "Davao City";
 
 async function find({ page, say, wait, press, drag }) {
   const title = page.locator(".caption h2");
@@ -232,7 +242,9 @@ async function find({ page, say, wait, press, drag }) {
   const links = await page.locator(".list a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
   const entries = await page.evaluate(() => fetch("/atlas/index.json").then((r) => r.json()));
   const drawn = entries.filter((e) => links.includes(`/map/${e.id}`));
-  await press(page.locator(".dot:not(.here)").nth(drawn.findIndex((e) => e.name === DOT)));
+  const dot = drawn.findIndex((e) => e.name === DOT);
+  if (dot < 0) throw new Error(`find: the map has no dot for ${DOT}`);
+  await press(page.locator(".dot:not(.here)").nth(dot));
   await settle(DOT);
   await say("Drag the line to compare the two pictures");
   await drag(0.85, 0.15);
@@ -241,10 +253,12 @@ async function find({ page, say, wait, press, drag }) {
   await press(page.getByRole("searchbox"));
   await page.keyboard.type(TOWN, { delay: 160 });
   await wait(600);
-  await press(page.locator(".list a").first());
-  await settle(TOWN);
-  await drag(0.85, 0.2);
-  await wait(900);
+  // The story of Davao City comes first in the results. The second result is the place on the map.
+  await press(page.locator('.list a[href="/map/davao-davao-del-sur"]'));
+  await settle("Davao");
+  await say("Davao City in 1982 and today");
+  await drag(0.85, 0.45);
+  await wait(1200);
 }
 
 async function guess({ page, say, wait, press }) {
@@ -271,7 +285,7 @@ const clips = {
   slide: ["/pinatubo", desk, slide, wide],
   find: ["/map", desk, find, wide],
   guess: ["/saan-ito", desk, guess, wide],
-  phone: ["/pinatubo", { width: 390, height: 800 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 }],
+  phone: ["/pinatubo", { width: 390, height: 888 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 }],
 };
 const only = process.argv[2];
 try {

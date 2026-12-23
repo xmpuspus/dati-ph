@@ -1,5 +1,20 @@
 {
- "general-trias-cavite": "both pictures match by eye at large size (pair-check-2)",
- "norzagaray-bulacan": "both pictures match by eye at large size (pair-check-2)",
- "game g030": "steep ground: the town matches, and the ridges cannot (team-lead)"
+ "general-trias-cavite": {
+  "frame": "D3C1215-300958F032",
+  "lon": 120.8847,
+  "lat": 14.39826,
+  "why": "both pictures match by eye at large size (pair-check-2)"
+ },
+ "norzagaray-bulacan": {
+  "frame": "D3C1218-401686F032",
+  "lon": 121.08748,
+  "lat": 14.87733,
+  "why": "both pictures match by eye at large size (pair-check-2)"
+ },
+ "game g030": {
+  "frame": "D3C1218-401686F017",
+  "lon": 120.97813,
+  "lat": 17.08894,
+  "why": "steep ground: the town matches, and the ridges cannot (team-lead)"
+ }
 }

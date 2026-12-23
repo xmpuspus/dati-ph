@@ -1,6 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { addGuess, bearing, dayDate, dayNumber, distanceKm, grade, kmText, order, readSaved, shareText, WIN_KM } from "./game";
+import {
+  addGuess,
+  bearing,
+  dayDate,
+  dayNumber,
+  distanceKm,
+  grade,
+  kmText,
+  readSaved,
+  recordText,
+  sceneOfDay,
+  shareText,
+  WIN_KM,
+} from "./game";
 
 const manila = { lon: 120.98, lat: 14.59 };
 const cebu = { lon: 123.9, lat: 10.3 };
@@ -43,6 +56,9 @@ describe("distance and direction", () => {
 });
 
 describe("daily puzzle", () => {
+  const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { id: string; difficulty: number }[];
+  const ids = scenes.map((s) => s.id);
+
   it("changes at midnight in Manila, not at midnight UTC", () => {
     const before = new Date("2026-12-23T15:59:00Z");
     const after = new Date("2026-12-23T16:01:00Z");
@@ -61,16 +77,26 @@ describe("daily puzzle", () => {
   });
 
   it("uses every scene once before it repeats", () => {
-    const ids = Array.from({ length: 60 }, (_, i) => `g${i}`);
-    const seen = new Set(order(ids));
-    expect(seen.size).toBe(60);
-    expect(order(ids)).toEqual(order(ids));
-    expect(order(ids)).not.toEqual(ids);
+    const more = [...ids, "g062", "g061"];
+    const round = more.map((_, i) => sceneOfDay(more, i + 1));
+    expect([...round].sort()).toEqual([...more].sort());
+    expect(sceneOfDay(more, 63)).toBe(round[0]);
+  });
+
+  it("does not show a photo two days in a row after another one left the set", () => {
+    for (const gone of ids) {
+      const left = ids.filter((id) => id !== gone);
+      const round = Array.from({ length: 61 }, (_, i) => sceneOfDay(left, i + 1));
+      expect(round.every((id, i) => left.includes(id) && id !== round[i + 1])).toBe(true);
+    }
+  });
+
+  it("has no scene without photos", () => {
+    expect(sceneOfDay([], 1)).toBe("");
   });
 
   it("opens with Corregidor and an easier first week", () => {
-    const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { id: string; difficulty: number }[];
-    const first = order(scenes.map((s) => s.id)).slice(0, 6);
+    const first = [1, 2, 3, 4, 5, 6].map((day) => sceneOfDay(ids, day));
     expect(first[0]).toBe("g042");
     for (const id of first) expect(scenes.find((s) => s.id === id)!.difficulty).toBeLessThan(3);
   });
@@ -99,5 +125,58 @@ describe("result", () => {
     expect(text).toContain("3/5");
     expect(text.toLowerCase()).not.toContain("cebu");
     expect(shareText(7, [320, 300, 290, 280, 270], false)).toContain("X/5");
+  });
+
+  it("says how close the best guess came", () => {
+    expect(shareText(7, [320, 84, 300, 290, 280], false)).toContain("closest: 85 km");
+    expect(shareText(7, [320, 3], true)).toContain("closest: under 10 km");
+    expect(shareText(7, [320, 26, 300, 290, 280], false)).toContain("closest: just over 25 km");
+  });
+
+  it("leaves the distance out when there is none", () => {
+    for (const kms of [[], [NaN], [Infinity, NaN]]) expect(shareText(7, kms, false)).not.toMatch(/closest|NaN|Infinity/);
+    expect(shareText(7, [NaN, 84], false)).toContain("closest: 85 km");
+  });
+});
+
+describe("the record above a new puzzle", () => {
+  const scenes = ["g042", "g053"].map((id) => ({ id, ...manila }));
+  const win = [manila];
+  const loss = Array(5).fill(cebu);
+  const text = (saved: unknown, today = 5) => recordText(readSaved(JSON.stringify(saved)), scenes, today);
+
+  it("counts the finished games, and the wins in a row up to yesterday", () => {
+    expect(text({ 1: loss, 2: win, 3: win, 4: win })).toBe("4 played, 3 wins in a row");
+    expect(text({ 4: win })).toBe("1 played, 1 win in a row");
+  });
+
+  it("ends the row after a loss and after a day without a finished game", () => {
+    expect(text({ 3: win, 4: loss })).toBe("2 played");
+    expect(text({ 2: win, 3: win })).toBe("2 played");
+    expect(text({ 1: win, 2: win, 4: win })).toBe("3 played, 1 win in a row");
+    expect(text({ 2: win, 3: [cebu], 4: win })).toBe("2 played, 1 win in a row");
+  });
+
+  it("does not count today until it is over", () => {
+    expect(text({ 3: win, 4: win, 5: [cebu] })).toBe("2 played, 2 wins in a row");
+    expect(text({ 3: win, 4: win, 5: win })).toBe("3 played, 3 wins in a row");
+    expect(text({ 3: win, 4: win, 5: loss })).toBe("3 played");
+  });
+
+  it("shows nothing to a new player or for a damaged save", () => {
+    for (const saved of [{}, null, [], 7, { 1: [] }, { 2: [cebu] }, { 1: null }, { 1: [{ lon: "x" }] }])
+      expect(text(saved)).toBe("");
+    for (const day of ["0", "-1", "1.5", "01", "abc", "9", "1e0", ""])
+      expect(recordText({ [day]: win }, scenes, 5), day).toBe("");
+    expect(recordText({ 1: win }, [], 5)).toBe("");
+  });
+
+  it("does not count guesses that are not on the Earth", () => {
+    for (const spot of [{ lon: 181, lat: 91 }, { lon: 120, lat: 90.1 }, { lon: -180.1, lat: 12 }, { lon: 1e308, lat: 12 }]) {
+      expect(readSaved(JSON.stringify({ 4: Array(5).fill(spot) }))).toEqual({ 4: [] });
+      expect(text({ 3: win, 4: Array(5).fill(spot) })).toBe("1 played");
+      expect(text({ 4: [spot, manila] })).toBe("1 played, 1 win in a row");
+    }
+    expect(readSaved(JSON.stringify({ 4: [{ lon: -180, lat: 90 }] }))["4"]).toHaveLength(1);
   });
 });
