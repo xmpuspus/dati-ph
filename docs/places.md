@@ -1,4 +1,4 @@
-# 17 places with a story, then and now
+# 18 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -222,3 +222,16 @@ The lake and the forest change colour between pictures. Season and light explain
 The spy photo sits about 20 metres from a picture of 3 April 2002. About 40% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [GMA News, July 2015](https://www.gmanetwork.com/news/topstories/metro/525906/after-16-years-reforestation-of-qc-watershed-now-90-percent-done/story), [Wikipedia, La Mesa Watershed Reservation](https://en.wikipedia.org/wiki/La_Mesa_Watershed_Reservation), [PhilAtlas, census of San Jose del Monte](https://www.philatlas.com/luzon/r03/bulacan/san-jose-del-monte.html), [PhilAtlas, census of Caloocan](https://www.philatlas.com/luzon/ncr/caloocan.html).
+
+## A business district stands on an old stock farm in Alabang
+
+<table>
+<tr><th width="50%">Alabang and Laguna de Bay, 3 March 1988</th><th width="50%">Alabang and Laguna de Bay, 12 December 2026</th></tr>
+<tr><td><img src="../app/public/scenes/alabang/1990.webp" alt="Alabang and Laguna de Bay from space on 3 March 1988"></td><td><img src="../app/public/scenes/alabang/now.webp" alt="Alabang and Laguna de Bay from space on 12 December 2026"></td></tr>
+</table>
+
+The 1984 photo is hazy and has clouds over the land, so it does not show this change well. The squares on the lake in the 2003 picture are fish pens. Many are still there in the newest picture, but they are hard to see.
+
+The spy photo sits about 10 metres from a picture of 8 May 2003. About 28% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Filinvest City, About](https://filinvestcity.com/about), [Wikipedia, Filinvest City](https://en.wikipedia.org/wiki/Filinvest_City), [Wikipedia, Muntinlupa-Cavite Expressway](https://en.wikipedia.org/wiki/Muntinlupa%E2%80%93Cavite_Expressway), [PIDS study of fish pens in the lake, 2007](https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0720.pdf).

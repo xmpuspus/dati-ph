@@ -386,5 +386,30 @@
       { "name": "PhilAtlas, census of San Jose del Monte", "url": "https://www.philatlas.com/luzon/r03/bulacan/san-jose-del-monte.html" },
       { "name": "PhilAtlas, census of Caloocan", "url": "https://www.philatlas.com/luzon/ncr/caloocan.html" }
     ]
+  },
+  {
+    "id": "alabang",
+    "title": "A business district stands on an old stock farm in Alabang",
+    "lead": "In March 1988, this was open brown ground. Today large buildings stand inside a round pattern of roads, about 1.2 kilometres across.",
+    "body": [
+      "This was the Alabang Stock Farm. Work on a business district, Filinvest City, began here in 1995, in a joint project with the government. Pick 1996 to see its curved roads on bare ground.",
+      "To the south, a new motorway crosses land that was green or brown in the older pictures. The Muntinlupa-Cavite Expressway opened in July 2015.",
+      "On the lake shore, a pale bank now closes off a strip of water. It is not in the 2003 picture."
+    ],
+    "limits": "The 1984 photo is hazy and has clouds over the land, so it does not show this change well. The squares on the lake in the 2003 picture are fish pens. Many are still there in the newest picture, but they are hard to see.",
+    "left": "1990",
+    "marks": [
+      { "x": 900, "y": 722, "side": "then", "on": "1990", "label": "Open ground in 1988" },
+      { "x": 900, "y": 722, "side": "now", "label": "Business district" },
+      { "x": 750, "y": 1155, "side": "now", "label": "New motorway" },
+      { "x": 1127, "y": 1100, "side": "now", "label": "New bank on the lake" },
+      { "x": 900, "y": 722, "side": "now", "on": "1994", "label": "Curved roads in 1996" }
+    ],
+    "sources": [
+      { "name": "Filinvest City, About", "url": "https://filinvestcity.com/about" },
+      { "name": "Wikipedia, Filinvest City", "url": "https://en.wikipedia.org/wiki/Filinvest_City" },
+      { "name": "Wikipedia, Muntinlupa-Cavite Expressway", "url": "https://en.wikipedia.org/wiki/Muntinlupa%E2%80%93Cavite_Expressway" },
+      { "name": "PIDS study of fish pens in the lake, 2007", "url": "https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0720.pdf" }
+    ]
   }
 ]
