@@ -41,6 +41,11 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
   }, [here.id]);
 
   const open = (e: Entry) => go(`/map/${e.id}`);
+  // A place from the map is often outside the search, so an old search must not hide its dot.
+  const openFresh = (e: Entry) => {
+    setQuery("");
+    open(e);
+  };
   const link = (e: Entry, text = e.name) => (
     <a
       href={`/map/${e.id}`}
@@ -62,7 +67,7 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
         return { e, gap: Math.hypot(x - point[0], y - point[1]) * zoom.k };
       })
       .sort((a, b) => a.gap - b.gap)[0]!;
-    if (near.gap < (touch ? 22 : 12)) open(near.e);
+    if (near.gap < (touch ? 22 : 12)) openFresh(near.e);
   };
 
   const found = find(all, query);
@@ -114,7 +119,7 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
                 Read the story: {stories.find((s) => s.id === told.id) ? told.name : ""}
               </button>
             )}
-            <button type="button" onClick={() => open(all[Math.floor(Math.random() * all.length)]!)}>
+            <button type="button" onClick={() => openFresh(all[Math.floor(Math.random() * all.length)]!)}>
               Show me another place
             </button>
           </div>

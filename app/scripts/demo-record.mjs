@@ -36,9 +36,9 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
   throw e;
 });
 
-async function record(name, viewport, script, { speed, width, colors, fps }) {
+async function record(name, path, viewport, script, { speed, width, colors, fps }) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-  await page.goto(`${base}/pinatubo`);
+  await page.goto(`${base}${path}`);
   await expect(page.locator(".developing")).toHaveCount(0);
 
   const dress = () =>
@@ -78,7 +78,7 @@ async function record(name, viewport, script, { speed, width, colors, fps }) {
       });
       // The caption has its own strip under the page, so it does not cover any of it.
       const room = document.createElement("style");
-      room.textContent = `@media (min-width: 861px) { .place, .game { height: calc(100dvh - 60px - ${height}px) !important; } }`;
+      room.textContent = `@media (min-width: 861px) { .place, .game, .atlas { height: calc(100dvh - 60px - ${height}px) !important; } }`;
       document.head.append(room);
       document.body.append(dot, caption);
       addEventListener(
@@ -200,7 +200,7 @@ async function solve({ page, say, wait, press }) {
   await wait(4200);
 }
 
-async function walkthrough({ page, say, wait, press, drag }) {
+async function slide({ page, say, wait, press, drag }) {
   await say("Mount Pinatubo in 1984. Drag the line to see today");
   await atRest(page);
   await wait(900);
@@ -213,11 +213,43 @@ async function walkthrough({ page, say, wait, press, drag }) {
   await say("On the Bulacan coast, open water now covers old fishponds");
   await openPlace(page, press, "Bulacan coast", "Bulacan");
   await drag(0.8, 0.12);
-  await wait(700);
-  await say("Saan ito? A new photo to guess every day");
-  await press(page.getByRole("link", { name: "Saan ito?" }));
-  await expect(heading(page)).toContainText("Saan ito?");
-  await wait(1300);
+  await wait(900);
+}
+
+const [DOT, TOWN] = (process.env.TOWNS ?? "Vigan,Baler").split(",");
+
+async function find({ page, say, wait, press, drag }) {
+  const title = page.locator(".caption h2");
+  const settle = async (town) => {
+    await expect(title).toContainText(town);
+    await expect(page.locator(".developing")).toHaveCount(0);
+    await atRest(page);
+  };
+  await say("Each dot is a place with an old photo and a new one. Tap one");
+  await atRest(page);
+  await wait(1000);
+  // The page hides today's answer, so its own list says which dots it draws.
+  const links = await page.locator(".list a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+  const entries = await page.evaluate(() => fetch("/atlas/index.json").then((r) => r.json()));
+  const drawn = entries.filter((e) => links.includes(`/map/${e.id}`));
+  await press(page.locator(".dot:not(.here)").nth(drawn.findIndex((e) => e.name === DOT)));
+  await settle(DOT);
+  await say("Drag the line to compare the two pictures");
+  await drag(0.85, 0.15);
+  await wait(500);
+  await say("Or type the name of a town");
+  await press(page.getByRole("searchbox"));
+  await page.keyboard.type(TOWN, { delay: 160 });
+  await wait(600);
+  await press(page.locator(".list a").first());
+  await settle(TOWN);
+  await drag(0.85, 0.2);
+  await wait(900);
+}
+
+async function guess({ page, say, wait, press }) {
+  await say("Saan ito? Where is this? A new photo to guess every day");
+  await wait(2200);
   await solve({ page, say, wait, press });
 }
 
@@ -233,12 +265,17 @@ async function phone({ page, say, wait, press, drag }) {
   await wait(500);
 }
 
+const desk = { width: 1280, height: 800 + CAPTION };
+const wide = { speed: 1.4, width: 800, colors: 128, fps: 8 };
+const clips = {
+  slide: ["/pinatubo", desk, slide, wide],
+  find: ["/map", desk, find, wide],
+  guess: ["/saan-ito", desk, guess, wide],
+  phone: ["/pinatubo", { width: 390, height: 800 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 }],
+};
 const only = process.argv[2];
 try {
-  if (!only || only === "walkthrough")
-    await record("walkthrough", { width: 1280, height: 800 + CAPTION }, walkthrough, { speed: 1.5, width: 800, colors: 128, fps: 8 });
-  if (!only || only === "phone")
-    await record("phone", { width: 390, height: 800 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 });
+  for (const [name, clip] of Object.entries(clips)) if (!only || only === name) await record(name, ...clip);
 } finally {
   await browser.close();
   stopServer();
