@@ -186,6 +186,11 @@ def balance(picture, ref):
     magenta = cv2.GaussianBlur(((red > green + 8) & (blue > green + 6)).astype("f4"), (0, 0), 2)
     out[..., 0] = red - magenta * np.maximum(red - green * 1.05, 0)
     out[..., 2] = blue - magenta * np.maximum(blue - green, 0)
+    # Haze in a shadow can paint bright blue streaks across a forest.
+    ground = cv2.resize(land.astype("u1"), (a.shape[1], a.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+    red, green, blue = out[..., 0], out[..., 1], out[..., 2]
+    streak = ground & (green > red + 25) & (blue > green + 6) & (blue < green + 40)
+    out[..., 2] = np.where(streak, green * 0.85, blue)
     return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
 
 
@@ -347,10 +352,19 @@ def main():
     old = {}
     if (SITE / "index.json").exists():
         old = {r["id"]: r for r in json.loads((SITE / "index.json").read_text())}
-    keep = held(drawn, dict(accepted), old)
+    # A place goes on the map only with a checker's KEEP grade for this very window.
+    graded = json.loads((DATA / "graded.json").read_text())
+
+    def checked_by_eye(cid, got):
+        return graded.get(cid) == [got["frame"], got["lon"], got["lat"]]
+
+    waiting_grade = [cid for cid, row in accepted if "accepted" in row and not checked_by_eye(cid, row["accepted"])]
+    print(len(waiting_grade), "places wait for a grade", flush=True)
+    accepted_graded = [(cid, row) for cid, row in accepted if "accepted" in row and cid not in waiting_grade]
+    keep = [p for p in held(drawn, dict(accepted_graded), old) if drawn[p]["key"] in graded]
     waiting_keys = {drawn[pid]["key"] for pid in keep}
     shown = drop_overlaps(
-        [(cid, row) for cid, row in accepted if "accepted" in row and cid not in waiting_keys and not stale(cid, row)],
+        [(cid, row) for cid, row in accepted_graded if cid not in waiting_keys and not stale(cid, row)],
         [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in keep],
     )
     spots = common.placed(common.places())
@@ -363,6 +377,7 @@ def main():
     state = dict(shown)
     quality = 70
     now_drawn, unclear = {pid: drawn[pid] for pid in keep}, []
+    stretched = {}
     for e in entries:
         if e["key"] not in state:
             continue
@@ -379,6 +394,8 @@ def main():
             continue
         if verdict == "unclear":
             unclear.append(e["id"])
+        if len(far := gate.stretched(folder / "then.webp", folder / "now.webp")) >= 2:
+            stretched[e["id"]] = far
         now_drawn[e["id"]] = mark
     entries = [e for e in entries if e["key"] in state or e["key"] in game]
     seen_by_eye = json.loads((DATA / "seen.json").read_text()) if (DATA / "seen.json").exists() else {}
@@ -386,6 +403,9 @@ def main():
     unclear = [u for u in unclear if u not in seen_by_eye]
     (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
     print("for a person to look at, no clear match:", len(unclear), flush=True)
+    # Steep ground bends a picture too, so a person decides about these.
+    (DATA / "stretched.json").write_text(json.dumps(stretched, indent=0) + "\n")
+    print("for a person to look at, parts far off:", len(stretched), flush=True)
     (DATA / "drawn.json").write_text(json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n")
     for folder in SITE.iterdir():
         if folder.is_dir() and folder.name not in now_drawn:

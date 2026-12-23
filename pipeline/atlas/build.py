@@ -29,6 +29,7 @@ import common
 import cv2
 import fetch_open
 import numpy as np
+import register
 import screen
 from common import WORK
 from frames import locate
@@ -51,7 +52,12 @@ real_preview = align.preview
 def preview(frame, url):
     """Add the plain film at the two ends to the edge that no window may touch."""
     joined, raw, paint, edge = real_preview(frame, url)
-    return joined, raw, paint, edge | screen.film_margin(raw)
+    edge = edge | screen.film_margin(raw)
+    # The film edge along the top and bottom of the strip can cut into a window as a wedge.
+    first, last = register.film_rows(raw.astype("f4"))
+    edge[:first] = 1
+    edge[last:] = 1
+    return joined, raw, paint, edge
 
 
 align.preview = lru_cache(maxsize=1)(preview)

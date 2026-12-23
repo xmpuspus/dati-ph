@@ -8,7 +8,7 @@ import numpy as np
 import screen
 from PIL import Image
 
-VERSION = 5
+VERSION = 6
 STEP = 8  # grey levels; a smaller step than this is left alone
 REACH = 110  # pixels; haze that changes over a shorter distance than this stays
 MIN_SPAN = 45  # grey levels; a narrower stretch than this would blow up the grain

@@ -210,6 +210,25 @@ def test_every_game_entry_shows_the_scene_that_it_names():
     assert game_today.stale_map(swapped, scenes) == ["x"]
 
 
+def test_every_place_on_the_map_has_a_keep_grade_for_this_window():
+    graded = json.loads((common.DATA / "graded.json").read_text())
+    drawn = json.loads((common.DATA / "drawn.json").read_text())
+    for e in INDEX:
+        if "game" not in e:
+            assert graded.get(drawn[e["id"]]["key"]) == [e["photo"], e["lon"], e["lat"]], e["id"]
+
+
+def test_a_pair_stretched_on_one_side_is_listed(tmp_path):
+    ground = scene()
+    whole = ground.crop((300, 225, 1500, 1125))
+    bent = whole.copy()
+    bent.paste(ground.crop((940, 225, 1540, 1125)), (600, 0))
+    whole.save(tmp_path / "then.webp")
+    bent.save(tmp_path / "now.webp")
+    assert gate.stretched(tmp_path / "then.webp", tmp_path / "then.webp") == []
+    assert len(gate.stretched(tmp_path / "then.webp", tmp_path / "now.webp")) >= 2
+
+
 def test_no_published_pair_is_shifted():
     for e in INDEX:
         if "game" not in e:

@@ -146,5 +146,65 @@
  "saguday-quirino": {
   "frame": "D3C1218-401686A021",
   "why": "taken out by eye: grainy, with no town, river or clear road"
+ },
+ "montalban-memorial-park": {
+  "frame": "D3C1218-401686A033",
+  "why": "taken out by eye: cloud and haze hide the town"
+ },
+ "hagonoy-bulacan": {
+  "frame": "D3C1215-300958F029",
+  "why": "taken out by eye: the old photo is stretched and does not line up"
+ },
+ "itogon-benguet": {
+  "frame": "D3C1217-401517F015",
+  "why": "taken out by eye: haze hides the lake"
+ },
+ "kapangan-benguet": {
+  "frame": "D3C1217-401517F014",
+  "why": "taken out by eye: haze hides the rivers and town"
+ },
+ "labrador-pangasinan": {
+  "frame": "D3C1218-401675A024",
+  "why": "taken out by eye: cloud hides the shore and town"
+ },
+ "mount-cuadrado-zambales": {
+  "frame": "D3C1218-401675A030",
+  "why": "taken out by eye: nothing to match"
+ },
+ "mount-mariveles-bataan": {
+  "frame": "D3C1218-401675A033",
+  "why": "taken out by eye: the crater does not show"
+ },
+ "mount-puscoy-abra": {
+  "frame": "D3C1217-100119A009",
+  "why": "taken out by eye: cloud over the centre"
+ },
+ "san-fernando-pa-spot": {
+  "frame": "D3C1218-401675F029",
+  "why": "taken out by eye: cloud over the city"
+ },
+ "candaba-spot": {
+  "frame": "D3C1215-300958F028",
+  "why": "taken out by eye: soft fields and cloud"
+ },
+ "san-miguel-bulacan": {
+  "frame": "D3C1215-300958A028",
+  "why": "taken out by eye: soft fields and cloud"
+ },
+ "santa-maria-laguna": {
+  "frame": "D3C1215-300958F031",
+  "why": "taken out by eye: too soft, town and roads do not show"
+ },
+ "tagaytay-cavite": {
+  "frame": "D3C1215-300958F034",
+  "why": "taken out by eye: haze and cloud over the ridge"
+ },
+ "tanay-rizal": {
+  "frame": "D3C1218-401686F034",
+  "why": "taken out by eye: haze hides the lake shore"
+ },
+ "ternate-cavite": {
+  "frame": "D3C1218-401686F036",
+  "why": "taken out by eye: cloud over the town and shore"
  }
 }
