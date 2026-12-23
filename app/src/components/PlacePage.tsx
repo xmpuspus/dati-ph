@@ -52,7 +52,9 @@ export function PlacePage({ places, stories, id, go }: Props) {
   const right = later.find((s) => s.id === mine.right) ?? last;
   const pick = (next: Partial<typeof mine>) => setChoice({ ...mine, ...next, place: place.id });
 
-  // On a phone the row of places scrolls. Bring the current one into sight.
+  const step = (by: number) => places[(places.indexOf(place) + by + places.length) % places.length]!;
+
+  // The row of places scrolls. Bring the current one into sight.
   const strip = useRef<HTMLElement>(null);
   useEffect(() => {
     const now = strip.current!.querySelector<HTMLElement>("[aria-current]")!;
@@ -107,23 +109,31 @@ export function PlacePage({ places, stories, id, go }: Props) {
           </span>
           <Years label="Choose the later picture" stops={later} picked={right} onPick={(next) => pick({ right: next })} />
         </div>
-        <nav className="strip" aria-label="Places" ref={strip}>
-          {places.map((p) => (
-            <a
-              key={p.id}
-              href={`/${p.id}`}
-              aria-current={p.id === place.id ? "page" : undefined}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey) return;
-                e.preventDefault();
-                go(`/${p.id}`);
-              }}
-            >
-              <img src={`/scenes/${p.id}/thumb.webp`} alt="" width={160} height={120} />
-              <span>{p.name}</span>
-            </a>
-          ))}
-        </nav>
+        <div className="strips">
+          <button type="button" aria-label={`Previous place: ${step(-1).name}`} onClick={() => go(`/${step(-1).id}`)}>
+            ‹
+          </button>
+          <nav className="strip" aria-label="Places" ref={strip}>
+            {places.map((p) => (
+              <a
+                key={p.id}
+                href={`/${p.id}`}
+                aria-current={p.id === place.id ? "page" : undefined}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  go(`/${p.id}`);
+                }}
+              >
+                <img src={`/scenes/${p.id}/thumb.webp`} alt="" width={160} height={120} loading="lazy" />
+                <span>{p.name}</span>
+              </a>
+            ))}
+          </nav>
+          <button type="button" aria-label={`Next place: ${step(1).name}`} onClick={() => go(`/${step(1).id}`)}>
+            ›
+          </button>
+        </div>
       </div>
     </main>
   );

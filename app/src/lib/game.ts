@@ -91,6 +91,12 @@ export function order(ids: string[]): string[] {
   return out;
 }
 
+/** Returns the scene of one day. The set starts again after its last scene. */
+export function sceneOfDay(ids: string[], day: number): string {
+  const mixed = order(ids);
+  return mixed[(day - 1) % mixed.length] ?? "";
+}
+
 export function grade(km: number): Grade {
   if (km <= WIN_KM) return "hit";
   if (km <= 100) return "close";

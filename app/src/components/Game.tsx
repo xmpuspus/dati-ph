@@ -9,8 +9,8 @@ import {
   grade,
   isOver,
   kmText,
-  order,
   readSaved,
+  sceneOfDay,
   shareText,
   TRIES,
   WIN_KM,
@@ -65,8 +65,10 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
   const today = useToday();
   const [day, setDay] = useState(today);
   const scene = useMemo(() => {
-    const ids = order(scenes.map((s) => s.id));
-    const id = ids[(day - 1) % ids.length];
+    const id = sceneOfDay(
+      scenes.map((s) => s.id),
+      day,
+    );
     return scenes.find((s) => s.id === id)!;
   }, [scenes, day]);
   // The key gives each day its own guesses, pin and map view.

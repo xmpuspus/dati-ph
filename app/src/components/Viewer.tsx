@@ -24,6 +24,8 @@ type Props = {
   marks?: Mark[];
   /** Plays the opening move once for each new key. */
   introKey?: string;
+  /** Shortens the opening move, for visitors who go through many places. */
+  brisk?: boolean;
   children?: ReactNode;
 };
 
@@ -33,7 +35,7 @@ const MOVE_MS = 1900;
 const PAN = 70;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", children }: Props) {
+export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", brisk = false, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Size>({ w: 0, h: 0 });
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
@@ -100,9 +102,10 @@ export function Viewer({ left, right, image, marks = NO_MARKS, introKey = "", ch
     setSplit(1);
     if (!bothReady) return;
     let moving = false;
-    const t0 = performance.now() + HOLD_MS;
+    const pace = brisk ? 0.45 : 1;
+    const t0 = performance.now() + HOLD_MS * pace;
     const run = (t: number) => {
-      const k = Math.min(1, Math.max(0, (t - t0) / MOVE_MS));
+      const k = Math.min(1, Math.max(0, (t - t0) / (MOVE_MS * pace)));
       if (k === 1) return finish();
       moving = k > 0;
       setSplit(1 - (1 - (1 - k) ** 3) * (1 - rest));

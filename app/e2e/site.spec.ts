@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { drawMap, spotToBox, type Shapes } from "../src/lib/map";
+import type { Entry } from "../src/lib/atlas";
+import { dayNumber, sceneOfDay } from "../src/lib/game";
 import type { Scene } from "../src/types";
 
 const PLACES = ["pinatubo", "manila", "subic", "taal", "bulacan"];
@@ -242,6 +244,56 @@ test("the game map moves only while the mouse button is down", async ({ page, is
   expect(await place()).not.toBe(start);
 });
 
+const atlas = async (page: Page) => (await (await page.request.get("/atlas/index.json")).json()) as Entry[];
+
+test("the map finds a town, opens it, and keeps its address", async ({ page }) => {
+  const bad = watch(page);
+  await page.goto("/map");
+  const list = await atlas(page);
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const secret = sceneOfDay(scenes.map((s) => s.id), dayNumber(new Date()));
+  const pick = list.find((e) => e.game !== secret && e.name.length > 5)!;
+  await page.getByRole("searchbox").fill(pick.name.toUpperCase());
+  await page.locator(".list a", { hasText: `${pick.name}, ${pick.province}` }).first().click();
+  await expect(page).toHaveURL(/\/map\/.+/);
+  await expect(page.locator(".caption h2")).toHaveText(`${pick.name}, ${pick.province}`);
+  await expect(page.locator(".developing")).toHaveCount(0);
+  for (const img of await page.locator(".look .shot").all())
+    expect(await img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(1200);
+  await page.reload();
+  await expect(page.locator(".caption h2")).toHaveText(`${pick.name}, ${pick.province}`);
+  expect(bad).toEqual([]);
+});
+
+test("a tap on a dot opens that place", async ({ page }) => {
+  await page.goto("/map");
+  const before = await page.locator(".caption h2").innerText();
+  const dots = page.locator(".dot:not(.here)");
+  await page.locator(".atlasmap").scrollIntoViewIfNeeded();
+  const target = dots.last();
+  const b = (await target.boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page).toHaveURL(/\/map\/.+/);
+  await expect(page.locator(".caption h2")).not.toHaveText(before);
+  await expect(page.locator(".list a[aria-current]").first()).toBeVisible();
+});
+
+test("the map hides the answer of today's puzzle", async ({ page }) => {
+  const list = await atlas(page);
+  const scenes = (await (await page.request.get("/game/scenes.json")).json()) as Scene[];
+  const secret = sceneOfDay(scenes.map((s) => s.id), dayNumber(new Date()));
+  const entry = list.find((e) => e.game === secret)!;
+  await page.goto(`/map/${entry.id}`);
+  await expect(page.locator("h1")).toHaveText(`${list.length - 1} places, then and now`);
+  await expect(page.locator(".caption h2")).not.toHaveText(`${entry.name}, ${entry.province}`);
+});
+
+test("a search without a result explains why", async ({ page }) => {
+  await page.goto("/map");
+  await page.getByRole("searchbox").fill("Atlantis");
+  await expect(page.locator(".list")).toContainText('The atlas does not have "Atlantis"');
+});
+
 test("a photo that fails to load says so", async ({ page }) => {
   await page.route("**/scenes/pinatubo/now.webp", (r) => r.fulfill({ status: 404 }));
   await page.goto("/pinatubo");
@@ -407,7 +459,7 @@ test("a damaged save does not stop the game", async ({ page }) => {
 test("no page is wider than a 320 px screen", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout");
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/", "/saan-ito", "/about"]) {
+  for (const path of ["/", "/map", "/saan-ito", "/about"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
@@ -421,10 +473,23 @@ test("both rows of years fit every window width", async ({ page, isMobile }) => 
     await page.setViewportSize({ width, height: 768 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width);
     for (const b of await page.getByRole("radio").all()) await expect(b).toBeInViewport({ ratio: 1 });
-    // On a phone the row of places scrolls by touch. A mouse user must see all of them.
-    if (!isMobile)
-      expect(await page.locator(".strip").evaluate((e) => e.scrollWidth - e.clientWidth), `${width} px`).toBeLessThanOrEqual(0);
   }
+});
+
+test("the next button walks through every place and comes back to the first", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a finger scrolls the row on a phone");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const first = await page.locator("h1").innerText();
+  const count = await page.locator(".strip a").count();
+  const seen = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    seen.add(await page.locator(".strip [aria-current]").innerText());
+    await expect(page.locator(".strip [aria-current] img")).toBeInViewport({ ratio: 0.9 });
+    await page.getByRole("button", { name: /^Next place/ }).click();
+  }
+  expect(seen.size).toBe(count);
+  await expect(page.locator("h1")).toHaveText(first);
 });
 
 test("each date box stays on its own side of the line at rest", async ({ page }) => {
@@ -479,7 +544,7 @@ test("the page does not give the answer away before the game ends", async ({ pag
   await expect(page.locator(".film img")).toHaveAttribute("alt", "The mystery place, seen from space");
 });
 
-for (const path of ["/", "/saan-ito", "/about"]) {
+for (const path of ["/", "/map", "/saan-ito", "/about"]) {
   test(`${path} has no accessibility fault that axe can find`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
