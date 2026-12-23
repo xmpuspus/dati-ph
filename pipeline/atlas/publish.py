@@ -181,6 +181,11 @@ def balance(picture, ref):
     red, green, blue = out[..., 0], out[..., 1], out[..., 2]
     violet = cv2.GaussianBlur(((blue > red + 8) & (red > green - 4)).astype("f4"), (0, 0), 2)
     out[..., 0] = red - violet * np.maximum(red - (green - 0.3 * np.maximum(blue - green, 0)), 0)
+    # Magenta is red and blue both well above green: the same excess of haze in two bands.
+    red, green, blue = out[..., 0], out[..., 1], out[..., 2]
+    magenta = cv2.GaussianBlur(((red > green + 8) & (blue > green + 6)).astype("f4"), (0, 0), 2)
+    out[..., 0] = red - magenta * np.maximum(red - green * 1.05, 0)
+    out[..., 2] = blue - magenta * np.maximum(blue - green, 0)
     return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
 
 

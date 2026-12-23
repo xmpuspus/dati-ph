@@ -130,5 +130,21 @@
  "villaviciosa-abra": {
   "frame": "D3C1217-100119F008",
   "why": "taken out by eye: only ravine texture shows, no river, shore or road to match, cloud at both sides"
+ },
+ "verde-island-spot": {
+  "frame": "D3C1215-300958F037",
+  "why": "taken out by eye: mostly open sea"
+ },
+ "allacapan-cagayan": {
+  "frame": "D3C1215-300958F008",
+  "why": "taken out by eye: too soft, the town and roads do not show"
+ },
+ "bagong-silang-metro-manila": {
+  "frame": "D3C1215-300958F030",
+  "why": "taken out by eye: no river, road or shore shows"
+ },
+ "saguday-quirino": {
+  "frame": "D3C1218-401686A021",
+  "why": "taken out by eye: grainy, with no town, river or clear road"
  }
 }
