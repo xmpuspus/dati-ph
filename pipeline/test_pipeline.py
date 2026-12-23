@@ -79,6 +79,14 @@ def test_the_film_edge_does_not_count_as_ground():
         assert end - 25 <= last < end
 
 
+def test_the_faint_rim_of_a_wide_strip_does_not_count_as_ground():
+    film = np.full((1840, 900), 142, "f4")
+    film[:36], film[36:56], film[1781:] = 75, 160, 0
+    first, last = register.film_rows(film + ground(1840, 900) / 50, swung=True)
+    assert 56 <= first <= 66
+    assert 1772 <= last < 1780, "neighbour strips overlap by a few rows only, so keep the clean end"
+
+
 def scanned(h=1840, w=3000, step=-5):
     """Make a strip as the scanner does: a tone step and a thin line every 725 columns."""
     clean = 120 + ground(h, w) / 8
@@ -571,6 +579,14 @@ def test_a_place_without_a_story_waits_outside_the_index(tmp_path, monkeypatch):
         (tmp_path / info["id"] / "place.json").write_text(json.dumps(info))
     merge.write_index()
     assert [p["id"] for p in json.loads((tmp_path / "index.json").read_text())] == ["b", "a"]
+
+
+def test_a_rebuild_keeps_the_story_mark_as_it_is(tmp_path):
+    assert merge.waits_for_story(tmp_path), "a new place waits"
+    (tmp_path / "place.json").write_text(json.dumps({"id": "a", "story": False}))
+    assert merge.waits_for_story(tmp_path), "only the person who publishes the story removes the mark"
+    (tmp_path / "place.json").write_text(json.dumps({"id": "a"}))
+    assert not merge.waits_for_story(tmp_path)
 
 
 def with_story():

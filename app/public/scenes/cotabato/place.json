@@ -1,0 +1,92 @@
+{
+ "id": "cotabato",
+ "name": "Cotabato City",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   124.15687,
+   7.27262
+  ],
+  [
+   124.32352,
+   7.27217
+  ],
+  [
+   124.32315,
+   7.14737
+  ],
+  [
+   124.15655,
+   7.14782
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1982-11-01",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1217-401890A011",
+    "D3C1217-401890A012"
+   ],
+   "native_m": 13
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_113055_19901225_02_T1"
+   ],
+   "date": "1990-12-25",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_113055_19920325_02_T1"
+   ],
+   "date": "1992-03-25",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_113055_20021210_02_T1"
+   ],
+   "date": "2002-12-10",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2C_51NXJ_20260331_0_L2A"
+   ],
+   "date": "2026-03-31",
+   "satellite": "sentinel-2c",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 609,
+  "median_m": 14,
+  "p80_m": 22,
+  "wide_median_m": 14,
+  "near_share": 0.85
+ },
+ "story": false
+}

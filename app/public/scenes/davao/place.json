@@ -82,11 +82,11 @@
  ],
  "spy_cover": 1.0,
  "check_2001": {
-  "patches": 216,
+  "patches": 217,
   "median_m": 10,
   "p80_m": 14,
   "wide_median_m": 10,
-  "near_share": 0.58
+  "near_share": 0.57
  },
  "story": false
 }

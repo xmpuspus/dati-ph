@@ -4,8 +4,7 @@ The first frame in frames.json is the main picture. The others only fill the par
 that it does not reach. The last step measures the leftover shift against the 2001
 picture, which the fit never used.
 
-A place that stories.json does not hold yet gets "story": false in its place.json,
-and index.json leaves it out. When its story exists, remove that line and run --index.
+A new place gets "story": false in its place.json, and index.json leaves it out. When its story exists, remove that line and run --index.
 
 Usage: merge.py [place ...] or merge.py --index
 """
@@ -150,6 +149,12 @@ def place_box(place):
     return [[round(a, 5), round(b, 5)] for a, b in zip(lon, lat, strict=True)]
 
 
+def waits_for_story(folder):
+    """A new place waits for its story. A rebuild keeps the mark as it is."""
+    note = folder / "place.json"
+    return not note.exists() or json.loads(note.read_text()).get("story", True) is False
+
+
 def write_index():
     """List the places that the site shows. A place without a story waits outside the list."""
     files = [SITE / p["id"] / "place.json" for p in CONFIG["places"]]
@@ -204,7 +209,7 @@ def main():
             "spy_cover": round(float(seen.mean()), 3),
             "check_2001": check,
         }
-        if pid not in {s["id"] for s in json.loads((SITE / "stories.json").read_text())}:
+        if waits_for_story(out):
             info["story"] = False
         (out / "place.json").write_text(json.dumps(info, indent=1) + "\n")
         Image.fromarray(pic).resize((320, 240), Image.LANCZOS).save(out / "thumb.webp", quality=74, method=6)

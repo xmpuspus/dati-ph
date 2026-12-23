@@ -1,0 +1,91 @@
+{
+ "id": "pulangi",
+ "name": "Pulangi reservoir",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   124.93688,
+   7.90679
+  ],
+  [
+   125.10371,
+   7.90598
+  ],
+  [
+   125.10308,
+   7.78124
+  ],
+  [
+   124.9363,
+   7.78203
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1982-11-01",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1217-401890A007"
+   ],
+   "native_m": 13
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_112055_19891231_02_T1"
+   ],
+   "date": "1989-12-31",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_112055_19950412_02_T1"
+   ],
+   "date": "1995-04-12",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_112055_20021203_02_T1"
+   ],
+   "date": "2002-12-03",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2A_51NYJ_20260323_0_L2A"
+   ],
+   "date": "2026-03-23",
+   "satellite": "sentinel-2a",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 72,
+  "median_m": 22,
+  "p80_m": 30,
+  "wide_median_m": 22,
+  "near_share": 0.46
+ },
+ "story": false
+}

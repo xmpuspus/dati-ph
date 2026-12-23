@@ -1,0 +1,91 @@
+{
+ "id": "tagoloan",
+ "name": "Tagoloan and Villanueva",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   124.6867,
+   8.59278
+  ],
+  [
+   124.85384,
+   8.59201
+  ],
+  [
+   124.85324,
+   8.46725
+  ],
+  [
+   124.68615,
+   8.46801
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1982-11-01",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1217-401890A003"
+   ],
+   "native_m": 13
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT04_L2SP_113054_19890512_02_T1"
+   ],
+   "date": "1989-05-12",
+   "satellite": "landsat-4",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_113054_19960523_02_T1"
+   ],
+   "date": "1996-05-23",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_113054_20021226_02_T1"
+   ],
+   "date": "2002-12-26",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2B_51PXK_20260425_1_L2A"
+   ],
+   "date": "2026-04-25",
+   "satellite": "sentinel-2b",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 663,
+  "median_m": 30,
+  "p80_m": 45,
+  "wide_median_m": 28,
+  "near_share": 0.74
+ },
+ "story": false
+}

@@ -127,11 +127,13 @@ def load_strip(folder, frame):
     return img, np.asarray(Image.open(folder / f"{frame}-seen.png")) > 0
 
 
-def film_rows(photo):
+def film_rows(photo, swung=False):
     """Find the first and last rows with a picture, inside the film edge.
 
     The forward camera's strips start with black. The other camera's strips start
     with a white line, a dark band and a bright rim, and none of these is ground.
+    On a wide strip the rim is too faint to find by its brightness, so skip more rows
+    there. Its lower end is clean, and its neighbour overlaps it by a few rows only.
     """
     mid = photo[:, photo.shape[1] // 4 : -photo.shape[1] // 4]
     level = np.median(mid, axis=1)
@@ -139,7 +141,7 @@ def film_rows(photo):
     below = np.flatnonzero(np.abs(level[-140:] / np.median(level[-240:-140]) - 1) > 0.22)
     first = int(above[-1]) + 1 if len(above) else 0
     last = len(level) - 140 + int(below[0]) - 1 if len(below) else len(level) - 1
-    return first + 14, last - 14
+    return (first + 24, last - 4) if swung else (first + 14, last - 14)
 
 
 def corners(frame):
@@ -366,7 +368,7 @@ def line_up_from(place, frame, swung, start):
         sx, sy = (one[..., 0] / one[..., 2]).astype("f4"), (one[..., 1] / one[..., 2]).astype("f4")
     show = clean(film(frame))
     out = cv2.remap(show[:, left:right], sx - left, sy, cv2.INTER_CUBIC, borderValue=0)
-    first, last = film_rows(show)
+    first, last = film_rows(show, swung)
     seen = (sx > 2) & (sy > first) & (sx < show.shape[1] - 3) & (sy < last)
     folder = ALIGNED / place["id"]
     folder.mkdir(parents=True, exist_ok=True)
