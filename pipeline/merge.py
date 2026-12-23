@@ -65,6 +65,17 @@ def look_under_clouds(base, img, both):
     return base * (1 - w) + np.minimum(img, base) * w, float(cloud.mean())
 
 
+def blend(seen, ok):
+    """Return the weight of the main picture, which fades out toward its edge.
+
+    Two wide strips can overlap by less than FEATHER. Then the fade fits into the
+    overlap, because a fade that stops early leaves a thin line.
+    """
+    inner, other = (cv2.distanceTransform(m.astype("u1"), cv2.DIST_L2, 5) for m in (seen, ok))
+    wide = np.clip(inner + other, 1, FEATHER)
+    return np.where(ok, np.clip(inner / wide, 0, 1), 1) * seen
+
+
 def even(a, seen):
     """Soften haze and slow brightness change, and keep the texture."""
     top = np.percentile(a[seen], 92)
@@ -93,8 +104,7 @@ def merge(place):
         if gain.mean() < 0.001 and swapped < 0.002:
             continue
         base = clearer
-        inner = cv2.distanceTransform(seen.astype("u1"), cv2.DIST_L2, 5)
-        w = np.where(ok, np.clip(inner / FEATHER, 0, 1), 1) * seen
+        w = blend(seen, ok)
         base = np.where(seen | ok, base * w + img * (1 - w), 0)
         seen = seen | ok
         used.append(report)

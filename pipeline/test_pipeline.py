@@ -173,6 +173,17 @@ def test_a_filler_strip_joins_without_a_box_on_the_water(tmp_path, monkeypatch):
     assert np.abs(rows[6:] - rows[:-6]).max() < 4
 
 
+def test_the_blend_fits_into_a_narrow_overlap():
+    main, fill = np.zeros((700, 500), bool), np.zeros((700, 500), bool)
+    main[:400], fill[380:] = True, True
+    w = merge.blend(main, fill)[:, 250]
+    assert np.abs(np.diff(w)).max() < 0.1, "20 rows of overlap give 20 small steps"
+    assert w[379] == 1 and w[400] == 0
+    fill[200:] = True
+    inner = cv2.distanceTransform(main.astype("u1"), cv2.DIST_L2, 5)
+    assert np.array_equal(merge.blend(main, fill), np.where(fill, np.clip(inner / merge.FEATHER, 0, 1), 1) * main)
+
+
 def test_a_strip_that_adds_nothing_changes_nothing(tmp_path, monkeypatch):
     main = 120 + ground(700, 900) / 10
     other = main - 60
