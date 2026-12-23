@@ -1,0 +1,91 @@
+{
+ "id": "dasmarinas",
+ "name": "Dasmarinas and Imus",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   120.85417,
+   14.39157
+  ],
+  [
+   121.02474,
+   14.39306
+  ],
+  [
+   121.02583,
+   14.26836
+  ],
+  [
+   120.85535,
+   14.26688
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1984-02-21",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1218-401686A036"
+   ],
+   "native_m": 10
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116050_19900715_02_T1"
+   ],
+   "date": "1990-07-15",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_116050_19960325_02_T1"
+   ],
+   "date": "1996-03-25",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LE07_L2SP_116050_20011126_02_T1"
+   ],
+   "date": "2001-11-26",
+   "satellite": "landsat-7",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2B_51PTR_20261117_0_L2A"
+   ],
+   "date": "2026-11-17",
+   "satellite": "sentinel-2b",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 276,
+  "median_m": 14,
+  "p80_m": 22,
+  "wide_median_m": 14,
+  "near_share": 0.76
+ },
+ "story": false
+}

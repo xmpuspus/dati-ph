@@ -1,0 +1,92 @@
+{
+ "id": "botolan",
+ "name": "Botolan and the Bucao river",
+ "width": 1840,
+ "height": 1380,
+ "pixel_m": 10,
+ "corners": [
+  [
+   119.96351,
+   15.33116
+  ],
+  [
+   120.1347,
+   15.33342
+  ],
+  [
+   120.13639,
+   15.20881
+  ],
+  [
+   119.9653,
+   15.20657
+  ]
+ ],
+ "stops": [
+  {
+   "id": "then",
+   "file": "then.webp",
+   "date": "1984-02-20",
+   "satellite": "KH-9 HEXAGON",
+   "source": "spy",
+   "photos": [
+    "D3C1218-401675F028",
+    "D3C1218-401675A029"
+   ],
+   "native_m": 10
+  },
+  {
+   "id": "1990",
+   "file": "1990.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_117049_19900111_02_T1"
+   ],
+   "date": "1990-01-11",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "1994",
+   "file": "1994.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_117049_19920524_02_T1"
+   ],
+   "date": "1992-05-24",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "2001",
+   "file": "2001.webp",
+   "source": "landsat",
+   "photos": [
+    "LT05_L2SP_117049_20001005_02_T1"
+   ],
+   "date": "2000-10-05",
+   "satellite": "landsat-5",
+   "native_m": 30
+  },
+  {
+   "id": "now",
+   "file": "now.webp",
+   "source": "sentinel",
+   "photos": [
+    "S2C_50PRB_20261105_0_L2A"
+   ],
+   "date": "2026-11-05",
+   "satellite": "sentinel-2c",
+   "native_m": 10
+  }
+ ],
+ "spy_cover": 1.0,
+ "check_2001": {
+  "patches": 639,
+  "median_m": 28,
+  "p80_m": 51,
+  "wide_median_m": 28,
+  "near_share": 0.81
+ },
+ "story": false
+}
