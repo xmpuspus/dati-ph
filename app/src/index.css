@@ -873,6 +873,11 @@ button:disabled {
   text-decoration: none;
 }
 
+.list small {
+  color: var(--soft);
+  font-size: 13px;
+}
+
 .list a:hover {
   text-decoration: underline;
 }

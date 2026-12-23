@@ -22,15 +22,27 @@ const ALL = [
   entry("dingalan-aurora", "Dingalan", "Aurora", 121.39, 15.39),
 ];
 
+const ids = (query: string, all = ALL) => find(all, query).map((h) => h.entry.id);
+
 describe("search", () => {
   it("ignores accents and letter case", () => {
-    expect(find(ALL, "dasmarinas").map((e) => e.id)).toEqual(["dasmarinas-cavite"]);
-    expect(find(ALL, "DASMARIÑAS").map((e) => e.id)).toEqual(["dasmarinas-cavite"]);
+    expect(ids("dasmarinas")).toEqual(["dasmarinas-cavite"]);
+    expect(ids("DASMARIÑAS")).toEqual(["dasmarinas-cavite"]);
   });
 
   it("finds every place of a province, with town names first", () => {
-    expect(find(ALL, "cavite").map((e) => e.id)).toEqual(["cavite-city-cavite", "dasmarinas-cavite"]);
-    expect(find(ALL, "aurora baler").map((e) => e.id)).toEqual(["baler-aurora"]);
+    expect(ids("cavite")).toEqual(["cavite-city-cavite", "dasmarinas-cavite"]);
+    expect(ids("aurora baler")).toEqual(["baler-aurora"]);
+  });
+
+  it("finds a town that only a neighbour's picture shows, after the places of its own", () => {
+    const [dasma, ...rest] = ALL;
+    const imus = { name: "Imus", province: "Cavite" };
+    const all = [{ ...dasma!, also: [imus, { name: "Baler Heights", province: "Cavite" }] }, ...rest];
+    expect(find(all, "imus")).toEqual([{ entry: all[0], town: imus }]);
+    expect(ids("baler", all)).toEqual(["baler-aurora", "dasmarinas-cavite"]);
+    // The name of a province must not list every town that its pictures show.
+    expect(ids("cavite", all)).toEqual(["cavite-city-cavite", "dasmarinas-cavite"]);
   });
 
   it("returns an empty list for a place that the atlas does not have", () => {

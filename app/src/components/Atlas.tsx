@@ -71,6 +71,7 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
   };
 
   const found = find(all, query);
+  const lit = new Set(found.map((h) => h.entry.id));
   const told = places
     .map((p) => ({ p, km: distanceKm(here, centre(p)) }))
     .filter((t) => t.km < 9)
@@ -136,14 +137,14 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
             placeholder="Baler, Cavite, Isabela"
             autoComplete="off"
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && found[0] && open(found[0])}
+            onKeyDown={(e) => e.key === "Enter" && found[0] && open(found[0].entry)}
           />
         </label>
         <div className="atlasmap">
           <PhMap map={map} label={`Map of the Philippines with ${all.length} places`} role="img" onTap={tap} centre={here}>
             {all.map((e) => {
               const [x, y] = at(e);
-              const faded = query.trim() && !found.includes(e);
+              const faded = query.trim() && !lit.has(e.id);
               return <circle key={e.id} className={faded ? "dot faded" : "dot"} cx={x} cy={y} r={4.2 * size} />;
             })}
             <circle className="dot here" cx={at(here)[0]} cy={at(here)[1]} r={8 * size} strokeWidth={3 * size} />
@@ -153,9 +154,15 @@ export function Atlas({ entries, shapes, places, stories, id, go }: Props) {
           {query.trim() ? (
             found.length ? (
               <ul>
-                {found.map((e) => (
-                  <li key={e.id}>{link(e, `${e.name}, ${e.province}`)}</li>
-                ))}
+                {found.map(({ entry: e, town }) =>
+                  town ? (
+                    <li key={`${e.id} ${town.name} ${town.province}`}>
+                      {link(e, `${town.name}, ${town.province}`)} <small>in the picture of {e.name}</small>
+                    </li>
+                  ) : (
+                    <li key={e.id}>{link(e, `${e.name}, ${e.province}`)}</li>
+                  ),
+                )}
               </ul>
             ) : (
               <p>
