@@ -3,9 +3,16 @@
 "position check",
 "position check"
 ],
+"agoncillo-batangas": [
+"cloud"
+],
 "alaminos-laguna": [
 "recent picture not clear",
 "recent picture not clear"
+],
+"alaminos-pangasinan": [
+"position check",
+"position check"
 ],
 "alfonso-cavite": [
 "position check",
@@ -13,12 +20,22 @@
 "position check"
 ],
 "aliaga-nueva-ecija": [
+"position check",
 "position check"
 ],
 "alilem-ilocos-sur": [
 "taken out by eye: haze"
 ],
-"amulung-cagayan": [
+"alitagtag-batangas": [
+"position check",
+"black film edge"
+],
+"allacapan-cagayan": [
+"position check",
+"taken out by eye: too soft, the town and roads do not show"
+],
+"amadeo-cavite": [
+"no match",
 "no match"
 ],
 "anao-tarlac": [
@@ -29,8 +46,15 @@
 "anda-pangasinan": [
 "too hazy (detail 2.67, ground grey spread 45)"
 ],
+"angadanan-isabela": [
+"position check",
+"position check"
+],
 "angat-reservoir-bulacan": [
 "taken out by eye: cloud and haze hide the lake"
+],
+"angono-rizal": [
+"overlaps an accepted place"
 ],
 "antipolo-rizal": [
 "cloud"
@@ -39,9 +63,15 @@
 "position check",
 "position check"
 ],
+"aringay-la-union": [
+"too hazy (detail 3.06, ground grey spread 68)"
+],
 "aritao-nueva-vizcaya": [
 "no match",
 "no match"
+],
+"asingan-pangasinan": [
+"black film edge"
 ],
 "aurora-isabela": [
 "no match",
@@ -51,15 +81,29 @@
 "position check",
 "position check"
 ],
+"bacood-park-capital-district": [
+"overlaps an accepted place"
+],
 "bagabag-nueva-vizcaya": [
 "no match",
 "position check"
+],
+"bagong-silang-metro-manila": [
+"position check",
+"taken out by eye: no river, road or shore shows"
 ],
 "balabac-palawan": [
 "position check"
 ],
 "balahibongmanoc-island-batangas": [
 "taken out by eye: mostly open sea and cloud on the island"
+],
+"balingasag-misamis-oriental": [
+"position check"
+],
+"baliuag-bulacan": [
+"no match",
+"no match"
 ],
 "ballesteros-cagayan": [
 "position check",
@@ -76,6 +120,9 @@
 "bani-pangasinan": [
 "no match",
 "no match"
+],
+"baras-rizal": [
+"taken out: the recent picture does not confirm the position, and a thin line crosses it"
 ],
 "barlig-mountain-province": [
 "position check",
@@ -98,14 +145,32 @@
 "binga-spot": [
 "taken out by eye: haze hides the lake"
 ],
+"binuangan-misamis-oriental": [
+"no match"
+],
+"binulbulan-island-palawan": [
+"position check"
+],
 "bolinao-spot": [
+"position check"
+],
+"boliney-abra": [
+"position check",
 "position check"
 ],
 "bugallon-pangasinan": [
 "position check",
 "no match"
 ],
+"buguias-benguet": [
+"no match",
+"position check"
+],
 "bulaon-pampanga": [
+"no match",
+"position check"
+],
+"burgos-isabela": [
 "no match",
 "position check"
 ],
@@ -113,7 +178,8 @@
 "cloud"
 ],
 "burgos-pangasinan": [
-"position check"
+"position check",
+"no match"
 ],
 "busuanga-palawan": [
 "cloud"
@@ -122,12 +188,25 @@
 "no match",
 "position check"
 ],
+"cabuyao-laguna": [
+"overlaps an accepted place"
+],
 "cagayan-north-international-airport-cagayan": [
 "taken out by eye: old photo is too blurred, only a faint road matches"
 ],
 "calanasan-apayao": [
 "no match",
 "no match"
+],
+"caliraya-lake-laguna": [
+"cloud"
+],
+"caliraya-spot": [
+"cloud"
+],
+"calumpit-bulacan": [
+"position check",
+"overlaps an accepted place"
 ],
 "camangdag-bay-cavite": [
 "taken out by eye: cloud and haze hide the shore"
@@ -149,9 +228,25 @@
 "position check",
 "no match"
 ],
+"cesar-lim-rodriguez-airport-palawan": [
+"cloud"
+],
+"clark-international-airport-pampanga": [
+"overlaps an accepted place"
+],
+"clark-spot": [
+"overlaps an accepted place"
+],
+"commonwealth-metro-manila": [
+"overlaps an accepted place"
+],
 "concepcion-tarlac": [
 "position check",
 "position check"
+],
+"cotabato": [
+"no match",
+"black film edge"
 ],
 "daguioman-abra": [
 "position check",
@@ -168,6 +263,14 @@
 "position check",
 "position check"
 ],
+"dibuloc-island-palawan": [
+"position check",
+"cloud"
+],
+"dicoyan-island-palawan": [
+"no match",
+"no match"
+],
 "dinalupihan-bataan": [
 "taken out by eye: old photo is soft with cloud and cloud shadows, a visitor cannot find the town or match a river"
 ],
@@ -177,9 +280,19 @@
 "dongon-island-occidental-mindoro": [
 "taken out by eye: more than 70 percent open sea, cloud over the land at the bottom"
 ],
+"dr-juan-c-angara-airport-aurora": [
+"cloud"
+],
+"el-fraile-island-cavite": [
+"position check",
+"position check"
+],
 "escapardo-peak-palawan": [
 "position check",
 "position check"
+],
+"forbes-park-metro-manila": [
+"cloud"
 ],
 "fugu-island-cagayan": [
 "no match",
@@ -187,6 +300,19 @@
 ],
 "gabali-island-cagayan": [
 "cloud"
+],
+"glorietta-4-park-metro-manila": [
+"cloud"
+],
+"gregorio-del-pilar-ilocos-sur": [
+"too hazy (detail 2.94, ground grey spread 66)"
+],
+"guagua-pampanga": [
+"no match",
+"overlaps an accepted place"
+],
+"hanggan-laguna": [
+"overlaps an accepted place"
 ],
 "heavenly-garden-memorial-park-cavite": [
 "taken out by eye: only small ravines show"
@@ -214,9 +340,18 @@
 "position check"
 ],
 "iligan-bay": [
+"no match",
 "no match"
 ],
+"imus-cavite": [
+"overlaps an accepted place"
+],
+"indang-cavite": [
+"position check",
+"black film edge"
+],
 "jasaan-misamis-oriental": [
+"position check",
 "position check"
 ],
 "kabugao-apayao": [
@@ -241,17 +376,51 @@
 "kibungan-benguet": [
 "taken out by eye: haze"
 ],
+"krause-park-cavite": [
+"cloud"
+],
+"la-monja-island-bataan": [
+"no match",
+"black film edge"
+],
 "la-paz-tarlac": [
+"position check",
+"no match"
+],
+"la-trinidad-benguet": [
+"position check",
+"black film edge"
+],
+"lafu-island-cagayan": [
+"no match",
+"cloud"
+],
+"lagonglong-misamis-oriental": [
+"position check"
+],
+"laguna-de-bay": [
+"position check",
 "position check"
 ],
 "lamut-ifugao": [
 "taken out by eye: cloud over the town and the main river, only the right edge shows"
 ],
+"laoag-international-airport-ilocos-norte": [
+"overlaps an accepted place"
+],
 "las-pinas-metro-manila": [
 "cloud"
 ],
-"licab-nueva-ecija": [
+"lato-island-palawan": [
+"position check",
 "position check"
+],
+"licab-nueva-ecija": [
+"position check",
+"position check"
+],
+"lidlidda-ilocos-sur": [
+"cloud"
 ],
 "limay-bataan": [
 "cloud"
@@ -259,6 +428,17 @@
 "llanera-nueva-ecija": [
 "no match",
 "no match"
+],
+"lucena-quezon": [
+"overlaps an accepted place"
+],
+"luisiana-laguna": [
+"position check",
+"position check"
+],
+"lumot-reservoir-laguna": [
+"position check",
+"position check"
 ],
 "luna-apayao": [
 "no match",
@@ -285,8 +465,17 @@
 "no match",
 "black film edge"
 ],
+"magdalena-laguna": [
+"position check",
+"position check"
+],
 "magsaysay-isabela": [
-"no match"
+"no match",
+"black film edge"
+],
+"magsaysay-occidental-mindoro": [
+"position check",
+"position check"
 ],
 "malasiqui-pangasinan": [
 "no match",
@@ -294,7 +483,8 @@
 "no match"
 ],
 "mallig-isabela": [
-"no match"
+"no match",
+"position check"
 ],
 "manabo-abra": [
 "taken out by eye: haze and cloud cover more than half"
@@ -307,8 +497,25 @@
 "position check",
 "position check"
 ],
+"mandaluyong-city-metro-manila": [
+"too hazy (detail 1.93, ground grey spread 69)"
+],
 "mandaluyong-metro-manila": [
 "too hazy (detail 1.92, ground grey spread 64)"
+],
+"mangaldan-pangasinan": [
+"too hazy (detail 2.49, ground grey spread 68)"
+],
+"manila-bay": [
+"no match",
+"no match"
+],
+"manila-capital-district": [
+"no match",
+"no match"
+],
+"manila-memorial-park-dasmarinas-cavite": [
+"too hazy (detail 2.91, ground grey spread 70)"
 ],
 "manila-port-spot": [
 "no match",
@@ -318,18 +525,38 @@
 "no match",
 "no match"
 ],
+"marikina-city-metro-manila": [
+"cloud"
+],
 "masantol-pampanga": [
 "position check",
+"position check"
+],
+"maytiguid-bay-palawan": [
 "position check"
 ],
 "minalin-pampanga": [
 "no match",
 "taken out by eye: old photo is soft, only one straight channel matches by eye"
 ],
+"mindoro-occidental-mindoro": [
+"position check",
+"position check"
+],
+"miyokoc-island-palawan": [
+"position check",
+"position check"
+],
 "moncada-tarlac": [
 "no match",
 "no match",
 "no match"
+],
+"morong-rizal": [
+"overlaps an accepted place"
+],
+"mount-balatukan-range-natural-park-misamis-oriental": [
+"position check"
 ],
 "mount-banahao-quezon": [
 "position check",
@@ -359,6 +586,9 @@
 "mount-data-national-benguet": [
 "cloud"
 ],
+"mount-makiling-laguna": [
+"cloud"
+],
 "mount-molmog-ifugao": [
 "no match",
 "no match"
@@ -383,8 +613,17 @@
 "position check",
 "position check"
 ],
+"naawan-misamis-oriental": [
+"too hazy (detail 3.17, ground grey spread 65)"
+],
 "naguilian-la-union": [
 "cloud"
+],
+"naia-spot": [
+"cloud"
+],
+"nalto-bay-ilocos-sur": [
+"overlaps an accepted place"
 ],
 "natividad-pangasinan": [
 "no match",
@@ -394,17 +633,22 @@
 "position check",
 "no match"
 ],
+"orani-bataan": [
+"overlaps an accepted place"
+],
 "orion-bataan": [
 "position check",
 "no match"
 ],
 "ozamiz-city-airport-misamis-occidental": [
+"no match",
 "no match"
 ],
 "ozamiz-city-misamis-occidental": [
 "no match"
 ],
-"paluan-occidental-mindoro": [
+"padre-garcia-batangas": [
+"position check",
 "position check"
 ],
 "pamarawan-court-bulacan": [
@@ -416,14 +660,31 @@
 "pamplona-spot": [
 "position check"
 ],
+"panacalan-island-pangasinan": [
+"too hazy (detail 2.26, ground grey spread 69)"
+],
 "panaun-island-pangasinan": [
 "position check"
+],
+"pandurucan-bay-occidental-mindoro": [
+"position check",
+"position check"
+],
+"pangil-laguna": [
+"overlaps an accepted place"
+],
+"panguil-spot": [
+"black film edge"
 ],
 "paniquian-island-oriental-mindoro": [
 "cloud"
 ],
 "pasil-kalinga": [
 "cloud"
+],
+"patoyo-island-palawan": [
+"position check",
+"position check"
 ],
 "pilar-bataan": [
 "position check",
@@ -449,7 +710,19 @@
 "position check",
 "no match"
 ],
+"quezon-city-metro-manila": [
+"no match",
+"overlaps an accepted place"
+],
 "quezon-nueva-ecija": [
+"position check",
+"position check"
+],
+"rizal-cagayan": [
+"no match",
+"overlaps an accepted place"
+],
+"rizal-occidental-mindoro": [
 "position check",
 "position check"
 ],
@@ -457,9 +730,15 @@
 "no match",
 "no match"
 ],
+"rodriguez-rizal": [
+"overlaps an accepted place"
+],
 "rosales-pangasinan": [
 "no match",
 "no match"
+],
+"rosario-cavite": [
+"overlaps an accepted place"
 ],
 "rosario-la-union": [
 "taken out by eye: haze and cloud"
@@ -477,15 +756,36 @@
 "sagada-mountain-province": [
 "cloud"
 ],
+"saguday-quirino": [
+"no match",
+"taken out by eye: grainy, with no town, river or clear road"
+],
+"saint-john-memorial-park-cavite": [
+"no match",
+"no match"
+],
 "salay-misamis-oriental": [
 "black film edge"
 ],
 "salcedo-ilocos-sur": [
 "taken out by eye: haze over most of the photo, only the main river shows"
 ],
+"san-antonio-nueva-ecija": [
+"no match",
+"position check"
+],
 "san-antonio-quezon": [
 "position check",
 "position check"
+],
+"san-antonio-z-spot": [
+"position check"
+],
+"san-antonio-zambales": [
+"overlaps an accepted place"
+],
+"san-esteban-ilocos-sur": [
+"overlaps an accepted place"
 ],
 "san-fernando-pampanga": [
 "taken out by eye: cloud covers the city"
@@ -507,6 +807,12 @@
 "position check",
 "position check"
 ],
+"san-juan-metro-manila": [
+"overlaps an accepted place"
+],
+"san-luis-aurora": [
+"overlaps an accepted place"
+],
 "san-manuel-isabela": [
 "no match",
 "no match"
@@ -518,6 +824,13 @@
 "san-nicolas-pangasinan": [
 "black film edge"
 ],
+"san-rafael-bulacan": [
+"position check",
+"position check"
+],
+"san-vicente-ilocos-sur": [
+"overlaps an accepted place"
+],
 "santa-ana-pampanga": [
 "black film edge"
 ],
@@ -528,6 +841,9 @@
 "santa-praxedes-cagayan": [
 "position check",
 "no match"
+],
+"santa-rosa-laguna": [
+"overlaps an accepted place"
 ],
 "santa-rosa-nueva-ecija": [
 "no match",
@@ -547,7 +863,12 @@
 "santo-domingo-nueva-ecija": [
 "no match",
 "no match",
-"no match"
+"no match",
+"position check"
+],
+"santo-tomas-batangas": [
+"position check",
+"position check"
 ],
 "santo-tomas-isabela": [
 "position check"
@@ -563,6 +884,10 @@
 "santol-la-union": [
 "cloud"
 ],
+"sibalat-island-oriental-mindoro": [
+"no match",
+"no match"
+],
 "sigaboy-island-davao-oriental": [
 "taken out by eye: about 60 percent open sea, cloud over much of the land"
 ],
@@ -573,6 +898,10 @@
 "sual-pangasinan": [
 "position check",
 "black film edge"
+],
+"sultan-kudarat-maguindanao-del-norte": [
+"no match",
+"position check"
 ],
 "susong-dalaga-mountain-aurora": [
 "cloud"
@@ -592,14 +921,24 @@
 "no match"
 ],
 "tagoloan-misamis-oriental": [
-"no match"
+"no match",
+"position check"
+],
+"taguig-metro-manila": [
+"position check",
+"overlaps an accepted place"
 ],
 "talavera-nueva-ecija": [
 "no match",
 "no match",
-"no match"
+"no match",
+"position check"
 ],
 "talim-spot": [
+"position check",
+"position check"
+],
+"tanauan-batangas": [
 "position check",
 "position check"
 ],
@@ -613,6 +952,9 @@
 "position check",
 "position check"
 ],
+"teresa-rizal": [
+"cloud"
+],
 "tinglayan-kalinga": [
 "no match",
 "position check"
@@ -622,6 +964,19 @@
 ],
 "tublay-benguet": [
 "too hazy (detail 2.66, ground grey spread 52)"
+],
+"tubod-lanao-del-norte": [
+"black film edge"
+],
+"tubutubo-island-bataan": [
+"overlaps an accepted place"
+],
+"tuguegarao-airport-cagayan": [
+"no match"
+],
+"verde-island-spot": [
+"position check",
+"taken out by eye: mostly open sea"
 ],
 "victoria-laguna": [
 "position check",
@@ -638,7 +993,12 @@
 "villaviciosa-abra": [
 "taken out by eye: only ravine texture shows, no river, shore or road to match, cloud at both sides"
 ],
+"west-nalaut-island-palawan": [
+"no match",
+"no match"
+],
 "zaragoza-nueva-ecija": [
+"position check",
 "position check"
 ]
 }
