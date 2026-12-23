@@ -360,5 +360,31 @@
       { "name": "Manila Bulletin, November 2024", "url": "https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground" },
       { "name": "Wikipedia, Meralco Terra Solar Farm (position)", "url": "https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm" }
     ]
+  },
+  {
+    "id": "lamesa",
+    "title": "The La Mesa forest stayed while the city filled in around it",
+    "lead": "In January 1989, houses, fields and bare ground lay mixed beside this dark forest. Today roofs fill most of that ground, and the forest is still there.",
+    "body": [
+      "The forest protects the La Mesa reservoir, which stores drinking water for Metro Manila. Roofs now reach the forest on its west and south sides.",
+      "San Jose del Monte, to the north, had 142,047 people in 1990 and 651,813 in 2020. Caloocan, to the west, grew from 763,415 to 1,661,584.",
+      "The forest was in danger too. Farmers cleared parts of it with fire. In 1999, groups started to plant trees there, with a plan to fill 15 square kilometres."
+    ],
+    "limits": "The lake and the forest change colour between pictures. Season and light explain some of that, and the pictures do not show how healthy the forest is. Clouds hide parts of the 1979 photo.",
+    "left": "1990",
+    "marks": [
+      { "x": 700, "y": 640, "side": "then", "on": "1990", "label": "Fields and some houses" },
+      { "x": 1330, "y": 810, "side": "then", "on": "1990", "label": "Forest in 1989" },
+      { "x": 1080, "y": 1020, "side": "then", "on": "1990", "label": "La Mesa reservoir" },
+      { "x": 700, "y": 640, "side": "now", "label": "Roofs today" },
+      { "x": 1330, "y": 810, "side": "now", "label": "Forest today" },
+      { "x": 1080, "y": 1020, "side": "now", "label": "La Mesa reservoir" }
+    ],
+    "sources": [
+      { "name": "GMA News, July 2015", "url": "https://www.gmanetwork.com/news/topstories/metro/525906/after-16-years-reforestation-of-qc-watershed-now-90-percent-done/story" },
+      { "name": "Wikipedia, La Mesa Watershed Reservation", "url": "https://en.wikipedia.org/wiki/La_Mesa_Watershed_Reservation" },
+      { "name": "PhilAtlas, census of San Jose del Monte", "url": "https://www.philatlas.com/luzon/r03/bulacan/san-jose-del-monte.html" },
+      { "name": "PhilAtlas, census of Caloocan", "url": "https://www.philatlas.com/luzon/ncr/caloocan.html" }
+    ]
   }
 ]

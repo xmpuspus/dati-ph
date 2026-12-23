@@ -1,4 +1,4 @@
-# 16 places with a story, then and now
+# 17 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -209,3 +209,16 @@ This place has no picture between 2001 and 2025, so the pictures do not show whe
 The spy photo sits about 14 metres from a picture of 26 November 2001. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Meralco PowerGen, July 2026](https://mgen.com.ph/mgen-inaugurates-mterra-solar-phase-1/), [Manila Bulletin, July 2026](https://mb.com.ph/2026/07/14/meralco-switches-on-first-phase-of-200-billion-philippine-solar-project), [Manila Bulletin, November 2024](https://mb.com.ph/2024/11/21/terra-solar-s-giant-solar-farm-breaks-ground), [Wikipedia, Meralco Terra Solar Farm (position)](https://en.wikipedia.org/wiki/Meralco_Terra_Solar_Farm).
+
+## The La Mesa forest stayed while the city filled in around it
+
+<table>
+<tr><th width="50%">La Mesa and San Jose del Monte, 25 January 1989</th><th width="50%">La Mesa and San Jose del Monte, 17 November 2026</th></tr>
+<tr><td><img src="../app/public/scenes/lamesa/1990.webp" alt="La Mesa and San Jose del Monte from space on 25 January 1989"></td><td><img src="../app/public/scenes/lamesa/now.webp" alt="La Mesa and San Jose del Monte from space on 17 November 2026"></td></tr>
+</table>
+
+The lake and the forest change colour between pictures. Season and light explain some of that, and the pictures do not show how healthy the forest is. Clouds hide parts of the 1979 photo.
+
+The spy photo sits about 20 metres from a picture of 3 April 2002. About 40% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [GMA News, July 2015](https://www.gmanetwork.com/news/topstories/metro/525906/after-16-years-reforestation-of-qc-watershed-now-90-percent-done/story), [Wikipedia, La Mesa Watershed Reservation](https://en.wikipedia.org/wiki/La_Mesa_Watershed_Reservation), [PhilAtlas, census of San Jose del Monte](https://www.philatlas.com/luzon/r03/bulacan/san-jose-del-monte.html), [PhilAtlas, census of Caloocan](https://www.philatlas.com/luzon/ncr/caloocan.html).
