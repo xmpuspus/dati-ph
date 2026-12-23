@@ -104,7 +104,7 @@ def test_the_grey_levels_come_from_the_ground_and_not_from_cloud_or_sea():
 
 def test_publishing_stops_when_the_fit_results_are_gone(tmp_path, monkeypatch):
     monkeypatch.setattr(publish, "DATA", tmp_path)
-    (tmp_path / "drawn.json").write_text(json.dumps({"a-b": {"key": "a"}}))
+    (tmp_path / "drawn.json").write_text(json.dumps({"a-b": {"place": "a"}}))
     with pytest.raises(SystemExit):
         publish.guard([])
     assert publish.guard([("a", {})])
@@ -190,7 +190,7 @@ def test_a_published_place_stays_while_the_archive_does_not_answer(tmp_path, mon
     (tmp_path / "town").mkdir()
     for kind in ("then", "now"):
         (tmp_path / "town" / f"{kind}.webp").touch()
-    drawn, old = {"town": {"key": "a"}}, {"town": {"id": "town"}}
+    drawn, old = {"town": {"place": "a"}}, {"town": {"id": "town"}}
     moved = {"a": {"accepted": {"lon": 121.0, "lat": 15.0}}}
     assert publish.held(drawn, moved, old) == ["town"]
     assert publish.held(drawn, {"a": {"reasons": ["cloud"]}}, old) == []
@@ -215,7 +215,7 @@ def test_every_place_on_the_map_has_a_keep_grade_for_this_window():
     drawn = json.loads((common.DATA / "drawn.json").read_text())
     for e in INDEX:
         if "game" not in e:
-            assert graded.get(drawn[e["id"]]["key"]) == [e["photo"], e["lon"], e["lat"]], e["id"]
+            assert graded.get(drawn[e["id"]]["place"]) == [e["photo"], e["lon"], e["lat"]], e["id"]
 
 
 def test_a_pair_stretched_on_one_side_is_listed(tmp_path):

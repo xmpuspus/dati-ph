@@ -80,7 +80,7 @@ def recent(job):
     UNREAD.discard(cid)
     for tries in (PERIOD["tries"], 40):
         try:
-            note = fo.build(place, {**PERIOD, "tries": tries}, None)
+            note = fo.build(place, {**PERIOD, **row.get("now_period", {}), "tries": tries}, None)
         except Exception as e:  # noqa: BLE001 -- the next run tries again
             return cid, f"not read: {type(e).__name__}"
         if "error" not in note and note["clear_share"] >= MIN_CLEAR:
@@ -229,9 +229,9 @@ def held(drawn, states, old):
     """
     out = []
     for pid, mark in drawn.items():
-        row = states.get(mark["key"], {})
+        row = states.get(mark["place"], {})
         whole = all((SITE / pid / f"{kind}.webp").exists() for kind in ("then", "now"))
-        if pid in old and whole and row.get("accepted") and stale(mark["key"], row):
+        if pid in old and whole and row.get("accepted") and stale(mark["place"], row):
             out.append(pid)
     return out
 
@@ -316,7 +316,7 @@ def guard(states):
     path = DATA / "drawn.json"
     drawn = json.loads(path.read_text()) if path.exists() else {}
     known = {cid for cid, _ in states}
-    lost = [v["key"] for v in drawn.values() if v["key"] not in known]
+    lost = [v["place"] for v in drawn.values() if v["place"] not in known]
     if lost or (not states and any(SITE.glob("*/then.webp"))):
         sys.exit(f"tmp/atlas/state lacks {len(lost) or 'all'} of the published places. Run build.py first.")
     return drawn
@@ -361,8 +361,8 @@ def main():
     waiting_grade = [cid for cid, row in accepted if "accepted" in row and not checked_by_eye(cid, row["accepted"])]
     print(len(waiting_grade), "places wait for a grade", flush=True)
     accepted_graded = [(cid, row) for cid, row in accepted if "accepted" in row and cid not in waiting_grade]
-    keep = [p for p in held(drawn, dict(accepted_graded), old) if drawn[p]["key"] in graded]
-    waiting_keys = {drawn[pid]["key"] for pid in keep}
+    keep = [p for p in held(drawn, dict(accepted_graded), old) if drawn[p]["place"] in graded]
+    waiting_keys = {drawn[pid]["place"] for pid in keep}
     shown = drop_overlaps(
         [(cid, row) for cid, row in accepted_graded if cid not in waiting_keys and not stale(cid, row)],
         [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in keep],
@@ -384,7 +384,7 @@ def main():
         got = state[e["key"]]["accepted"]
         if state[e["key"]]["today"]["centre"] != [got["lon"], got["lat"]]:
             sys.exit(f"{e['id']}: the recent picture was cut for another window")
-        mark = {"key": e["key"], "lon": got["lon"], "lat": got["lat"], "frame": got["frame"], "tone": tone.VERSION}
+        mark = {"place": e["key"], "lon": got["lon"], "lat": got["lat"], "frame": got["frame"], "tone": tone.VERSION}
         folder = SITE / e["id"]
         if drawn.get(e["id"]) != mark or not (folder / "then.webp").exists() or not (folder / "now.webp").exists():
             write_pictures(e["key"], got, folder, quality)
