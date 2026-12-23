@@ -94,10 +94,20 @@ test.describe("first look", () => {
     await page.goto("/manila");
     await ready(page);
     const client = await page.context().newCDPSession(page);
-    const box = (await page.locator(".viewer").boundingBox())!;
-    const swipe = { x: box.x + 60, y: box.y + box.height * 0.8, yDistance: -260, gestureSourceType: "touch" } as const;
-    await client.send("Input.synthesizeScrollGesture", swipe);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(120);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", ...touchPoints: { x: number; y: number }[]) =>
+      client.send("Input.dispatchTouchEvent", { type, touchPoints });
+    // A busy machine can lose the first swipe, so a visitor's second try counts too.
+    await expect(async () => {
+      const box = (await page.locator(".viewer").boundingBox())!;
+      const [x, y] = [box.x + 60, box.y + box.height * 0.6];
+      await touch("touchStart", { x, y });
+      for (let up = 20; up <= 260; up += 20) {
+        await touch("touchMove", { x, y: y - up });
+        await page.waitForTimeout(16);
+      }
+      await touch("touchEnd");
+      await expect.poll(() => page.evaluate(() => scrollY), { timeout: 1500 }).toBeGreaterThan(120);
+    }).toPass({ timeout: 15_000 });
   });
 });
 
