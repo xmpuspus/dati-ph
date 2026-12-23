@@ -17,7 +17,8 @@ type Props = {
 };
 
 const IMAGE = { w: 1200, h: 900 };
-const START = "san-roque-pangasinan";
+/** San Roque Dam, and Mount Pinatubo on the day when the dam is the puzzle. */
+const START = ["g017", "g004"];
 
 const centre = (p: Place) => ({
   lon: p.corners.reduce((sum, c) => sum + c[0], 0) / p.corners.length,
@@ -25,7 +26,8 @@ const centre = (p: Place) => ({
 });
 
 export function Atlas({ entries: all, shapes, places, stories, id, go }: Props) {
-  const here = all.find((e) => e.id === id) ?? all.find((e) => e.id === START) ?? all[0]!;
+  const start = START.flatMap((g) => all.find((e) => e.game === g) ?? [])[0];
+  const here = all.find((e) => e.id === id) ?? start ?? all[0]!;
   const [query, setQuery] = useState("");
   const map = usePhMap(shapes, 12);
   const { zoom, at } = map;

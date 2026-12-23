@@ -302,6 +302,22 @@ test("a map that stays open past midnight hides the new puzzle, also in the tab 
   await expect(page).not.toHaveTitle(new RegExp(entry.name));
 });
 
+test("the map opens on the dam, and on Pinatubo while the dam is the puzzle", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one screen size is enough");
+  const list = await atlas(page);
+  const ids = ((await (await page.request.get("/game/scenes.json")).json()) as Scene[]).map((s) => s.id);
+  const name = (game: string) => list.find((e) => e.game === game)!.name;
+  const noon = Date.parse("2026-12-23T04:00:00Z");
+  const day = Array.from({ length: 60 }, (_, i) => noon + i * 86_400_000);
+  const secret = (t: number) => sceneOfDay(ids, dayNumber(new Date(t)));
+  await page.clock.install({ time: new Date(day.find((t) => secret(t) !== "g017")!) });
+  await page.goto("/map");
+  await expect(page.locator(".caption h2")).toContainText(name("g017"));
+  await page.clock.setSystemTime(new Date(day.find((t) => secret(t) === "g017")!));
+  await page.goto("/map");
+  await expect(page.locator(".caption h2")).toContainText(name("g004"));
+});
+
 test("the Map link shows the whole map again", async ({ page, isMobile }) => {
   test.skip(isMobile, "one screen size is enough");
   const [first] = (await atlas(page)).filter((e) => !e.game);
