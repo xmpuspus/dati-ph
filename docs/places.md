@@ -1,4 +1,4 @@
-# 5 places with a story, then and now
+# 9 places with a story, then and now
 
 Each place has its own page on the site, with more years and labels on the picture.
 
@@ -11,7 +11,7 @@ Each place has its own page on the site, with more years and labels on the pictu
 
 The 1984 photo has no colour, and the bright white patches on its right side are clouds. One dot in the 1992 picture covers 30 metres, against 10 metres today.
 
-The spy photo sits about 32 metres from a picture of 3 April 2002. That check covers 51% of the picture.
+The spy photo sits about 32 metres from a picture of 3 April 2002. About 51% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [USGS Volcano Watch, 2005](https://www.usgs.gov/news/volcano-watch-mountain-hole-ground-3-hours), [USGS, Remembering Mount Pinatubo 25 years ago](https://www.usgs.gov/news/remembering-mount-pinatubo-25-years-ago-mitigating-crisis), [NASA, Mount Pinatubo from 1992 to 2017](https://science.nasa.gov/earth/mount-pinatubo-philippines-erupted-26-years-ago).
 
@@ -24,7 +24,7 @@ Sources: [USGS Volcano Watch, 2005](https://www.usgs.gov/news/volcano-watch-moun
 
 The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.
 
-The spy photo sits about 14 metres from a picture of 26 November 2001. That check covers 31% of the picture.
+The spy photo sits about 14 metres from a picture of 26 November 2001. About 31% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Philippine Star, June 2026](https://www.philstar.com/nation/2026/06/04/2532601/pra-2-reclamation-projects-resume-soon), [Manila Bulletin, August 2024](https://mb.com.ph/2024/8/20/manila-bay-s-fading-glory-sunsets-reclaimed-land-and-floods), [PTNI (government television), Pasay 265 project](https://ptni.gov.ph/pasay-265-project-building-a-better-tomorrow/).
 
@@ -37,7 +37,7 @@ Sources: [Philippine Star, June 2026](https://www.philstar.com/nation/2026/06/04
 
 The bay looks pale in the 1984 photo, but it is water. One dot covers about 10 metres, so people and small boats do not show.
 
-The spy photo sits about 22 metres from a picture of 3 April 2002. That check covers 84% of the picture.
+The spy photo sits about 22 metres from a picture of 3 April 2002. About 84% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Manila Bulletin, November 2022](https://mb.com.ph/2022/11/23/sbma-celebrates-30th-anniversary-on-nov-24), [JICA report on the Subic Bay port project](https://www2.jica.go.jp/en/evaluation/pdf/2014_PH-P215_4_f.pdf), [FlightGlobal, July 1995](https://www.flightglobal.com/taking-over/15434.article).
 
@@ -50,7 +50,7 @@ Sources: [Manila Bulletin, November 2022](https://mb.com.ph/2022/11/23/sbma-cele
 
 July is a rainy month and April is a dry one, so some of the brown may be the season. The April 2002 picture looks dry too.
 
-The spy photo sits about 30 metres from a picture of 3 April 2002. That check covers 66% of the picture.
+The spy photo sits about 30 metres from a picture of 3 April 2002. About 66% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [NASA, An ash-damaged island in the Philippines](https://science.nasa.gov/earth/earth-observatory/an-ash-damaged-island-in-the-philippines-146444), [NASA, Volcano Island of Taal](https://science.nasa.gov/earth/earth-observatory/volcano-island-of-taal-85670/).
 
@@ -63,6 +63,58 @@ Sources: [NASA, An ash-damaged island in the Philippines](https://science.nasa.g
 
 The pale and dark patches on the bay in the 1984 photo are not land. Tides move the waterline from day to day, so we measured pond walls, not water. The picture does not show why the land went under.
 
-The spy photo sits about 22 metres from a picture of 3 April 2002. That check covers 48% of the picture.
+The spy photo sits about 22 metres from a picture of 3 April 2002. About 48% of the picture lies within 1.5 km of a spot that we measured.
 
 Sources: [Inquirer and AFP, May 2019](https://newsinfo.inquirer.net/1121449/sinking-ph-areas-slow-onset-disaster), [GMA News and Reuters, November 2019](https://www.gmanetwork.com/news/topstories/specialreports/717342/rising-seas-threaten-early-end-for-sinking-village-in-bulakan-bulacan/story/), [USGS, Pampanga River delta](https://www.usgs.gov/media/images/pampanga-river-delta).
+
+## A lake filled this valley after Pinatubo erupted in 1991
+
+<table>
+<tr><th width="50%">Mapanuepe Lake, 20 February 1984</th><th width="50%">Mapanuepe Lake, 15 October 2026</th></tr>
+<tr><td><img src="../app/public/scenes/mapanuepe/then.webp" alt="Mapanuepe Lake from space on 20 February 1984"></td><td><img src="../app/public/scenes/mapanuepe/now.webp" alt="Mapanuepe Lake from space on 15 October 2026"></td></tr>
+</table>
+
+The pictures show where the lake is. They do not show how deep the water is or what lies under it.
+
+The spy photo sits about 36 metres from a picture of 18 March 2002. About 87% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [European Space Agency, Mount Pinatubo](https://www.esa.int/ESA_Multimedia/Images/2014/07/Mount_Pinatubo_Philippines), [VERA Files, February 2019](https://verafiles.org/articles/eruption-lahar-and-resilience), [Philippine Star, September 2002](https://www.philstar.com/nation/2002/09/14/175903/no-reason-alarm-dam-145collapse146).
+
+## San Roque Dam turned a river valley into a lake
+
+<table>
+<tr><th width="50%">San Roque Dam, 20 February 1984</th><th width="50%">San Roque Dam, 15 October 2026</th></tr>
+<tr><td><img src="../app/public/scenes/sanroque/then.webp" alt="San Roque Dam from space on 20 February 1984"></td><td><img src="../app/public/scenes/sanroque/now.webp" alt="San Roque Dam from space on 15 October 2026"></td></tr>
+</table>
+
+A dam lake rises and falls through the year, so its size on another day would differ. The puffy white patches in the 1984 photo are clouds, and the smooth pale strips are river beds.
+
+The spy photo sits about 36 metres from a picture of 3 April 2002. About 96% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Water Power magazine, April 2002](https://www.waterpowermagazine.com/analysis/time-is-of-the-essence/), [Statement of local groups, August 2002](https://foejapan.org/aid/jbic02/sr/statement/20020809.html), [Philippine Star, May 2003](https://philstar.com/nation/2003/05/27/207726/gma-fvr-grace-srmp-inaugurals).
+
+## Nickel mines now cut into the hills of Santa Cruz
+
+<table>
+<tr><th width="50%">Santa Cruz, Zambales, 1 November 2001</th><th width="50%">Santa Cruz, Zambales, 15 December 2026</th></tr>
+<tr><td><img src="../app/public/scenes/santacruz/2001.webp" alt="Santa Cruz, Zambales from space on 1 November 2001"></td><td><img src="../app/public/scenes/santacruz/now.webp" alt="Santa Cruz, Zambales from space on 15 December 2026"></td></tr>
+</table>
+
+The pictures show stripped ground. They do not show whether mud from it reached a river. Brown slopes are in every colour picture, and only the large pale and orange patches are new. The 1983 photo has no colour, and some of its white patches are clouds.
+
+The spy photo sits about 20 metres from a picture of 1 November 2001. About 100% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [Supreme Court, G.R. No. 236269, March 2022](https://chanrobles.com/cralaw/2022marchdecisions.php?id=122), [InsiderPH, February 2026](https://insiderph.com/dmci-mining-hits-record-nickel-output-as-zambales-long-point-ramp-up), [Amnesty International, January 2025, page 40](https://www.amnesty.be/IMG/pdf/20250109_rapport_philippines_extraction-nickel.pdf).
+
+## A wide new river channel crosses the Pampanga delta
+
+<table>
+<tr><th width="50%">Pampanga delta, 21 February 1984</th><th width="50%">Pampanga delta, 6 January 2025</th></tr>
+<tr><td><img src="../app/public/scenes/macabebe/then.webp" alt="Pampanga delta from space on 21 February 1984"></td><td><img src="../app/public/scenes/macabebe/now.webp" alt="Pampanga delta from space on 6 January 2025"></td></tr>
+</table>
+
+The pictures do not show how deep the water is or where floods reach. Fields can look pale in one month and green in another, so a change of colour alone proves little.
+
+The spy photo sits about 28 metres from a picture of 3 April 2002. About 42% of the picture lies within 1.5 km of a spot that we measured.
+
+Sources: [JICA report on the Pampanga Delta project, 2005](https://www.jica.go.jp/english/our_work/evaluation/oda_loan/post/2005/pdf/2-14_full.pdf).
