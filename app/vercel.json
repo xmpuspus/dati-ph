@@ -12,7 +12,27 @@
     { "source": "/map/bamban-south-tarlac", "destination": "/map/bamban-tarlac", "permanent": true },
     { "source": "/map/san-juan-rizal", "destination": "/map/taytay-rizal", "permanent": true },
     { "source": "/embed/map/bamban-south-tarlac", "destination": "/embed/map/bamban-tarlac", "permanent": true },
-    { "source": "/embed/map/san-juan-rizal", "destination": "/embed/map/taytay-rizal", "permanent": true }
+    { "source": "/embed/map/san-juan-rizal", "destination": "/embed/map/taytay-rizal", "permanent": true },
+    { "source": "/map/basiawan-bay-davao-del-sur", "destination": "/map/basiawan-bay-davao-occidental", "permanent": true },
+    { "source": "/embed/map/basiawan-bay-davao-del-sur", "destination": "/embed/map/basiawan-bay-davao-occidental", "permanent": true },
+    { "source": "/map/batangas-batangas", "destination": "/map/batangas-city-batangas", "permanent": true },
+    { "source": "/embed/map/batangas-batangas", "destination": "/embed/map/batangas-city-batangas", "permanent": true },
+    { "source": "/map/bulacan-bulacan", "destination": "/map/bulakan-bulacan", "permanent": true },
+    { "source": "/embed/map/bulacan-bulacan", "destination": "/embed/map/bulakan-bulacan", "permanent": true },
+    { "source": "/map/dinaig-maguindanao-del-norte", "destination": "/map/datu-odin-sinsuat-maguindanao-del-norte", "permanent": true },
+    { "source": "/embed/map/dinaig-maguindanao-del-norte", "destination": "/embed/map/datu-odin-sinsuat-maguindanao-del-norte", "permanent": true },
+    { "source": "/map/dinalongan-aurora", "destination": "/map/dinalungan-aurora", "permanent": true },
+    { "source": "/embed/map/dinalongan-aurora", "destination": "/embed/map/dinalungan-aurora", "permanent": true },
+    { "source": "/map/espiritu-ilocos-norte", "destination": "/map/banna-ilocos-norte", "permanent": true },
+    { "source": "/embed/map/espiritu-ilocos-norte", "destination": "/embed/map/banna-ilocos-norte", "permanent": true },
+    { "source": "/map/licuan-abra", "destination": "/map/licuan-baay-abra", "permanent": true },
+    { "source": "/embed/map/licuan-abra", "destination": "/embed/map/licuan-baay-abra", "permanent": true },
+    { "source": "/map/luzon-nueva-ecija", "destination": "/map/8-km-north-west-of-carranglan-nueva-ecija", "permanent": true },
+    { "source": "/embed/map/luzon-nueva-ecija", "destination": "/embed/map/8-km-north-west-of-carranglan-nueva-ecija", "permanent": true },
+    { "source": "/map/potia-ifugao", "destination": "/map/alfonso-lista-ifugao", "permanent": true },
+    { "source": "/embed/map/potia-ifugao", "destination": "/embed/map/alfonso-lista-ifugao", "permanent": true },
+    { "source": "/map/potia-south-west-ifugao", "destination": "/map/alfonso-lista-south-west-ifugao", "permanent": true },
+    { "source": "/embed/map/potia-south-west-ifugao", "destination": "/embed/map/alfonso-lista-south-west-ifugao", "permanent": true }
   ],
   "headers": [
     {

@@ -188,7 +188,7 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"espiritu-ilocos-norte": {
+"banna-ilocos-norte": {
 "place": "espiritu-ilocos-norte",
 "lon": 120.65704,
 "lat": 17.97739,
@@ -674,7 +674,7 @@
 "now": "2026-04-01",
 "now_tone": 1
 },
-"dinalongan-aurora": {
+"dinalungan-aurora": {
 "place": "dinalongan-aurora",
 "lon": 121.94946,
 "lat": 16.15078,
@@ -719,7 +719,7 @@
 "now": "2026-12-10",
 "now_tone": 1
 },
-"licuan-abra": {
+"licuan-baay-abra": {
 "place": "licuan-abra",
 "lon": 120.906,
 "lat": 17.60903,
@@ -1079,7 +1079,7 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"luzon-nueva-ecija": {
+"8-km-north-west-of-carranglan-nueva-ecija": {
 "place": "luzon",
 "lon": 121.0,
 "lat": 16.00004,
@@ -1520,7 +1520,7 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"batangas-batangas": {
+"batangas-city-batangas": {
 "place": "batangas-batangas",
 "lon": 121.06163,
 "lat": 13.76789,
@@ -1583,7 +1583,7 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"potia-south-west-ifugao": {
+"alfonso-lista-south-west-ifugao": {
 "place": "potia-ifugao",
 "lon": 121.48298,
 "lat": 16.84998,

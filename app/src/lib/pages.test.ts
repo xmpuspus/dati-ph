@@ -191,6 +191,18 @@ describe("vercel.json", () => {
       ["/map/san-juan-rizal", "/map/taytay-rizal"],
       ["/embed/map/bamban-south-tarlac", "/embed/map/bamban-tarlac"],
       ["/embed/map/san-juan-rizal", "/embed/map/taytay-rizal"],
+      ...[
+        ["basiawan-bay-davao-del-sur", "basiawan-bay-davao-occidental"],
+        ["batangas-batangas", "batangas-city-batangas"],
+        ["bulacan-bulacan", "bulakan-bulacan"],
+        ["dinaig-maguindanao-del-norte", "datu-odin-sinsuat-maguindanao-del-norte"],
+        ["dinalongan-aurora", "dinalungan-aurora"],
+        ["espiritu-ilocos-norte", "banna-ilocos-norte"],
+        ["licuan-abra", "licuan-baay-abra"],
+        ["luzon-nueva-ecija", "8-km-north-west-of-carranglan-nueva-ecija"],
+        ["potia-ifugao", "alfonso-lista-ifugao"],
+        ["potia-south-west-ifugao", "alfonso-lista-south-west-ifugao"],
+      ].flatMap(([from, to]) => ["/map", "/embed/map"].map((page) => [`${page}/${from}`, `${page}/${to}`])),
     ];
     expect(file.redirects).toEqual(moved.map(([source, destination]) => ({ source, destination, permanent: true })));
     const ids = read<Entry[]>("public/atlas/index.json").map((e) => e.id);

@@ -9,6 +9,7 @@ import {
   frameRoom,
   homeView,
   lookOf,
+  openAt,
   partsOf,
   placeLabel,
   placeSide,
@@ -25,6 +26,27 @@ import {
 
 const image = { w: 1840, h: 1380 };
 const stories = JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) as Story[];
+
+/** How wide each letter of the handwriting is, in hundredths of the text size. Measured in Chromium. */
+const LETTERS: Record<string, number> = Object.fromEntries(
+  Object.entries({
+    ...{ 13: ",", 14: "1", 15: "Il", 17: "i", 29: "f", 31: "9", 32: "68O", 33: "0oy", 34: "u", 35: "7cr", 36: "H" },
+    ...{ 38: "bhv", 39: "3akq", 40: "4 dns", 41: "EUgp", 42: "5CF", 43: "Net", 44: "LT", 47: "2", 49: "G" },
+    ...{ 50: "ABWw", 51: "DP", 54: "S", 57: "Mm", 75: "R" },
+  }).flatMap(([wide, letters]) => [...letters].map((c) => [c, Number(wide)])),
+);
+/** The size of a label with its padding, after its line breaks. */
+const sizeIn = (look: Look) => (label: string) => {
+  const font = (look.small ? 19 : 24) * look.big;
+  const [space, room] = [0.4 * font, look.most - 16];
+  let [lines, at] = [1, 0];
+  for (const word of label.split(" ")) {
+    const wide = ([...word].reduce((sum, c) => sum + LETTERS[c]!, 0) * font) / 100;
+    if (at && at + space + wide > room) [lines, at] = [lines + 1, wide];
+    else at += (at ? space : 0) + wide;
+  }
+  return { w: lines > 1 ? look.most : Math.round(at) + 16, h: lines * (look.small ? 20 : 25) + 3 };
+};
 
 describe("where the line comes to rest", () => {
   const stages = [
@@ -63,11 +85,6 @@ describe("where the line comes to rest", () => {
   });
 
   const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
-  /** About the size of a label in its handwriting. */
-  const sizeIn = (look: Look) => (label: string) => {
-    const wide = label.length * (look.small ? 7.5 : 9.5) + 16;
-    return { w: Math.min(wide, look.most), h: Math.ceil(wide / look.most) * (look.small ? 20 : 25) + 3 };
-  };
   const setting = (marks: Mark[], stage: Size, view: View): Setting<Mark> => {
     const look = lookOf(stage);
     const parts = { buttons: true, canFill: true, whole: false, strip: true };
@@ -133,8 +150,6 @@ describe("where the line comes to rest", () => {
       "davao 2000, 844 by 226",
       "kabacan 2003, 320 by 333",
       "kabacan 2003, 393 by 343",
-      "kabacan 2003, 844 by 226",
-      "navotas 1990, 844 by 226",
       "pinatubo 1992, 844 by 226",
       "sanroque 2002, 844 by 226",
       "tagoloan 1982, 320 by 333",
@@ -268,6 +283,7 @@ describe("the layout of the viewer", () => {
 describe("a story with its own resting point", () => {
   const image = { w: 1840, h: 1380 };
   const resting = stories.filter((s) => s.rest);
+  const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
 
   it("covers the ten stories whose old place was out of sight", () => {
     expect(resting.map((s) => s.id).sort()).toEqual(
@@ -284,6 +300,54 @@ describe("a story with its own resting point", () => {
         const at = restSplit(s.marks, homeView(s.marks, stage, image, s.rest), stage, image, 0, s.rest);
         // Close to the edge of its picture, a small phone can miss the middle by a little.
         expect(Math.abs(at - 0.5), `${s.id} at ${stage.w}`).toBeLessThan(0.03);
+      }
+  });
+
+  /** The first view of a story in a window, with and without the button for full screen. */
+  const first = (s: Story, stage: Size, canFill: boolean) => {
+    const place = places.find((p) => p.id === s.id)!;
+    const look = lookOf(stage);
+    const notes = shownMarks(place, s, readPair("", place, s));
+    const parts = { buttons: true, canFill, whole: false, strip: true };
+    const set = { ...parts, notes, stage, look, image, sizeOf: sizeIn(look), view: { x: 0, y: 0, zoom: 1 } };
+    const usual = homeView(notes, stage, image, s.rest);
+    const at = openAt(set, s.rest!);
+    const shows = (side: "then" | "now") => placeSide(side, at.split, { ...set, view: at.view }).filter((l) => l.text).length;
+    return { ...at, shows, usual, line: restSplit(notes, usual, stage, image, 0, s.rest) };
+  };
+  /** The photo takes 52% of the height of a phone window, and at least 200 px. See index.css. */
+  const photo = (w: number, h: number) => ({ w, h: Math.max(200, Math.min(0.52 * h, 560)) });
+
+  it.each([
+    [393, 659],
+    [360, 640],
+    [375, 553],
+    [412, 732],
+    [390, 844],
+  ])("shows an old label in all ten stories in a phone window of %i by %i", (w, h) => {
+    for (const canFill of [true, false])
+      for (const s of resting) {
+        const { shows, split } = first(s, photo(w, h), canFill);
+        expect(shows("then"), `${s.id}, full screen ${canFill}`).toBeGreaterThan(0);
+        // Both photos stay in sight.
+        expect(split, s.id).toBeGreaterThan(0.3);
+        expect(split, s.id).toBeLessThanOrEqual(0.7);
+      }
+  });
+
+  it("shows an old label in all ten stories in every height of a phone window", () => {
+    const hidden: string[] = [];
+    for (const w of [360, 375, 393, 412, 430])
+      for (let h = 553; h < 960; h += 7)
+        for (const s of resting) if (!first(s, photo(w, h), true).shows("then")) hidden.push(`${s.id} at ${w} by ${h}`);
+    expect(hidden).toEqual([]);
+  });
+
+  it("moves the photo and the line only where the old label would hide", () => {
+    for (const stage of [photo(390, 844), photo(834, 1194), { w: 1048, h: 645 }, { w: 1528, h: 825 }])
+      for (const s of resting) {
+        const { view, split, usual, line } = first(s, stage, true);
+        expect({ view, split }, `${s.id} at ${stage.w}`).toEqual({ view: usual, split: line });
       }
   });
 

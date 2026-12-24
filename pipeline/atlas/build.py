@@ -148,7 +148,8 @@ def candidates():
     small = {}
     for frame, row in FRAMES.items():
         small[frame] = thumbs.thumb((frame, row))[1]
-    points = [(n, p, lat, lon) for n, p, _, lat, lon in common.places()]
+    # The middle of a town's area can be a forest, so an "area" is only for the search on the site.
+    points = [(n, p, lat, lon) for n, p, kind, lat, lon in common.places() if kind != "area"]
     for line in (common.ROOT / "pipeline" / "game" / "spots.txt").read_text().split():
         name, lon, lat = line.split("|")
         points.append((name.replace("_", " "), "spot", float(lat), float(lon)))

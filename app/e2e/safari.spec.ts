@@ -29,6 +29,17 @@ test("a story opens, and the line follows a drag", async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
+test("a story shows the old place at rest under the toolbar of an iPhone", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // These five hid their old label at 393 by 659.
+  for (const id of ["cebu", "tacloban", "gensan", "pulangi", "kawit"]) {
+    await page.goto(`/${id}`);
+    await expect(slider(page)).toBeVisible();
+    await expect(page.locator(".mark.then.on em").first(), id).toBeVisible();
+  }
+});
+
 test("the opening move ends with both pictures in sight", async ({ page }) => {
   await page.goto("/manila");
   await expect.poll(() => value(page), { timeout: 12_000 }).toBeLessThan(80);

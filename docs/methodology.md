@@ -144,7 +144,7 @@ Each of these photos lies more than 10 km from every other photo of the game. Th
 
 ## Map places
 
-`pipeline/atlas/` tries every town and landmark that a strip of film covers. The names come from GeoNames. A place joins the map only if all of these are true:
+`pipeline/atlas/` tries every town and landmark that a strip of film covers. The names come from GeoNames, in `data/places.json`. A place joins the map only if all of these are true:
 
 - It passes the check of the game photos.
 - The cloud measure is 0.17 or less. On the game photos, that matched about a quarter of the picture under cloud.
@@ -156,6 +156,8 @@ Each of these photos lies more than 10 km from every other photo of the game. Th
 Large changes on the ground can hide the last match. A checker looks at those pairs, and at each new pair for haze and cloud. `data/atlas/skip.json` lists the places that the checker took out. `data/atlas/seen.json` holds the checker's notes on unclear pairs. A note counts only for the photo, the position and the recent picture that the checker saw. Its value `now` marks that picture. To get the value, run `shasum -a 256` on the recent picture and take the first 16 characters.
 
 If a town fails on one strip, a later run tries up to two more strips. It also starts again from the corrected position of a neighbour. `data/atlas/refusals.json` lists the places that did not pass, with the reason. If the picture of another place shows the town, the search opens that picture. A picture shows a town only if the town's centre lies in it, at least 500 m from the edge.
+
+`data/places.json` has every town and city of the country with its name of today. The kind `area` marks a town whose centre GeoNames does not have. Its position is the middle of its land, so only the search uses it. `old_names` holds names that a town had before, and other spellings. A visitor who types Espiritu finds Banna. After you change this file, run `app/scripts/build-towns.mjs`.
 
 The game photos are on the map too, with the same province as in the game. `build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
 

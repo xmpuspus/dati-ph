@@ -19,6 +19,7 @@ import {
   homeView,
   lookOf,
   MAX_ZOOM,
+  openAt,
   partsOf,
   placeSide,
   restSplit,
@@ -53,6 +54,7 @@ type Props = {
 const NO_MARKS: Mark[] = [];
 const HOLD_MS = 1300;
 const MOVE_MS = 1900;
+const FONT_MS = 1000;
 const NUDGE = { wait: 1000, time: 1600, by: 0.18 };
 const PAN = 70;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -217,8 +219,6 @@ export function Viewer(props: Props) {
   viewNow.current = view;
   const splitNow = useRef(split);
   splitNow.current = split;
-  const notes = useRef(marks);
-  notes.current = marks;
   const look = lookOf(stage, whole);
   const { small, big, ring } = look;
   const buttons = !plain;
@@ -231,9 +231,25 @@ export function Viewer(props: Props) {
     return { ...frame, notes: plain ? NO_MARKS : marks, view, image, sizeOf };
   };
 
-  const homeNow = () => homeView(notes.current, stage, image, rest);
-  /** Where the line comes to rest. A frame on another site keeps room for its dates. */
-  const restAt = (v: View) => restSplit(notes.current, v, stage, image, plain ? frameRoom(stage) : 0, rest);
+  const readSizes = (): Record<string, Size> => {
+    const found = [...box.current!.querySelectorAll<HTMLElement>(".mark em")];
+    return Object.fromEntries(found.map((e) => [e.textContent!, { w: e.offsetWidth, h: e.offsetHeight }]));
+  };
+
+  /** Where the line comes to rest over a view. A frame on another site keeps room for its dates. */
+  const restAt = (v: View) => restSplit(marks, v, stage, image, plain ? frameRoom(stage) : 0, rest);
+  /** Where the photo and the line stand when a place opens. */
+  const opening = () => {
+    if (rest !== undefined && !plain) {
+      const texts = readSizes();
+      return openAt(setting((label) => texts[label]), rest);
+    }
+    const home = homeView(marks, stage, image, rest);
+    return { view: home, split: restAt(home) };
+  };
+  /** The labels have their real size only when their font is here. */
+  const [font, setFont] = useState(false);
+  useEffect(() => void document.fonts.ready.then(() => setFont(true)), []);
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -267,15 +283,19 @@ export function Viewer(props: Props) {
   useEffect(() => {
     if (!stage.w) return;
     if (opened.current !== introKey || steered.current === introKey) return setView((v) => clampPan(v, stage, image));
-    const home = homeNow();
-    setView(home);
-    if (slid.current !== introKey) setSplit(restAt(home));
+    const start = opening();
+    setView(start.view);
+    if (slid.current !== introKey) setSplit(start.split);
   }, [stage, image]);
 
-  const readSizes = (): Record<string, Size> => {
-    const found = [...box.current!.querySelectorAll<HTMLElement>(".mark em")];
-    return Object.fromEntries(found.map((e) => [e.textContent!, { w: e.offsetWidth, h: e.offsetHeight }]));
-  };
+  // The labels get their real size with the font. A visitor who moved the photo or the line keeps the view.
+  useEffect(() => {
+    const moved = steered.current === introKey || slid.current === introKey;
+    if (!font || !stage.w || opened.current !== introKey || moved) return;
+    const start = opening();
+    setView(start.view);
+    setSplit(start.split);
+  }, [font]);
 
   // Measure each label's text once it has its font, so that the text can go where it fits.
   const names = marks.map((m) => m.label).join("|");
@@ -308,22 +328,34 @@ export function Viewer(props: Props) {
     done.catch(() => {});
   };
 
+  // The end of the opening move depends on the labels, so the move waits for their font, but only for a second.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!bothReady || font) return;
+    const timer = setTimeout(() => setWaited(true), FONT_MS);
+    return () => clearTimeout(timer);
+  }, [bothReady, font]);
+  const go = bothReady && (font || waited);
+
   // The opening move: the past fills the screen, then the present slides in and stops beside its labels.
   useEffect(() => {
     // Another year loads a new picture. The move must not play again and take the line away from the visitor.
     if (!stage.w || opened.current === introKey) return;
     // A visitor who already zoomed or moved the photo keeps that view.
-    const home = steered.current === introKey ? viewNow.current : homeNow();
-    const end = restAt(home);
+    const own = steered.current === introKey;
+    const { view: home, split: end } = own ? { view: viewNow.current, split: restAt(viewNow.current) } : opening();
     const finish = () => {
       opened.current = introKey;
-      setSplit(end);
+      // The font can come during the move, and then the labels have another size than at the start.
+      const last = font || steered.current === introKey ? null : opening();
+      if (last) setView(last.view);
+      setSplit(last ? last.split : end);
       setRested(introKey);
     };
     setView(home);
     if (!introKey || still()) return finish();
     setSplit(1);
-    if (!bothReady) return;
+    if (!go) return;
     let moving = false;
     const pace = brisk ? 0.45 : 1;
     const t0 = performance.now() + HOLD_MS * pace;
@@ -339,7 +371,8 @@ export function Viewer(props: Props) {
       cancelAnimationFrame(intro.current);
       if (moving && opened.current !== introKey) finish();
     };
-  }, [introKey, bothReady, stage, image]);
+    // Not `font`: a font that comes during the move must not start it again or cut it short.
+  }, [introKey, go, stage, image]);
 
   // The nudge runs once for each visit of the page. A touch or a key ends it at once, also before it starts.
   const nudged = useRef(false);
@@ -379,12 +412,20 @@ export function Viewer(props: Props) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-    halt.current = stop;
-    // A new window size gives the line a new resting place.
-    addEventListener("resize", stop);
+    // When the visitor stops the move, the line stays. When something else does, the line goes back to its place.
+    halt.current = () => {
+      stop();
+      start = 0;
+    };
+    const back = () => {
+      stop();
+      if (start && slid.current !== introKey) setSplit(from);
+    };
+    // A new window size gives the line a new resting place, but the toolbar of a phone only sends the event.
+    addEventListener("resize", back);
     return () => {
       stop();
-      removeEventListener("resize", stop);
+      removeEventListener("resize", back);
     };
   }, [ready]);
 

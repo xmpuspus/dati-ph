@@ -72,13 +72,79 @@ test.describe("where the line rests", () => {
     await expect(hint).toHaveCount(0);
   });
 
-  test("Tagoloan shows the label of its old fields on a small iPhone too", async ({ page, isMobile }) => {
+  test("ten stories open with the old place in sight on an iPhone with its toolbar", async ({ page, isMobile }) => {
     test.skip(!isMobile, "needs a phone");
+    test.setTimeout(60_000);
     await page.setViewportSize({ width: 393, height: 659 });
     await calm(page);
-    await page.goto("/tagoloan");
-    await ready(page);
-    await expect(page.locator(".mark.then.on em")).toHaveText("Fields in 2002");
+    for (const s of RESTING) {
+      await page.goto(`/${s.id}`);
+      await ready(page);
+      await expect(page.locator(".mark.then.on em").first(), s.id).toBeVisible();
+      expect(await value(page), s.id).toBeLessThanOrEqual(70);
+    }
+  });
+
+  test("the opening move ends where an old label shows on an iPhone with its toolbar", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "needs a phone");
+    await page.setViewportSize({ width: 393, height: 659 });
+    await page.goto("/cebu");
+    await expect(page.locator(".mark.then.on em", { hasText: "City beside the channel" })).toBeVisible({ timeout: 9000 });
+    await expect.poll(() => value(page), { timeout: 6000 }).toBeLessThan(60);
+    await expect(page.locator(".mark.then.on em", { hasText: "City beside the channel" })).toBeVisible();
+  });
+
+  // The first font comes while the line waits, and the second one long after it moved.
+  for (const late of [1500, 3500])
+    test(`the opening move plays once and without a jump when the font comes ${late} ms late`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, "one screen size is enough");
+      await page.setViewportSize({ width: 393, height: 659 });
+      await page.route(/covered-by-your-grace.*\.woff2/, async (r) => {
+        await new Promise((done) => setTimeout(done, late));
+        await r.continue();
+      });
+      await page.addInitScript(() => {
+        const w = window as unknown as { steps: number[] };
+        w.steps = [];
+        const read = () => {
+          const line = document.querySelector<HTMLElement>(".line");
+          if (line && !line.hidden) w.steps.push(parseFloat(line.style.left));
+          requestAnimationFrame(read);
+        };
+        requestAnimationFrame(read);
+      });
+      await page.goto("/cebu");
+      await expect.poll(() => value(page), { timeout: 12_000 }).toBeLessThan(55);
+      await page.waitForTimeout(late);
+      const steps = await page.evaluate(() => (window as unknown as { steps: number[] }).steps);
+      const moves = steps.slice(1).map((at, i) => steps[i]! - at);
+      // A busy machine drops frames, and then one step is larger. A jump to the end has 40 points or more.
+      expect(Math.max(...moves)).toBeLessThan(25);
+      expect(Math.min(...moves)).toBeGreaterThan(-5);
+      await expect(page.locator(".mark.then.on em")).toHaveText("City beside the channel");
+    });
+
+  test("a late font does not move the photo after a visitor moved the line", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "needs a phone");
+    await page.setViewportSize({ width: 393, height: 659 });
+    let send = () => {};
+    const asked = new Promise<void>((done) => (send = done));
+    await page.route(/covered-by-your-grace.*\.woff2/, async (r) => {
+      await asked;
+      await r.continue();
+    });
+    await calm(page);
+    await page.goto("/pinatubo", { waitUntil: "domcontentloaded" });
+    await expect(line(page)).toBeVisible();
+    await page.getByRole("radiogroup", { name: "Choose the later picture" }).getByRole("radio", { name: /1989/ }).click();
+    await line(page).focus();
+    await page.keyboard.press("ArrowLeft");
+    const photo = () => shots(page).first().boundingBox();
+    const before = await photo();
+    send();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    expect(await photo()).toEqual(before);
   });
 
   for (const [id, label] of [
@@ -152,6 +218,18 @@ test.describe("where the line rests", () => {
       await page.waitForTimeout(200);
       expect(await value(page)).toBe(rest);
     }
+  });
+
+  test("a window that changes during the second move does not leave the line away from its place", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".drag")).toBeVisible({ timeout: 9000 });
+    const rest = await value(page);
+    await expect.poll(() => value(page), { timeout: 4000, intervals: [30] }).toBeGreaterThan(rest + 5);
+    // The toolbar of a phone browser does this when it goes away. The photo keeps its size.
+    await page.evaluate(() => dispatchEvent(new Event("resize")));
+    await expect.poll(() => value(page), { timeout: 1000 }).toBe(rest);
+    await page.waitForTimeout(600);
+    expect(await value(page)).toBe(rest);
   });
 
   for (const sign of ["a key", "a touch"])

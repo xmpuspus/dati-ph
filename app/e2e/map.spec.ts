@@ -45,6 +45,47 @@ for (const [typed, found] of [
     await expect(page.locator(".finder [aria-live]")).toContainText(/\d+ results?/);
   });
 
+test("an old name finds the town, and says which name the map uses", async ({ page }) => {
+  await page.goto("/map");
+  const heard = page.locator(".finder [aria-live]");
+  await page.getByRole("searchbox").fill("Espiritu");
+  await expect(page.locator(list)).toContainText("Espiritu is also called Banna.");
+  await expect(heard).toHaveText("Espiritu is also called Banna. 1 result");
+  await page.getByRole("searchbox").fill("Maganoy");
+  await expect(page.locator(list)).toContainText("Maganoy, also called Shariff Aguak, is not on the map.");
+  await page.getByRole("searchbox").fill("Espiritu");
+  await expect(heard).toContainText("1 result");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/map\/banna-ilocos-norte$/);
+  await expect(page.locator(".caption h2")).toHaveText("Banna, Ilocos Norte");
+});
+
+test("a town without a page of its own gets the picture that shows it", async ({ page }) => {
+  await page.goto("/map");
+  await page.getByRole("searchbox").fill("Gen. Mariano Alvarez");
+  await expect(page.locator(list)).toContainText("General Mariano Alvarez is in this picture:");
+  await expect(page.locator(`${list} li`)).toHaveText([/^Dasmariñas and Imus a story, \d+ km west$/]);
+  await expect(page.locator(".finder [aria-live]")).toHaveText("General Mariano Alvarez is in this picture: Dasmariñas and Imus");
+});
+
+test("an old name finds the story that shows the town", async ({ page }) => {
+  await page.goto("/map");
+  await page.getByRole("searchbox").fill("Opon");
+  await expect(page.locator(list)).toContainText("Opon is also called Lapu-Lapu City.");
+  await expect(page.locator(`${list} li`)).toHaveText(["Cebu and Mactan a story that shows Lapu-Lapu"]);
+  await expect(page.locator(list)).toContainText("this story starts with a Landsat picture from 1973");
+  await page.getByRole("searchbox").fill("Opon, Cebu");
+  await expect(page.locator(`${list} li`)).toHaveText(["Cebu and Mactan a story that shows Lapu-Lapu"]);
+});
+
+test("a story says that it shows the town of the search", async ({ page }) => {
+  await page.goto("/map");
+  await page.getByRole("searchbox").fill("Caloocan");
+  await expect(page.locator(`${list} li`)).toHaveText(["Navotas and Valenzuela a story that shows Caloocan"]);
+  await page.getByRole("searchbox").fill("Navotas");
+  await expect(page.locator(`${list} li`).first()).toHaveText("Navotas and Valenzuela a story with labels on the pictures");
+});
+
 test("a town of Bohol that is not on the list of names still gets the reason", async ({ page }) => {
   await page.goto("/map");
   await page.getByRole("searchbox").fill("Jagna");

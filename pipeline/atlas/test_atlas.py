@@ -82,6 +82,21 @@ def test_the_table_holds_each_town_of_a_province_once():
     assert ("San Juan", "Metro Manila") in towns
 
 
+def test_the_map_uses_the_names_of_today():
+    table = json.loads((common.ROOT / "data" / "places.json").read_text())
+    old = {(was, province) for was, _, province in table["old_names"]}
+    used = {(t["name"].split(",")[0], t["province"]) for e in INDEX for t in (e, *e["also"])}
+    # Bulacan is a town and its province, and the town now writes its name as Bulakan.
+    assert sorted(used & old) == []
+
+
+def test_the_map_does_not_use_a_position_that_is_not_a_centre():
+    centre = (500_000, 1_500_000)
+    wide = spot("Wide", "area", 100, 0)
+    assert common.also([wide], centre, "Mid") == []
+    assert common.label([wide, spot("Mid", "town", 3000, 0)], centre)[0] == "Mid"
+
+
 def test_a_place_with_the_name_of_a_town_shows_the_centre_of_that_town():
     towns = {(r[0], r[1]): at for r, at in common.placed(common.places()) if r[2] == "town"}
     for e in INDEX:
@@ -128,6 +143,8 @@ def test_a_name_never_points_to_a_town_far_outside_the_picture():
     centre = (500_000, 1_500_000)
     far = spot("Narra", "town", 30_000, 33_000)
     assert common.label([far], centre) == ("45 km south-west of Narra", "Prov")
+    # 8 km must not become 10 km, because the page gives every other distance in whole kilometres.
+    assert common.label([spot("Narra", "town", 7_000, 4_000)], centre)[0] == "8 km south-west of Narra"
     assert common.label([far, spot("Cove", "landmark", 1000, 0)], centre)[0] == "Cove"
     assert common.label([far, spot("Near", "town", 5000, 0)], centre)[0] == "Near"
 

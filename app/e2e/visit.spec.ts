@@ -131,7 +131,7 @@ test.describe("weak connections", () => {
 
   test("something of the place shows while the pictures are on their way", async ({ page }) => {
     await page.route(/\/scenes\/pinatubo\/(?!thumb).*\.webp/, () => {});
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect
       .poll(() =>
         page
@@ -168,7 +168,7 @@ test.describe("weak connections", () => {
       await wait;
       await r.continue();
     });
-    await page.goto("/saan-ito");
+    await page.goto("/saan-ito", { waitUntil: "domcontentloaded" });
     await page.locator(".guessmap svg").focus();
     await page.keyboard.press("ArrowRight");
     const go = page.locator(".acts .go");

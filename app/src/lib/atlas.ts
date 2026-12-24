@@ -24,6 +24,8 @@ const fold = (s: string) =>
   s
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
+    // Few people type the mark in "Brooke's Point".
+    .replace(/['\u2019]/g, "")
     .toLowerCase()
     .trim();
 
@@ -40,6 +42,11 @@ const spell = (query: string) =>
     .replace(/\bqc\b/g, "quezon city")
     .replace(/\bsta\b\.?/g, "santa ")
     .replace(/\bsto\b\.?/g, "santo ")
+    // "Gen. Mariano Alvarez" and "Pres. Roxas". Someone who types "Pres" and stops can want Presentacion.
+    .replace(/\bgen\b\.?(?=\s*\S)/g, "general ")
+    .replace(/\bpres\b\.?(?=\s*\S)/g, "president ")
+    .replace(/\bsen\b\.?(?=\s*\S)/g, "senator ")
+    .replace(/\b(science|island garden) city of\b/g, " ")
     .replace(/\blapulapu\b/g, "lapu-lapu");
 
 /** `city` is set when the visitor typed "City". `whole` is set when the name is complete, so that a part of a word does not fit. */
@@ -99,6 +106,8 @@ function findExact(entries: Entry[], query: string): Hit[] {
   const ask = readName(query);
   const { words, city, whole } = ask;
   if (!words.length) return [];
+  const island = entries.filter((e) => fold(e.group) === words.join(" "));
+  if (island.length) return island.sort((a, b) => a.name.localeCompare(b.name)).map((entry) => ({ entry }));
   // Only the start of a word fits, so that "Anda" does not list Candaba.
   const has = (text: string, word: string) =>
     split(read(text, ask)).some((h) => (whole ? h === word : h.startsWith(word)));
@@ -141,10 +150,22 @@ function fits(text: string, { words, whole }: Pick<Ask, "words" | "whole">): boo
 export const findStories = <T extends { id: string; name: string }>(places: T[], query: string, onMap = false): T[] =>
   loosen(query, (words) => findNamed(places, words), onMap);
 
+/** The town that a visitor asked for, when a story shows it and has another name. */
+export const storyTown = (place: { id: string; name: string }, query: string): string | undefined =>
+  loosen(query, (words) => {
+    const ask = readName(words);
+    if (fits(read(place.name, ask), ask)) return [undefined];
+    return (STORY_TOWNS[place.id] ?? []).filter(asksFor(ask)).map((t) => t.name);
+  })[0];
+
 function findNamed<T extends { id: string; name: string }>(places: T[], query: string): T[] {
   const ask = readName(query);
+  return places.filter((p) => fits(read(p.name, ask), ask) || STORY_TOWNS[p.id]?.some(asksFor(ask)));
+}
+
+function asksFor(ask: Ask): (town: Town) => boolean {
   const { words, city } = ask;
-  const asked = (town: Town) => {
+  return (town) => {
     const name = read(town.name, ask);
     const inName = (w: string) => fits(name, { ...ask, words: [w] });
     const inProvince = (w: string) => fits(town.province, { ...ask, words: [w] });
@@ -157,7 +178,6 @@ function findNamed<T extends { id: string; name: string }>(places: T[], query: s
       !(city && isNamesake(town) && !words.some(inProvince))
     );
   };
-  return places.filter((p) => fits(read(p.name, ask), ask) || STORY_TOWNS[p.id]?.some(asked));
 }
 
 /** Finds stories by their title. A title is a sentence, so "city" is one of its words. */
@@ -211,32 +231,52 @@ export function nearby(from: Entry, entries: Entry[], count: number) {
     .slice(0, count);
 }
 
-/** Name, province, latitude and longitude of a town, as public/atlas/towns.json holds them. */
-export type TownRow = [string, string, number, number];
+/** Name, province, latitude and longitude of a town, as public/atlas/towns.json holds them, and its other names. */
+export type TownRow = [string, string, number, number, string[]?];
 
-/** Cities that towns.json does not have, with their positions from English Wikipedia on 24 December 2026. */
-const MORE_CITIES: TownRow[] = [
-  ["Cabadbaran", "Agusan del Norte", 9.12, 125.53],
-  ["El Salvador", "Misamis Oriental", 8.57, 124.52],
-  ["Palayan", "Nueva Ecija", 15.542, 121.084],
-  ["San Carlos", "Negros Occidental", 10.493, 123.409],
-  ["San Carlos", "Pangasinan", 15.928, 120.349],
-  ["San Jose", "Nueva Ecija", 15.804, 120.999],
-  ["Tagum", "Davao del Norte", 7.448, 125.808],
-  ["Tangub", "Misamis Occidental", 8.067, 123.75],
-  ["Trece Martires", "Cavite", 14.28, 120.87],
-  ["Valencia", "Bukidnon", 7.904, 125.093],
-];
-const SPELLED: Record<string, string> = { legazpi: "legaspi", baliwag: "baliuag" };
+/** Tells whether a query is the whole name of a town, with or without its province. */
+function isWhole(query: string): (name: string, province: string) => boolean {
+  const asked = split(readName(query).words.join(" "));
+  return (name, province) => {
+    const own = split(bare(name));
+    const all = [...own, ...split(province)];
+    return asked.length > 0 && own.every((w) => asked.includes(w)) && asked.every((w) => all.includes(w));
+  };
+}
+
+export type Renamed = Town & { was: string };
+
+/** The name of today, when a query is the old name of one town and no town has that name now. */
+export function otherName(query: string, towns: TownRow[]): Renamed | null {
+  const found = loosen(query, (text): (Renamed | null)[] => {
+    const same = isWhole(text);
+    if (towns.some(([name, province]) => same(name, province))) return [null];
+    return towns.flatMap(([name, province, , , old = []]) =>
+      old.filter((was) => same(was, province)).map((was) => ({ was, name, province })),
+    );
+  });
+  return found.length === 1 ? found[0]! : null;
+}
 
 export type Picture = Spot & { name: string; km: number; way: string } & ({ entry: Entry } | { story: string });
-export type FarTown = { name: string; province: string; near: Picture[] };
+/** A town without a page of its own. `shown` is set when the pictures in `near` show it. */
+export type FarTown = { name: string; province: string; near: Picture[]; shown: boolean };
 
 type Corners = { id: string; name: string; corners: [number, number][] };
 
+/** The picture of a place is 12 by 9 km. A town less than 500 m from its edge does not count, as in pipeline/atlas. */
+const inPicture = (at: Spot, e: Entry) =>
+  distanceKm({ lon: at.lon, lat: e.lat }, e) < 5.5 && distanceKm({ lon: e.lon, lat: at.lat }, e) < 4;
+
+const inCorners = ({ lon, lat }: Spot, corners: [number, number][]) =>
+  corners.reduce((odd, [x1, y1], i) => {
+    const [x2, y2] = corners.at(i - 1)!;
+    return y1 > lat !== y2 > lat && lon < ((x2 - x1) * (lat - y1)) / (y2 - y1) + x1 ? !odd : odd;
+  }, false);
+
 /**
- * For a town that no picture shows: the three pictures nearest to it, places and stories.
- * "visayas" says that each town of this name is where the old photos are blank.
+ * For a town without a page of its own: the pictures that show it, or else the three pictures nearest to it.
+ * Both can be places and stories. "visayas" says that each town of this name is where the old photos are blank.
  */
 export function nearestPictures(
   query: string,
@@ -244,15 +284,10 @@ export function nearestPictures(
   entries: Entry[],
   places: Corners[],
 ): FarTown[] | "visayas" | null {
-  const rows = [...towns, ...MORE_CITIES];
-  const named = loosen(query, (text) => {
-    const asked = split(readName(text).words.join(" ")).map((w) => (Object.hasOwn(SPELLED, w) ? SPELLED[w]! : w));
-    if (!asked.length) return [];
-    return rows.filter(([name, province]) => {
-      const own = split(bare(name));
-      const all = [...own, ...split(province)];
-      return own.every((w) => asked.includes(w)) && asked.every((w) => all.includes(w));
-    });
+  const now = otherName(query, towns);
+  const named = loosen(now ? `${now.name}, ${now.province}` : query, (text) => {
+    const same = isWhole(text);
+    return towns.filter(([name, province]) => same(name, province));
   });
   // A city comes before the smaller towns that share its name.
   const cities = named.filter(([name, province]) => CITY_PLACES.has(townKey({ name, province })));
@@ -271,14 +306,24 @@ export function nearestPictures(
   ];
   // One block for each name and province, also when the source has two rows of a town.
   const once = new Map(seen.map((row) => [townKey({ name: row[0], province: row[1] }), row]));
-  return [...once.values()].slice(0, 3).map(([name, province, lat, lon]) => ({
-    name: bare(name),
-    province,
-    near: pictures
-      .map((p) => ({ ...p, km: distanceKm({ lon, lat }, p), way: bearing({ lon, lat }, p) }))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, 3),
-  }));
+  // "Isabela is not on the map" would be wrong, because the map shows many towns of that province.
+  const needsCity = (name: string, province: string) =>
+    CITY_PLACES.has(townKey({ name, province })) && towns.some((t) => fold(t[1]) === fold(bare(name)));
+  const covers = (p: (typeof pictures)[number], at: Spot) =>
+    "entry" in p ? inPicture(at, p.entry) : inCorners(at, places.find((s) => s.id === p.story)!.corners);
+  return [...once.values()].slice(0, 3).map(([name, province, lat, lon]) => {
+    const at = { lon, lat };
+    const showing = pictures.filter((p) => covers(p, at));
+    return {
+      name: needsCity(name, province) ? `${bare(name)} City` : bare(name),
+      province,
+      shown: showing.length > 0,
+      near: (showing.length ? showing : pictures)
+        .map((p) => ({ ...p, km: distanceKm(at, p), way: bearing(at, p) }))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 3),
+    };
+  });
 }
 
 /** The other towns that a picture shows, for a sentence such as "Antipolo, Cainta and Taytay". */

@@ -9,6 +9,8 @@ import {
   LONGEST_QUERY,
   nearby,
   nearestPictures,
+  otherName,
+  storyTown,
   type Entry,
   type FarTown,
   type Picture,
@@ -77,11 +79,22 @@ export function Atlas(props: Props) {
     </a>
   );
 
-  const found = find(all, query);
-  const named = findStories(places, query, found.length > 0);
+  const direct = find(all, query);
+  const named = findStories(places, query, direct.length > 0);
   // The words of the titles are common ones, so they count only when no name fits.
-  const titles = named.length + found.length ? [] : findTitles(stories, query);
-  const told = titles.length ? places.filter((p) => titles.some((s) => s.id === p.id)) : named;
+  const titles = named.length + direct.length ? [] : findTitles(stories, query);
+  const first = titles.length ? places.filter((p) => titles.some((s) => s.id === p.id)) : named;
+  const visayas = inVisayas(query);
+  // Nobody can say that a story is not here before the stories are here.
+  const missed = !!asked && !(first.length + direct.length) && !waiting && !noStories;
+  const towns = useFile<TownRow[]>("/atlas/towns.json", missed, "");
+  const now = missed && towns.data ? otherName(query, towns.data) : null;
+  // A search for the old name of a town goes on with its name of today.
+  const wanted = now ? `${now.name}, ${now.province}` : query;
+  const found = now ? find(all, wanted) : direct;
+  const told = now ? findStories(places, wanted, found.length > 0) : first;
+  const count = told.length + found.length;
+  const lost = missed && !count;
   const others = all.filter((e) => e !== here);
   const another = (
     <button type="button" onClick={() => openFresh(others[Math.floor(Math.random() * others.length)]!)}>
@@ -113,11 +126,6 @@ export function Atlas(props: Props) {
       <CebuAndTacloban go={go} /> start with Landsat pictures from 1973.
     </p>
   );
-  const visayas = inVisayas(query);
-  const count = told.length + found.length;
-  // Nobody can say that a story is not here before the stories are here.
-  const lost = !!asked && !count && !waiting && !noStories;
-  const towns = useFile<TownRow[]>("/atlas/towns.json", lost && !visayas, "");
   const miss = lost && !visayas && towns.data ? nearestPictures(query, towns.data, all, places) : null;
   const picture = (p: Picture) => (
     <li key={"story" in p ? p.story : p.entry.id}>
@@ -134,11 +142,14 @@ export function Atlas(props: Props) {
       </small>
     </li>
   );
+  const called = (t: FarTown) => (now ? `${now.was}, also called ${t.name},` : t.name);
+  const inThese = (t: FarTown) => `is in ${t.near.length === 1 ? "this picture" : "these pictures"}:`;
   const notHere = (towns: FarTown[]) =>
     towns.map((t) => (
       <div key={`${t.name} ${t.province}`}>
         <p>
-          {towns.length > 1 ? `${t.name}, ${t.province},` : t.name} is not on the map. The nearest pictures:
+          {towns.length > 1 ? `${t.name}, ${t.province},` : called(t)}{" "}
+          {t.shown ? inThese(t) : "is not on the map. The nearest pictures:"}
         </p>
         <ul>{t.near.map(picture)}</ul>
       </div>
@@ -165,13 +176,15 @@ export function Atlas(props: Props) {
     if (!towns.data) return <p className="nostories">Looking for the nearest pictures…</p>;
     return <p>The map does not have "{asked}". Check the spelling, or try a town near it.</p>;
   };
+  const also = now ? `${now.was} is also called ${now.name}. ` : "";
   // A screen reader hears how the search went, because the list changes far from the box.
   const status = () => {
     if (!asked || waiting) return "";
-    if (count) return `${count} ${count === 1 ? "result" : "results"}`;
+    if (count) return `${also}${count} ${count === 1 ? "result" : "results"}`;
     if (!lost) return "";
     if (visayas || miss === "visayas") return `The map does not have "${asked}". The old photos of the Visayas are blank.`;
-    if (miss) return `${miss[0]!.name} is not on the map. The list shows the nearest pictures.`;
+    if (miss?.[0]!.shown) return `${called(miss[0]!)} ${inThese(miss[0]!)} ${miss[0]!.near.map((p) => p.name).join(", ")}`;
+    if (miss) return `${called(miss[0]!)} is not on the map. The list shows the nearest pictures.`;
     if (towns.failed) return TOWNS_FAILED;
     return towns.data ? `The map does not have "${asked}".` : "";
   };
@@ -220,6 +233,7 @@ export function Atlas(props: Props) {
       )}
     </div>
   );
+  const shows = (p: Place) => (titles.length ? undefined : storyTown(p, wanted));
   const results = (
     <ul>
       {told.map((p) => (
@@ -227,7 +241,7 @@ export function Atlas(props: Props) {
           <a href={`/${p.id}`} onClick={follow(() => go(`/${p.id}`))}>
             {p.name}
           </a>{" "}
-          <small>a story with labels on the pictures</small>
+          <small>{shows(p) ? `a story that shows ${shows(p)}` : "a story with labels on the pictures"}</small>
         </li>
       ))}
       {found.map(({ entry: e, town }) =>
@@ -274,8 +288,9 @@ export function Atlas(props: Props) {
           Skip the list
         </a>
       )}
+      {asked && count > 0 && also && <p>{also.trim()}</p>}
       {!asked ? everything : count ? results : lost && nothing()}
-      {visayas && told.some((p) => p.id === "cebu" || p.id === "tacloban") && (
+      {inVisayas(wanted) && told.some((p) => p.id === "cebu" || p.id === "tacloban") && (
         <p>The old spy photos of the Visayas are blank, so this story starts with a Landsat picture from 1973.</p>
       )}
       {!asked && (

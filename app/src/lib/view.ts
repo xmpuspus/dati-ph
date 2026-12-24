@@ -35,6 +35,8 @@ export function toStage(p: Point, v: View, stage: Size, image: Size): Point {
 export type Look = {
   /** Less room: small text, small rings and small margins. */
   small: boolean;
+  /** A small viewer that is lower than in a window of 390 by 844 px. The labels have little room there. */
+  low: boolean;
   /** So low that the zoom buttons stand side by side. */
   short: boolean;
   /** The small copies of the photos are sharp enough. */
@@ -60,6 +62,7 @@ export function lookOf(stage: Size, whole = false): Look {
   const ring = small ? 23 : 32 * big;
   return {
     small,
+    low: small && stage.h < 438,
     short,
     light: stage.w < 700 || short,
     big,
@@ -219,11 +222,58 @@ export function placeSide<T extends Note & { label: string }>(
     const others = rings
       .filter((r) => r.seen && r.note !== note)
       .map((r) => ({ x: r.p.x - ring, y: r.p.y - ring, w: 2 * ring, h: 2 * ring }));
-    const area = { from, to, stage, ring, blocked: [...taken, ...others] };
+    const area = { from, to, stage, ring, blocked: [...taken, ...others], slides: set.look.low };
     const text = seen && size ? placeLabel(p, size, area, prefer[note.label]) : null;
     if (text) taken.push({ ...text, ...size! });
     return { note, p, text };
   });
+}
+
+/**
+ * The first view of a story with its own resting point, and the place of its line. In a low photo, the handle or a
+ * button can cover the old label. Then the photo and the line move aside, as little as possible, until it shows. A
+ * label of today and the room for a whole date count too, and each one is worth 40 px.
+ */
+export function openAt<T extends Note & { label: string }>(
+  set: Setting<T>,
+  rest: number,
+): { view: View; split: number } {
+  const { notes, stage, image, look } = set;
+  const view = homeView(notes, stage, image, rest);
+  const split = restSplit(notes, view, stage, image, 0, rest);
+  const shows = (side: Note["side"], at: { view: View; split: number }) =>
+    placeSide(side, at.split, { ...set, view: at.view }).some((l) => l.text);
+  const usual = { view, split };
+  if (!look.low || !notes.some((n) => n.side === "then") || shows("then", usual)) return usual;
+  /** How many of the two date boxes have room for the whole date. */
+  const dates = (at: number) => [at, 1 - at].filter((side) => dateBox(side * stage.w, stage, look).full).length;
+  /** Every distance from -most to most, `by` px apart. */
+  const steps = (most: number, by: number) => {
+    const each = Math.floor(most / by);
+    return Array.from({ length: 2 * each + 1 }, (_, i) => (i - each) * by);
+  };
+  const places = steps(stage.h * 0.2, 8).flatMap((down) =>
+    steps(stage.w * 0.2, 4).flatMap((aside) => {
+      const moved = clampPan({ ...view, x: view.x + aside, y: view.y + down }, stage, image);
+      const cost = Math.abs(moved.x - view.x) + Math.abs(moved.y - view.y);
+      // At the edge of the picture, a larger step gives the same place again.
+      if (cost < Math.abs(aside) + Math.abs(down) - 0.01) return [];
+      const line = restSplit(notes, moved, stage, image, 0, rest) * stage.w;
+      return steps(60, 2)
+        .filter((by) => by >= 0 && line + by <= stage.w * 0.7)
+        .map((by) => {
+          // Without the small error of a sum, because a narrow phone has room for both dates only in the exact middle.
+          const at = Math.round((line + by) * 100) / 100 / stage.w;
+          return { view: moved, split: at, cost: cost + 2 * by + 40 * Math.max(0, dates(split) - dates(at)) };
+        });
+    }),
+  );
+  places.sort((a, b) => a.cost - b.cost);
+  const first = places.find((at) => shows("then", at));
+  if (!first) return usual;
+  const both = places.find((at) => at.cost <= first.cost + 40 && shows("then", at) && shows("now", at));
+  const best = both ?? first;
+  return { view: best.view, split: best.split };
 }
 
 /**
@@ -267,7 +317,18 @@ export function frameRoom(stage: Size): number {
 }
 
 export type Rect = Point & Size;
-type Area = { from: number; to: number; stage: Size; ring: number; blocked: Rect[] };
+type Area = {
+  from: number;
+  to: number;
+  stage: Size;
+  ring: number;
+  blocked: Rect[];
+  /** Lets the text slide along its ring. A low photo needs it, because the handle and the buttons are close there. */
+  slides?: boolean;
+};
+
+/** 8 px at a time, first one way and then the other. */
+const SLIDES = Array.from({ length: 24 }, (_, i) => (i % 2 ? -4 * (i + 1) : 4 * (i + 2)));
 
 /**
  * Finds a place for a label's text beside, below or above its ring.
@@ -277,7 +338,7 @@ type Area = { from: number; to: number; stage: Size; ring: number; blocked: Rect
 export function placeLabel(
   p: Point,
   text: Size,
-  { from, to, stage, ring, blocked }: Area,
+  { from, to, stage, ring, blocked, slides }: Area,
   prefer = 0,
 ): (Point & { side: number }) | null {
   const gap = ring + 6;
@@ -295,7 +356,19 @@ export function placeLabel(
     a.y + text.h <= stage.h - 30 &&
     !blocked.some((b) => a.x < b.x + b.w && a.x + text.w > b.x && a.y < b.y + b.h && a.y + text.h > b.y);
   const side = [prefer, 0, 1, 2, 3].find((i) => fits(tries[i]!));
-  return side === undefined ? null : { ...tries[side]!, side };
+  if (side !== undefined) return { ...tries[side]!, side };
+  if (!slides) return null;
+  for (const by of SLIDES)
+    for (const [i, t] of tries.entries()) {
+      const at = i < 2 ? { x: t.x, y: t.y + by } : { x: t.x + by, y: t.y };
+      // The text must still touch the band of its ring, or nobody can tell that they belong together.
+      const near =
+        i < 2
+          ? at.y < p.y + ring && at.y + text.h > p.y - ring
+          : at.x < p.x + ring - 12 && at.x + text.w > p.x - ring + 12;
+      if (near && fits(at)) return { ...at, side: i };
+    }
+  return null;
 }
 
 export function zoomAt(v: View, zoom: number, at: Point, stage: Size, image: Size): View {

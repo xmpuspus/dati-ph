@@ -327,7 +327,7 @@ test("a slow photo does not undo the visitor's zoom", async ({ page }) => {
     await held;
     await r.continue();
   });
-  await page.goto("/subic");
+  await page.goto("/subic", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".shot").first()).toBeVisible();
   const before = (await at(page)).width;
   await page.getByRole("button", { name: "Zoom in" }).click();
@@ -1592,7 +1592,7 @@ test("the line stays away until both pictures are ready", async ({ page }) => {
     await held;
     await r.continue();
   });
-  await page.goto("/manila");
+  await page.goto("/manila", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".viewer .developing")).toBeVisible();
   await expect(page.locator(".line")).toBeHidden();
   release();

@@ -62,7 +62,10 @@ def group(province):
 
 
 def places():
-    """Return name, province, kind, lat, lon for every place in the town table."""
+    """Return name, province, kind, lat, lon for every place in the town table.
+
+    A "town" has the position of its centre, and an "area" only that of the middle of its land.
+    """
     rows = json.loads((ROOT / "data" / "places.json").read_text())["places"]
     return [(n, "Metro Manila" if p.endswith("Manila District") else p, k, lat, lon) for n, p, k, lat, lon in rows]
 
@@ -93,7 +96,7 @@ def label(spots, centre):
     row, at = best
     angle = math.degrees(math.atan2(centre[0] - at[0], centre[1] - at[1]))
     ways = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
-    km = 5 * max(1, round(away(best) / 5000))
+    km = max(1, round(away(best) / 1000))
     return f"{km} km {ways[round(angle / 45) % 8]} of {row[0]}", row[1] or nearest_province(spots, centre)
 
 
