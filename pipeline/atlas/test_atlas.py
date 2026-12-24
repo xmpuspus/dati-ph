@@ -66,6 +66,44 @@ def test_the_folder_stays_small():
     assert sum(p.stat().st_size for p in common.SITE.rglob("*") if p.is_file()) < 120_000_000
 
 
+def test_each_place_lists_exactly_the_towns_that_lie_in_its_picture():
+    spots = common.placed(common.places())
+    for e in INDEX:
+        centre = common.metres(e["lon"], e["lat"])
+        assert e["also"] == common.also(spots, centre, e["name"].split(",")[0]), e["id"]
+
+
+def test_the_table_holds_each_town_of_a_province_once():
+    """GeoNames has barangays with the name of a town in the same province, and a visitor would get the wrong ground."""
+    towns = [(name, province) for name, province, kind, _, _ in common.places() if kind == "town"]
+    assert sorted({t for t in towns if towns.count(t) > 1}) == []
+    # San Juan in Rizal is a part of Taytay. The city of San Juan is in Metro Manila.
+    assert ("San Juan", "Rizal") not in towns
+    assert ("San Juan", "Metro Manila") in towns
+
+
+def test_a_place_with_the_name_of_a_town_shows_the_centre_of_that_town():
+    towns = {(r[0], r[1]): at for r, at in common.placed(common.places()) if r[2] == "town"}
+    for e in INDEX:
+        # "Calatagan, north-west" says that it lies beside the town, so it can leave the centre out.
+        if at := towns.get((e["name"], e["province"])):
+            assert common.inside(common.metres(e["lon"], e["lat"]), at), e["id"]
+
+
+def test_the_map_and_the_game_give_each_photo_the_same_name_and_province():
+    scenes, spots = common.checked_scenes(), common.placed(common.places())
+    for e in INDEX:
+        if "game" not in e:
+            continue
+        scene, centre = scenes[e["game"]], common.metres(e["lon"], e["lat"])
+        assert e["province"] == scene["province"], e["id"]
+        towns = {r[0] for r, at in spots if r[2] == "town" and common.inside(centre, at)}
+        same = e["name"].split(",")[0].casefold() in scene["place"].casefold() or e["name"].split(",")[0] in towns
+        # People built the dam at San Roque after the old photo, and Ipo is the second reservoir in the picture of Angat.
+        # A photo from the map got its label for this very entry, and test_game.py compares the two.
+        assert same or e["name"] in ("San Roque Dam", "Ipo Reservoir") or e["game"] in check.map_photos(), e["id"]
+
+
 def spot(name, kind, east, north):
     return (name, "Prov", kind, 0, 0), (500_000 + east, 1_500_000 + north)
 
@@ -76,6 +114,14 @@ def test_also_lists_the_towns_well_inside_the_window():
              spot("Out", "town", 9000, 0), spot("Hill", "landmark", 100, 0)]  # fmt: skip
     assert common.also(spots, centre, "Mid") == [{"name": "In", "province": "Prov"}]
     assert common.also(spots[:1], centre, "Mid") == []
+
+
+def test_a_game_photo_does_not_list_its_town_when_the_town_lies_outside(monkeypatch):
+    monkeypatch.setattr(common, "metres", lambda lon, lat: (lon, lat))
+    scene = {"id": "g999", "place": "Quiet Bay", "province": "Prov", "town": "Far"}
+    entry = {"lon": 500_000, "lat": 1_500_000, "scene": scene}
+    publish.names([entry], [spot("Far", "town", 25_000, 0)])
+    assert (entry["id"], entry["name"], entry["also"]) == ("quiet-bay-prov", "Quiet Bay", [])
 
 
 def test_a_name_never_points_to_a_town_far_outside_the_picture():
@@ -199,11 +245,15 @@ def test_a_published_place_stays_while_the_archive_does_not_answer(tmp_path, mon
     assert publish.held(drawn, {"a": {"reasons": ["cloud"]}}, old) == []
 
 
-def test_a_note_on_a_game_pair_holds_for_that_photo_and_position_only(monkeypatch):
+def test_a_note_on_a_game_pair_holds_for_that_photo_position_and_recent_picture_only(monkeypatch):
     monkeypatch.setattr(publish.gate, "judge", lambda then, now: "shifted")
     scene = {"id": "g001", "photo": "F1", "lon": 121.0, "lat": 15.0}
-    notes = {"game g001": {"frame": "F1", "lon": 121.0, "lat": 15.0, "why": "steep ground"}}
+    now = publish.fingerprint(common.GAME_SITE / "today" / "g001.webp")
+    notes = {"game g001": {"frame": "F1", "lon": 121.0, "lat": 15.0, "now": now, "why": "steep ground"}}
     assert publish.game_pairs({"g001": scene}, notes) == []
+    another = {"game g001": {**notes["game g001"], "now": publish.fingerprint(common.GAME_SITE / "today" / "g002.webp")}}
+    with pytest.raises(SystemExit, match="g001"):
+        publish.game_pairs({"g001": scene}, another)
     for change in ({"photo": "F2"}, {"lon": 121.1}, {"lat": 15.1}):
         with pytest.raises(SystemExit, match="g001"):
             publish.game_pairs({"g001": {**scene, **change}}, notes)
@@ -214,8 +264,10 @@ def test_a_note_on_a_game_pair_holds_for_that_photo_and_position_only(monkeypatc
 def test_every_game_entry_shows_the_scene_that_it_names():
     scenes = {s["id"]: s for s in common.game_scenes()}
     assert game_today.stale_map(INDEX, scenes) == []
-    swapped = [{"id": "x", "game": "g001", "photo": scenes["g002"]["photo"], "lon": 121, "lat": 15}]
+    swapped = [{"id": "x", "game": "g001", "photo": scenes["g002"]["photo"], "date": "1984-02-21", "lon": 121, "lat": 15}]
     assert game_today.stale_map(swapped, scenes) == ["x"]
+    one = next(e for e in INDEX if e.get("game") == "g001")
+    assert game_today.stale_map([{**one, "date": "1970-01-01"}], scenes) == [one["id"]], "the game has another day"
     assert game_today.stale_map([{**swapped[0], "game": "g999"}], scenes) == ["x"], "the game dropped this photo"
 
 
@@ -224,7 +276,8 @@ def test_every_place_on_the_map_has_a_keep_grade_for_this_window():
     drawn = json.loads((common.DATA / "drawn.json").read_text())
     for e in INDEX:
         if "game" not in e:
-            assert graded.get(drawn[e["id"]]["place"]) == [e["photo"], e["lon"], e["lat"]], e["id"]
+            # A fourth value marks the recent picture that the checker saw. The first grades do not have it.
+            assert (graded.get(drawn[e["id"]]["place"]) or [])[:3] == [e["photo"], e["lon"], e["lat"]], e["id"]
 
 
 def test_a_pair_stretched_on_one_side_is_listed(tmp_path):
@@ -278,11 +331,11 @@ def copy(tmp_path):
     return tmp_path
 
 
-def run_publish(folder, *args):
+def run_publish(folder, *args, script="pipeline/atlas/publish.py"):
     """Run the real command in a copy. No download can work, because the proxy does not exist."""
     env = {**os.environ} | dict.fromkeys(("http_proxy", "https_proxy"), "http://127.0.0.1:9")
     env.pop("PYTHONDONTWRITEBYTECODE", None)
-    command = [sys.executable, "pipeline/atlas/publish.py", *args]
+    command = [sys.executable, script, *args]
     return subprocess.run(command, cwd=folder, env=env, capture_output=True, text=True, check=False)
 
 
@@ -315,8 +368,9 @@ def test_a_new_copy_publishes_the_same_map(copy):
     assert look == ["norzagaray-south-west-bulacan"], "a person has looked at General Trias"
 
 
-def test_a_note_on_a_map_pair_holds_for_that_photo_only(copy):
-    change("seen", "general-trias-cavite", "frame", to="another")(copy)
+@pytest.mark.parametrize("fact", ["frame", "now"])
+def test_a_note_on_a_map_pair_holds_for_its_two_pictures_only(fact, copy):
+    change("seen", "general-trias-cavite", fact, to="another")(copy)
     assert run_publish(copy).returncode == 0
     assert "general-trias-cavite" in json.loads((copy / "data" / "atlas" / "look.json").read_text())
 
@@ -414,11 +468,14 @@ def test_the_check_does_not_pass_on_an_empty_list_of_places(copy):
     ("path", "page"),
     [("atlas/arayat-pampanga/now.webp", "arayat-pampanga"), ("game/today/g030.webp", "bontoc-mountain-province")],
 )
-def test_the_check_names_a_pair_that_does_not_show_the_same_ground(path, page, copy):
+@pytest.mark.parametrize("noted", [True, False])
+def test_the_check_names_a_pair_that_does_not_show_the_same_ground(noted, path, page, copy):
+    """A note about the pair does not count for a picture that came later."""
     picture = copy / "app" / "public" / path
     twin = picture.with_name("then.webp") if "atlas" in path else copy / "app" / "public" / "game" / "scenes" / "g030.webp"
     Image.fromarray(np.roll(np.asarray(Image.open(twin)), 120, axis=1)).save(picture)
-    change("seen", "game g030")(copy)
+    if not noted:
+        change("seen", "game g030")(copy)
     done = run_publish(copy, "--check")
     assert done.returncode == 1
     assert done.stdout.startswith(f"{page}: the two pictures do not show the same ground\n5 of 6")
@@ -478,9 +535,12 @@ def test_a_row_with_a_wrong_id_or_a_wrong_value_stops_the_run(rows, tmp_path):
         ("data/atlas/candidates.json", "[[]]"),
         ("app/public/atlas/index.json", "[[]]"),
         ("data/atlas/seen.json", '{"game g030": "steep ground"}'),
+        ("data/atlas/seen.json", '{"game g030": {"frame": "F1", "lon": 121.0, "lat": 15.0, "why": "steep ground"}}'),
         ("data/atlas/skip.json", '{"mosaic-arayat-1": "haze"}'),
         ("data/atlas/graded.json", '{"mosaic-arayat-1": "D3C1218-401686A031"}'),
+        ("data/atlas/graded.json", '{"mosaic-arayat-1": 7}'),
         ("data/atlas/graded.json", '{"mosaic-arayat-1": ["D3C1218-401686A031", 120.77007, 15.14868, 0]}'),
+        ("data/atlas/graded.json", '{"mosaic-arayat-1": ["D3C1218-401686A031", 120.77007, 15.14868, "a", "b"]}'),
         ("data/game/scenes.json", '[{"lon": 121.0}]'),
         ("app/public/game/scenes.json", '[{"id": "g001"}]'),
         ("tmp/atlas/state/mosaic-arayat-1.json", '{"tried": [], "reasons": [], "accepted": ["F1"]}'),
@@ -509,6 +569,229 @@ def test_a_lost_file_stops_a_publish_before_it_takes_a_place_out(path, copy):
         assert "Traceback" not in done.stderr
         assert any(t in done.stdout + done.stderr for t in ("no fit result", "drawn.json", "index.json is missing"))
     assert files(copy) == before
+
+
+FROM_MAP = [
+    {"id": "g061", "place": "arayat-pampanga", "label": "Arayat", "hint": "A lone mountain stands in a plain.", "difficulty": 1},
+    {"id": "g062", "place": "norzagaray-bulacan", "label": "Norzagaray", "hint": "A river leaves the hills.", "difficulty": 3},
+]
+
+
+NEAR = "norzagaray-south-west-bulacan"  # 5.6 km from the second place
+
+
+def join_the_game(folder, rows):
+    path = folder / "data" / "game" / "from_map.json"
+    path.write_text(rows if isinstance(rows, str) else json.dumps(rows))
+    return run_publish(folder, script="pipeline/game_from_map.py")
+
+
+def list_of(folder, path):
+    return {r["id"]: r for r in json.loads((folder / path).read_text())}
+
+
+def test_a_map_place_joins_the_game_with_its_own_pictures_and_facts(copy):
+    before = files(copy / "app" / "public")
+    old = list_of(copy, "app/public/atlas/index.json")
+    done = join_the_game(copy, FROM_MAP)
+    assert done.returncode == 0, done.stderr
+    after = files(copy / "app" / "public")
+    for row in FROM_MAP:
+        number, place = row["id"], row["place"]
+        for kind, folder in (("then", "scenes"), ("now", "today")):
+            assert after[Path("game", folder, f"{number}.webp")] == before[Path("atlas", place, f"{kind}.webp")]
+            assert Path("atlas", place, f"{kind}.webp") not in after, "the map points at the picture of the game"
+        entry = list_of(copy, "app/public/atlas/index.json")[place]
+        shown = {k: v for k, v in entry.items() if k not in ("then", "now", "today", "game")}
+        assert shown == {k: v for k, v in old[place].items() if k not in ("then", "now", "today")}
+        assert (entry["then"], entry["game"]) == (f"/game/scenes/{number}.webp", number)
+        scene = list_of(copy, "app/public/game/scenes.json")[number]
+        assert (scene["label"], scene["hint"], scene["difficulty"]) == (row["label"], row["hint"], row["difficulty"])
+        assert [scene[k] for k in ("lon", "lat", "date", "photo", "province")] == [
+            entry[k] for k in ("lon", "lat", "date", "photo", "province")
+        ]
+        assert scene["today"] == entry["today"] == {k: old[place]["today"][k] for k in ("date", "satellite")}
+        assert scene["town"] in ("Arayat", "Norzagaray")
+        checked = list_of(copy, "data/game/scenes.json")[number]
+        assert (checked["offset_m"], checked["blocks"]) == (old[place]["offset_m"], old[place]["blocks"])
+    # Nothing else on the site changes.
+    lists = {Path("atlas/index.json"), Path("game/scenes.json")}
+    assert all(after[p] == before[p] for p in set(before) & set(after) - lists)
+
+
+def test_a_photo_from_the_map_survives_each_later_step(copy):
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    for sid in GAME:
+        for kind in ("scenes", "today"):
+            (copy / "data" / "game" / kind).mkdir(exist_ok=True)
+        shutil.copy(common.GAME_SITE / "scenes" / f"{sid}.webp", copy / "data" / "game" / "scenes")
+        shutil.copy(common.ROOT / "data" / "game" / "today" / f"{sid}.json", copy / "data" / "game" / "today")
+    joined = files(copy / "app")
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    assert files(copy / "app") == joined, "a second run changes nothing"
+    done = run_publish(copy, "--check")
+    assert (done.returncode, done.stdout) == (0, "6 of 6 places have what a publish needs\n"), done.stderr
+    for script in ("pipeline/game_today.py", "pipeline/atlas/publish.py"):
+        done = run_publish(copy, script=script)
+        assert done.returncode == 0, done.stderr
+        assert files(copy / "app") == joined, script
+
+
+def test_the_work_files_of_a_place_do_not_refuse_it_after_it_joined_the_game(copy):
+    state = copy / "tmp" / "atlas" / "state" / "mosaic-arayat-1.json"
+    state.parent.mkdir(parents=True)
+    state.write_text(json.dumps({"tried": [], "reasons": [], **common.published()["mosaic-arayat-1"]}))
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    joined, listed = files(copy / "app"), (copy / "data" / "atlas" / "refusals.json").read_bytes()
+    done = run_publish(copy)
+    assert done.returncode == 0, done.stderr
+    assert files(copy / "app") == joined
+    assert json.loads((copy / "data" / "atlas" / "refusals.json").read_text()) == json.loads(listed)
+
+
+def test_a_new_hint_reaches_the_game_and_changes_nothing_else(copy):
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    before = files(copy / "app")
+    assert join_the_game(copy, [{**FROM_MAP[0], "hint": "Another hint."}, FROM_MAP[1]]).returncode == 0
+    after = files(copy / "app")
+    assert [p for p in after if after[p] != before.get(p)] == [Path("public/game/scenes.json")]
+    assert list_of(copy, "app/public/game/scenes.json")["g061"]["hint"] == "Another hint."
+
+
+@pytest.mark.parametrize(
+    ("rows", "said"),
+    [
+        ([{**FROM_MAP[0], "place": "nowhere"}], "g061: the map does not have the place nowhere"),
+        ([{**FROM_MAP[0], "place": "bontoc-mountain-province"}], "bontoc-mountain-province is already photo g030"),
+        ([{**FROM_MAP[0], "id": "g030"}], "g030 is not a free number"),
+        ([{**FROM_MAP[0], "id": "g61"}], "g61 is not a free number"),
+        ([FROM_MAP[0], {**FROM_MAP[1], "place": "arayat-pampanga"}], "arayat-pampanga is in the list twice"),
+        ([{**FROM_MAP[0], "hint": " "}], "g061 needs a label, a hint and a level from 1 to 3"),
+        ([{**FROM_MAP[0], "difficulty": 4}], "g061 needs a label, a hint and a level from 1 to 3"),
+        ([FROM_MAP[1], {**FROM_MAP[0], "id": "g063", "place": NEAR}], "g062 lies 5.6 km from g063"),
+        ([FROM_MAP[0], FROM_MAP[0]], "from_map.json is damaged"),
+        ("[{", "from_map.json is empty or damaged"),
+        ([{"id": "g061"}], "from_map.json is damaged"),
+    ],
+)
+def test_a_wrong_list_of_map_photos_stops_before_it_writes(rows, said, copy):
+    before = files(copy)
+    done = join_the_game(copy, rows)
+    assert done.returncode == 1 and said in done.stderr, done.stderr
+    after = files(copy)
+    assert {p: after[p] for p in before} == before
+
+
+@pytest.mark.parametrize(
+    ("rows", "said"),
+    [
+        ([FROM_MAP[1]], "the list lacks g061"),
+        ([{**FROM_MAP[0], "place": "general-trias-cavite"}, FROM_MAP[1]], "g061 belongs to arayat-pampanga"),
+        ([*FROM_MAP, {**FROM_MAP[0], "id": "g060", "place": "general-trias-cavite"}], "g060 is not a free number"),
+    ],
+)
+def test_the_number_of_a_photo_never_moves_to_another_place(rows, said, copy):
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    before = files(copy / "app")
+    done = join_the_game(copy, rows)
+    assert done.returncode == 1 and said in done.stderr, done.stderr
+    assert files(copy / "app") == before
+
+
+@pytest.mark.parametrize(
+    ("rows", "said"),
+    [
+        ([{**FROM_MAP[0], "place": "general-trias-cavite"}, FROM_MAP[1]], "g061 is another photo in the game"),
+        ([FROM_MAP[1]], "the list lacks g061"),
+        ([FROM_MAP[1], {**FROM_MAP[0], "id": "g059"}], "g059 is not a free number"),
+    ],
+)
+def test_the_number_of_a_photo_stays_taken_after_the_map_lost_the_place(rows, said, copy):
+    assert join_the_game(copy, FROM_MAP).returncode == 0
+    edit_map("arayat-pampanga")(copy)
+    before = files(copy / "app")
+    done = join_the_game(copy, rows)
+    assert done.returncode == 1 and said in done.stderr, done.stderr
+    assert files(copy / "app") == before
+
+
+def test_a_new_number_comes_after_the_ones_that_only_the_game_still_has(copy):
+    last = {**FROM_MAP[0], "id": "g070"}
+    assert join_the_game(copy, [last]).returncode == 0
+    entry = list_of(copy, "app/public/atlas/index.json")["arayat-pampanga"]
+    del entry["game"]
+    edit_map("arayat-pampanga")(copy)
+    path = copy / "app" / "public" / "atlas" / "index.json"
+    path.write_text(json.dumps([*json.loads(path.read_text()), entry]))
+    done = join_the_game(copy, [last, FROM_MAP[1]])
+    assert done.returncode == 1 and "g062 must be higher than g070" in done.stderr, done.stderr
+    assert join_the_game(copy, [last]).returncode == 0, "the same place can have its number back"
+    assert list_of(copy, "app/public/atlas/index.json")["arayat-pampanga"]["game"] == "g070"
+
+
+def no_picture(folder):
+    edit_map("arayat-pampanga", then="/atlas/index.json")(folder)
+
+
+def small_picture(folder):
+    path = folder / "app" / "public" / "atlas" / "arayat-pampanga" / "now.webp"
+    Image.open(path).resize((600, 450)).save(path)
+
+
+def cut_off_picture(folder):
+    path = folder / "app" / "public" / "atlas" / "arayat-pampanga" / "now.webp"
+    path.write_bytes(path.read_bytes()[:-2000])
+
+
+@pytest.mark.parametrize("damage", [no_picture, small_picture, cut_off_picture])
+def test_only_a_sound_picture_of_the_page_size_goes_to_the_game(damage, copy):
+    damage(copy)
+    before = files(copy)
+    done = join_the_game(copy, FROM_MAP)
+    assert done.returncode == 1 and "is not a sound picture of 1200 by 900" in done.stderr, done.stderr
+    after = files(copy)
+    assert {p: after[p] for p in before} == before
+    assert "g061" not in list_of(copy, "app/public/game/scenes.json")
+
+
+def block_the_folder(folder):
+    (folder / "tmp" / "atlas").mkdir(parents=True)
+    (folder / "tmp" / "atlas" / "removed").write_text("no folder")
+
+
+def block_the_second_move(folder):
+    (folder / "tmp" / "atlas" / "removed").mkdir(parents=True)
+    (folder / "tmp" / "atlas" / "removed" / "norzagaray-bulacan").write_text("no folder")
+
+
+def block_the_map_list(folder):
+    (folder / "app" / "public" / "atlas" / "index.json.part").mkdir()
+
+
+@pytest.mark.parametrize("trouble", [block_the_folder, block_the_second_move, block_the_map_list])
+def test_a_map_photo_joins_the_game_in_one_step_or_not_at_all(trouble, copy):
+    trouble(copy)
+    before = {folder: files(copy / folder) for folder in ("app", "data")}
+    done = join_the_game(copy, FROM_MAP)
+    assert done.returncode == 1 and "Traceback" not in done.stderr, done.stderr
+    before["data"][Path("game/from_map.json")] = json.dumps(FROM_MAP).encode()
+    assert {folder: files(copy / folder) for folder in ("app", "data")} == before
+
+
+def test_a_new_number_comes_after_the_ones_in_the_game(copy):
+    assert join_the_game(copy, [{**FROM_MAP[0], "id": "g070"}]).returncode == 0
+    done = join_the_game(copy, [{**FROM_MAP[0], "id": "g070"}, FROM_MAP[1]])
+    assert done.returncode == 1
+    assert "g062 must be higher than g070" in done.stderr
+
+
+def test_a_note_about_a_pair_follows_it_into_the_game(copy):
+    row = {**FROM_MAP[0], "place": "general-trias-cavite"}
+    assert join_the_game(copy, [row]).returncode == 0
+    notes = json.loads((copy / "data" / "atlas" / "seen.json").read_text())
+    assert "game g061" in notes and "general-trias-cavite" not in notes
+    assert run_publish(copy).returncode == 0
+    assert "game g061" not in json.loads((copy / "data" / "atlas" / "look.json").read_text())
 
 
 def test_a_wrong_option_does_not_start_a_publish(copy):
@@ -541,6 +824,40 @@ def test_a_new_game_photo_of_the_same_ground_takes_the_spot_of_a_map_place(copy)
     rows = json.loads((copy / "app" / "public" / "atlas" / "index.json").read_text())
     assert [r.get("game") for r in rows if (r["lon"], r["lat"]) == (arayat["lon"], arayat["lat"])] == ["g001"]
     assert len(rows) == 5
+
+
+def test_a_game_photo_that_is_exactly_a_map_place_takes_its_spot(copy):
+    """The daily game got the same photo at the same position without game_from_map.py."""
+    arayat = next(e for e in INDEX if e["id"] == "arayat-pampanga")
+    same = {k: arayat[k] for k in ("lon", "lat", "date")}
+    for path, key in (("app/public/game/scenes.json", "photo"), ("data/game/scenes.json", "source_photo")):
+        rows = json.loads((copy / path).read_text())
+        rows[0].update({**same, key: arayat["photo"]})
+        (copy / path).write_text(json.dumps(rows))
+    assert "arayat-pampanga: its window overlaps a game photo" in run_publish(copy, "--check").stdout
+    done = run_publish(copy)
+    assert done.returncode == 0, done.stderr
+    rows = json.loads((copy / "app" / "public" / "atlas" / "index.json").read_text())
+    assert [r.get("game") for r in rows if r["photo"] == arayat["photo"]] == ["g001"]
+    assert len(rows) == 5
+
+
+def test_a_publish_keeps_the_name_and_the_address_of_a_game_photo(copy):
+    known = {"id": "old-address", "name": "Old name"}
+    edit_map("bontoc-mountain-province", **known)(copy)
+    done = run_publish(copy)
+    assert done.returncode == 0, done.stderr
+    rows = json.loads((copy / "app" / "public" / "atlas" / "index.json").read_text())
+    assert known.items() <= next(r for r in rows if r.get("game") == "g030").items()
+
+
+def test_a_publish_corrects_the_towns_of_a_place(copy):
+    wrong = [{"name": "Far away", "province": "Prov"}]
+    for page in ("bontoc-mountain-province", "arayat-pampanga"):
+        edit_map(page, also=wrong)(copy)
+    assert run_publish(copy).returncode == 0
+    rows = json.loads((copy / "app" / "public" / "atlas" / "index.json").read_text())
+    assert [r["also"] for r in rows] == [e["also"] for e in INDEX if e["id"] in PICKED or e.get("game") in GAME]
 
 
 NEW_DAY = "norzagaray-south-west-bulacan"
@@ -580,6 +897,137 @@ def test_a_new_recent_date_comes_with_its_own_picture(copy, new_day):
     assert {p.parts[0] for p in after if after[p] != before[p]} == {NEW_DAY, "index.json"}
 
 
+GRADE = "pipeline/atlas/grade.py"
+
+
+def test_a_person_sees_a_waiting_pair_on_a_sheet_and_then_keeps_it(copy, new_day):
+    place, graded = "norzagaray-bulacan", copy / "data" / "atlas" / "graded.json"
+    for edit in (change("graded", place), change("drawn", NEW_DAY), edit_map(NEW_DAY)):
+        edit(copy)
+    done = run_publish(copy)
+    assert "1 places wait for a person. Run pipeline/atlas/grade.py to see them." in done.stdout, done.stderr
+    site, kept = files(copy / "app"), graded.read_bytes()
+
+    done = run_publish(copy, "--keep", place, script=GRADE)
+    assert done.returncode == 1 and f"{place} is not on a sheet" in done.stderr
+    done = run_publish(copy, script=GRADE)
+    assert done.returncode == 0, done.stderr
+    assert place in done.stdout
+    (sheet,) = (new_day / "sheets").glob("waiting*.jpg")
+    assert np.asarray(Image.open(sheet).crop((0, 0, 597, 225))).std() > 20, "the sheet shows the two pictures"
+
+    state = new_day / "state" / f"{place}.json"
+    text = state.read_text()
+    row = json.loads(text)
+    row["accepted"]["lon"] += 0.01
+    state.write_text(json.dumps(row))
+    done = run_publish(copy, "--keep", place, script=GRADE)
+    assert done.returncode == 1 and "has another photo or position now" in done.stderr
+    state.write_text(text)
+    assert (graded.read_bytes(), files(copy / "app")) == (kept, site), "nothing is written until a person keeps the pair"
+
+    done = run_publish(copy, "--keep", place, script=GRADE)
+    assert done.returncode == 0, done.stderr
+    got = json.loads(text)["accepted"]
+    seen = publish.fingerprint(new_day / "cut" / f"{place}.png", new_day / "open" / place / "now.png")
+    assert json.loads(graded.read_text()) == {**json.loads(kept), place: [got["frame"], got["lon"], got["lat"], seen]}
+    assert run_publish(copy).returncode == 0
+    entries = list_of(copy, "app/public/atlas/index.json").values()
+    assert [got["frame"], got["lon"]] in [[e["photo"], e["lon"]] for e in entries]
+
+
+def another_day(folder, place):
+    state = folder / "state" / f"{place}.json"
+    row = json.loads(state.read_text())
+    row["today"]["date"] = "2026-12-05"
+    state.write_text(json.dumps(row))
+
+
+def another_picture(folder, place):
+    path = folder / "open" / place / "now.png"
+    Image.open(path).point([min(255, v + 9) for v in range(256)] * 3).save(path)
+
+
+def lost_picture(folder, place):
+    (folder / "open" / place / "now.png").unlink()
+
+
+@pytest.mark.parametrize("swap", [another_day, another_picture, lost_picture])
+def test_an_approval_holds_only_for_the_recent_picture_on_the_sheet(swap, copy, new_day):
+    place, graded = "norzagaray-bulacan", copy / "data" / "atlas" / "graded.json"
+    for edit in (change("graded", place), change("drawn", NEW_DAY), edit_map(NEW_DAY)):
+        edit(copy)
+    assert run_publish(copy).returncode == 0
+    assert place in run_publish(copy, script=GRADE).stdout
+    kept = graded.read_bytes()
+    swap(new_day, place)
+    done = run_publish(copy, "--keep", place, script=GRADE)
+    assert done.returncode == 1 and f"{place} has another recent picture now" in done.stderr, done.stderr
+    assert graded.read_bytes() == kept
+
+
+def test_a_recent_picture_that_changes_after_the_approval_waits_for_a_new_look(copy, new_day):
+    place = "norzagaray-bulacan"
+    for edit in (change("graded", place), change("drawn", NEW_DAY), edit_map(NEW_DAY)):
+        edit(copy)
+    assert run_publish(copy).returncode == 0
+    assert run_publish(copy, script=GRADE).returncode == 0
+    assert run_publish(copy, "--keep", place, script=GRADE).returncode == 0
+    another_picture(new_day, place)
+    site = files(copy / "app")
+    done = run_publish(copy)
+    assert "1 places wait for a person" in done.stdout, done.stderr
+    assert files(copy / "app") == site, "the map does not get a picture that nobody has seen"
+    assert place in run_publish(copy, script=GRADE).stdout
+    assert run_publish(copy, "--keep", place, script=GRADE).returncode == 0
+    assert run_publish(copy).returncode == 0
+    got = json.loads((new_day / "state" / f"{place}.json").read_text())["accepted"]
+    entries = list_of(copy, "app/public/atlas/index.json").values()
+    assert (got["frame"], got["lon"]) in [(e["photo"], e["lon"]) for e in entries]
+
+
+def test_a_published_pair_stays_until_a_person_has_seen_its_new_recent_picture(copy, new_day):
+    place = "norzagaray-bulacan"
+    got = json.loads((copy / "data" / "atlas" / "graded.json").read_text())[place]
+    change("graded", place, to=[*got[:3], "another picture"])(copy)
+    site = files(copy / "app")
+    assert run_publish(copy, "--check").stdout == "6 of 6 places have what a publish needs\n"
+    done = run_publish(copy)
+    assert "1 places wait for a person" in done.stdout, done.stderr
+    assert files(copy / "app") == site, "the page keeps the pictures that a person has seen"
+    done = run_publish(copy, script=GRADE)
+    assert place in done.stdout, "the sheet shows it, although its own page is on the map"
+    assert run_publish(copy, "--keep", place, script=GRADE).returncode == 0
+    assert run_publish(copy).returncode == 0
+    assert list_of(copy, "app/public/atlas/index.json")[NEW_DAY]["today"]["date"] == "2026-12-01"
+
+
+def test_a_new_copy_keeps_a_place_whose_grade_marks_the_recent_picture(copy):
+    """Such a copy lacks the work files, so it cannot compare them, and it makes no picture either."""
+    got = json.loads((copy / "data" / "atlas" / "graded.json").read_text())["mosaic-arayat-1"]
+    change("graded", "mosaic-arayat-1", to=[*got[:3], "a mark"])(copy)
+    site = files(copy / "app")
+    assert run_publish(copy, "--check").stdout == "6 of 6 places have what a publish needs\n"
+    assert run_publish(copy).returncode == 0
+    assert files(copy / "app") == site
+
+
+def test_no_sheet_shows_a_pair_that_the_map_cannot_take(copy, new_day):
+    place = "norzagaray-bulacan"
+    # Its ground is on the map already, in the published pair.
+    change("graded", place)(copy)
+    done = run_publish(copy, script=GRADE)
+    assert (done.returncode, done.stdout) == (0, "no pair waits for a person\n"), done.stderr
+
+
+@pytest.mark.parametrize("args", [["--keep"], ["--kep", "a"], ["a"]])
+def test_a_wrong_call_of_the_grade_command_changes_nothing(args, copy):
+    before = files(copy)
+    done = run_publish(copy, *args, script=GRADE)
+    assert done.returncode == 1 and "Usage: grade.py" in done.stderr
+    assert files(copy) == before
+
+
 def shift_a_game_pair(folder):
     path = folder / "app" / "public" / "game" / "today" / "g001.webp"
     twin = Image.open(folder / "app" / "public" / "game" / "scenes" / "g001.webp")
@@ -617,6 +1065,23 @@ def test_a_publish_that_fails_after_the_first_new_picture_puts_the_old_one_back(
     before = {folder: files(copy / folder) for folder in ("app", "data")}
     done = subprocess.run([sys.executable, "-c", FAIL_AT_THE_LIST], cwd=copy, capture_output=True, text=True, check=False)
     assert done.returncode == 1 and "disk trouble" in done.stderr
+    assert {folder: files(copy / folder) for folder in ("app", "data")} == before
+
+
+WITH_A_SMALL_LIMIT = """
+import sys
+sys.path[:0] = ["pipeline/atlas"]
+import publish
+publish.BUDGET = 1_200_000
+publish.main()
+"""
+
+
+def test_a_publish_stops_before_it_makes_the_published_pictures_worse(copy, new_day):
+    before = {folder: files(copy / folder) for folder in ("app", "data")}
+    done = subprocess.run([sys.executable, "-c", WITH_A_SMALL_LIMIT], cwd=copy, capture_output=True, text=True, check=False)
+    assert done.returncode == 1, done.stdout
+    assert "the limit is 1.2 MB" in done.stderr
     assert {folder: files(copy / folder) for folder in ("app", "data")} == before
 
 

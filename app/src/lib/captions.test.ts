@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Place, Stop, Story } from "../types";
 import { readPair, type Pair } from "./address";
-import { creditLine, introLine, startsWithLandsat, storySide } from "./captions";
+import type { Entry } from "./atlas";
+import { creditLine, entrySides, homeLine, introLine, startsWithLandsat, storySide } from "./captions";
 
 const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
 const stories = JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) as Story[];
@@ -50,7 +51,7 @@ describe("the line that says what the pictures are", () => {
         const left = place.stops[0]!;
         const texts = [
           introLine({ left, right }, place),
-          creditLine([left.source, right.source], place),
+          creditLine([left, right], place),
           storySide(place, left).detail,
         ];
         for (const text of texts) expect(text).toContain("Landsat");
@@ -65,28 +66,72 @@ it("the pages that name Cebu and Tacloban name every story that starts with a La
   expect(links).toEqual(['link("/cebu"', 'link("/tacloban"']);
 });
 
+describe("the first sentence of the site", () => {
+  const line = (id: string, query = "") => {
+    const place = places.find((p) => p.id === id)!;
+    return homeLine(readPair(query, place, stories.find((s) => s.id === id)!), place);
+  };
+
+  it("says what the site shows and what to do", () => {
+    expect(line(places[0]!.id)).toBe(
+      "Drag the yellow line to compare a US spy satellite photo of the Philippines from 1984 with today.",
+    );
+  });
+
+  it("follows the chosen year, and never calls a Landsat picture a spy photo", () => {
+    expect(line("pinatubo", "?from=1984&to=1992")).toContain("from 1984 with 1992.");
+    expect(line("cebu")).toBe(
+      "Drag the yellow line to compare a satellite picture of the Philippines from 1973 with today.",
+    );
+  });
+});
+
 describe("the credit", () => {
-  it("names only the sources of the two pictures", () => {
-    expect(creditLine(["spy", "sentinel"])).toBe("Pictures: USGS and Copernicus Sentinel, lined up by Dati, CC BY 4.0");
-    expect(creditLine(["landsat", "sentinel"])).toBe("Pictures: USGS and Copernicus Sentinel, lined up by Dati, CC BY 4.0");
-    expect(creditLine(["spy", "landsat"])).toBe("Pictures: USGS, lined up by Dati, CC BY 4.0");
+  const spy = { source: "spy", date: "1984-02-21" } as const;
+  const landsat = { source: "landsat", date: "1995-04-02" } as const;
+  const sentinel = { source: "sentinel", date: "2025-01-06" } as const;
+  const DATI = "Lined up by Dati, CC BY 4.0.";
+
+  it("names only the sources of the two pictures, with the words that Copernicus asks for", () => {
+    expect(creditLine([spy, sentinel])).toBe(`Pictures: USGS. Contains modified Copernicus Sentinel data 2025. ${DATI}`);
+    expect(creditLine([landsat, sentinel])).toBe(creditLine([spy, sentinel]));
+    expect(creditLine([spy, landsat])).toBe(`Pictures: USGS. ${DATI}`);
+  });
+
+  it("gives the year of each Sentinel picture on the screen once", () => {
+    const later = { ...sentinel, date: "2026-02-10" };
+    expect(creditLine([later, sentinel])).toContain("Copernicus Sentinel data 2025 and 2026.");
+    expect(creditLine([sentinel, sentinel])).toContain("Copernicus Sentinel data 2025.");
   });
 
   it("names Landsat only for a place without a spy photo", () => {
     const [taal, cebu] = ["taal", "cebu"].map((id) => places.find((p) => p.id === id)!);
-    expect(creditLine(["landsat", "sentinel"], cebu)).toBe(
-      "Pictures: USGS Landsat and Copernicus Sentinel, lined up by Dati, CC BY 4.0",
+    expect(creditLine([landsat, sentinel], cebu)).toBe(
+      `Pictures: USGS Landsat. Contains modified Copernicus Sentinel data 2025. ${DATI}`,
     );
-    expect(creditLine(["landsat", "landsat"], cebu)).toBe("Pictures: USGS Landsat, lined up by Dati, CC BY 4.0");
-    expect(creditLine(["landsat", "sentinel"], taal)).toBe(creditLine(["landsat", "sentinel"]));
+    expect(creditLine([landsat, landsat], cebu)).toBe(`Pictures: USGS Landsat. ${DATI}`);
+    expect(creditLine([landsat, sentinel], taal)).toBe(creditLine([landsat, sentinel]));
   });
 
   it("does not give the USGS a picture that it did not make", () => {
-    const unknown = ["drone", "", null, "constructor"] as unknown as Stop["source"][];
-    expect(creditLine([...unknown, "sentinel"])).toBe("Pictures: Copernicus Sentinel, lined up by Dati, CC BY 4.0");
+    const unknown = ["drone", "", null, "constructor"].map((source) => ({ source, date: "2020-01-01" })) as unknown as Stop[];
+    expect(creditLine([...unknown, sentinel])).toBe(`Contains modified Copernicus Sentinel data 2025. ${DATI}`);
     expect(creditLine(unknown)).toBe("");
     expect(creditLine([])).toBe("");
   });
+});
+
+it("a map place has a spy photo and a Sentinel-2 picture, each with its date and a text for a screen reader", () => {
+  const entries = JSON.parse(readFileSync("public/atlas/index.json", "utf8")) as Entry[];
+  const entry = entries.find((e) => e.id === "abucay-bataan")!;
+  const [left, right] = entrySides(entry);
+  expect(left).toEqual({
+    src: entry.then,
+    label: "1984",
+    detail: "Spy satellite, 21 February 1984",
+    alt: "Abucay, Bataan from space on 21 February 1984",
+  });
+  expect(right).toMatchObject({ src: entry.now, label: "2025", detail: "Sentinel-2, 6 January 2025" });
 });
 
 describe("a picture of a story", () => {

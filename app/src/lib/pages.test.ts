@@ -20,7 +20,8 @@ const read = <T>(file: string) => JSON.parse(readFileSync(file, "utf8")) as T;
 const shell = readFileSync("index.html", "utf8");
 const places = read<Place[]>("public/scenes/index.json");
 const stories = read<Story[]>("public/scenes/stories.json");
-const cards = allCards(places, stories, read<Entry[]>("public/atlas/index.json"));
+const entries = read<Entry[]>("public/atlas/index.json");
+const cards = allCards(places, stories, entries);
 const SITE = "https://dati.example";
 
 it("gives every page its own address and a preview picture that exists", () => {
@@ -63,9 +64,10 @@ describe("the tags of one page", () => {
   });
 });
 
-it("the Manila text tells the visitor how to see the label on the spy photo", () => {
-  const text = 'Drag the line to the right to see the label "Still open water". It marks a gap that was mostly water until 1995. ';
-  expect(stories.find((s) => s.id === "manila")!.body.some((t) => t.startsWith(text))).toBe(true);
+it("no story sends the visitor to look for a label, because a small phone does not have room for every one", () => {
+  for (const s of stories) expect([s.lead, ...s.body].join(" "), s.id).not.toMatch(/see the label/);
+  const manila = stories.find((s) => s.id === "manila")!.body.join(" ");
+  expect(manila).toContain("South of the Cultural Center land, the 1984 photo shows a gap that was mostly water until 1995.");
 });
 
 it("keeps search engines away from the page for an unknown address", () => {
@@ -85,14 +87,17 @@ it("has a page for the list of stories, with the real count", () => {
   expect(storiesCard(3)).toMatchObject({ path: "/stories", title: "All 3 stories | Dati" });
 });
 
-it("gives each story a page for other sites, and keeps those pages away from search engines", () => {
-  expect(embedCards(places, stories).map((c) => c.path)).toEqual(stories.map((s) => `/embed/${s.id}`));
+it("gives each story and each map place a page for other sites, and keeps those pages from search engines", () => {
+  expect(embedCards(places, stories, entries).map((c) => c.path)).toEqual([
+    ...stories.map((s) => `/embed/${s.id}`),
+    ...entries.map((e) => `/embed/map/${e.id}`),
+  ]);
   expect(cards.some((c) => c.path.startsWith("/embed"))).toBe(false);
   expect(noIndex(shell).match(/<meta name="robots" content="noindex" \/>/g)).toHaveLength(1);
 });
 
 it("the preview tags name the source of the pictures for a story without a spy photo, and only there", () => {
-  const all = [...cards, ...embedCards(places, stories)];
+  const all = [...cards, ...embedCards(places, stories, entries)];
   const page = (path: string) => writeText(shell, all.find((c) => c.path === path)!);
   const tag = (html: string, name: string) => new RegExp(`(?:name|property)="${name}"\\s+content="([^"]*)"`).exec(html)![1];
   for (const id of ["cebu", "tacloban", "embed/cebu", "embed/tacloban"]) {
@@ -136,7 +141,8 @@ describe("the address of the site", () => {
 
 describe("vercel.json", () => {
   type Rule = { source: string; headers: { key: string; value: string }[] };
-  const file = read<{ cleanUrls: boolean; headers: Rule[]; rewrites?: unknown; routes?: unknown }>("vercel.json");
+  type Host = { cleanUrls: boolean; headers: Rule[]; redirects: unknown; rewrites?: unknown; routes?: unknown };
+  const file = read<Host>("vercel.json");
   const sent = (path: string, key: string) =>
     file.headers
       .filter((r) => new RegExp(`^${r.source}$`).test(path))
@@ -148,25 +154,49 @@ describe("vercel.json", () => {
     expect(file.routes).toBeUndefined();
   });
 
-  it("names exactly the stories of the site in both frame rules", () => {
-    const lists = file.headers.flatMap((r) => /embed\/\((?:\?:)?([^)]+)\)/.exec(r.source)?.[1]!.split("|") ?? []);
-    const ids = stories.map((s) => s.id);
-    // After a change to the stories, change both lists in vercel.json too.
-    expect(lists).toEqual([...ids, ...ids]);
-  });
-
-  it("lets only an embedded story stand in a frame, and gives each page one policy", () => {
-    for (const { id } of stories) {
-      expect(sent(`/embed/${id}`, "X-Frame-Options"), id).toEqual([]);
-      expect(sent(`/embed/${id}`, "Content-Security-Policy"), id).toHaveLength(1);
-      expect(sent(`/${id}`, "X-Frame-Options"), id).toEqual(["DENY"]);
+  it("lets another site frame each address under /embed/ and nothing else, with one policy for each address", () => {
+    const framed = ["/embed/manila", "/embed/next-story", "/embed/map/baler-aurora", "/embed/nowhere", "/embed/map/nowhere"];
+    for (const path of framed) {
+      expect(sent(path, "X-Frame-Options"), path).toEqual([]);
+      expect(sent(path, "Content-Security-Policy"), path).toHaveLength(1);
+      expect(sent(path, "Content-Security-Policy")[0], path).toContain("frame-ancestors *;");
     }
-    // After a new story, add its id to the two rules in vercel.json.
-    const others = ["/embed", "/embed/", "/embed/nowhere", "/embed/manilax", "/embed/xmanila", "/embed/Manila", "/embed/manila/x"];
-    for (const path of ["/", "/embedded", "/x/embed/manila", "/stories", ...others]) {
+    const alone = ["/", "/manila", "/map", "/map/baler-aurora", "/saan-ito", "/stories", "/about", "/nowhere"];
+    for (const path of [...alone, "/embed", "/embedded", "/embedded/manila", "/x/embed/manila", "/map/embed/x"]) {
       expect(sent(path, "X-Frame-Options"), path).toEqual(["DENY"]);
       expect(sent(path, "Content-Security-Policy"), path).toHaveLength(1);
       expect(sent(path, "Content-Security-Policy")[0], path).toContain("frame-ancestors 'none'");
+    }
+  });
+
+  it("keeps the same safety rules on both sides, apart from the frame", () => {
+    const rules = (path: string) =>
+      sent(path, "Content-Security-Policy")[0]!.split("; ").filter((r) => !r.startsWith("frame-ancestors"));
+    expect(rules("/embed/manila")).toEqual(rules("/manila"));
+    expect(rules("/manila")).toContain("script-src 'self'");
+    for (const path of ["/embed/manila", "/manila"]) expect(sent(path, "X-Content-Type-Options"), path).toEqual(["nosniff"]);
+  });
+
+  it("lets a browser keep only the files whose name changes with their content", () => {
+    expect(sent("/assets/index-abc123.js", "Cache-Control")).toEqual(["public, max-age=31536000, immutable"]);
+    // Without a rule, the browser asks the host each time. An old data file does not fit a new version of the site.
+    const others = ["/scenes/index.json", "/scenes/taal/now.webp", "/game/scenes.json", "/atlas/index.json", "/share/taal.jpg"];
+    for (const path of others) expect(sent(path, "Cache-Control"), path).toEqual([]);
+  });
+
+  it("sends the old address of each renamed place to a page that exists", () => {
+    const moved = [
+      ["/map/corregidor-bay-bataan", "/map/corregidor-island-cavite"],
+      ["/map/bamban-south-tarlac", "/map/bamban-tarlac"],
+      ["/map/san-juan-rizal", "/map/taytay-rizal"],
+      ["/embed/map/bamban-south-tarlac", "/embed/map/bamban-tarlac"],
+      ["/embed/map/san-juan-rizal", "/embed/map/taytay-rizal"],
+    ];
+    expect(file.redirects).toEqual(moved.map(([source, destination]) => ({ source, destination, permanent: true })));
+    const ids = read<Entry[]>("public/atlas/index.json").map((e) => e.id);
+    for (const [from, to] of moved) {
+      expect(ids, to).toContain(to!.split("/").pop());
+      expect(ids, from).not.toContain(from!.split("/").pop());
     }
   });
 });

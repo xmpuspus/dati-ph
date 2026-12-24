@@ -1,42 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { About } from "./components/About";
 import { Atlas } from "./components/Atlas";
 import { Developing } from "./components/Developing";
-import { Embed } from "./components/Embed";
+import { MapEmbed, StoryEmbed } from "./components/Embed";
 import { Game } from "./components/Game";
 import { PlacePage } from "./components/PlacePage";
+import { Safe } from "./components/Safe";
 import { Stories } from "./components/Stories";
 import { pageOf } from "./lib/address";
 import { hideScene, type Entry } from "./lib/atlas";
 import { sceneOfDay } from "./lib/game";
 import { follow } from "./lib/input";
+import { matched, useFile } from "./lib/load";
 import type { Shapes } from "./lib/map";
 import { ABOUT, entryTitle, GAME, HOME, MAP, MISSING, placeTitle, storiesCard } from "./lib/pages";
-import { useToday } from "./lib/today";
+import { usePhotoWaits, useToday } from "./lib/today";
 import type { Place, Scene, Story } from "./types";
-
-async function get<T>(url: string): Promise<T> {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
-  return (await r.json()) as T;
-}
-
-/** Loads a file the first time a page needs it. Each new visit and each `retry` tries again after a failure. */
-function useFile<T>(url: string, wanted: boolean, visit: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const loading = useRef(false);
-  useEffect(() => {
-    if (!wanted || data || loading.current) return;
-    loading.current = true;
-    setFailed(false);
-    get<T>(url)
-      .then(setData, () => setFailed(true))
-      .finally(() => (loading.current = false));
-  }, [url, wanted, visit, data, attempt]);
-  return { data, failed: failed && !data, retry: () => setAttempt((n) => n + 1) };
-}
 
 const here = () => ({ path: location.pathname, query: location.search });
 
@@ -44,11 +23,13 @@ export function App() {
   const [{ path, query }, setAt] = useState(here);
   const { kind, id } = pageOf(path);
 
-  const places = useFile<Place[]>("/scenes/index.json", kind !== "saan-ito", path);
-  const stories = useFile<Story[]>("/scenes/stories.json", kind !== "saan-ito" && kind !== "about", path);
+  const withPlaces = kind !== "saan-ito" && kind !== "embed-map";
+  const placeFile = useFile<Place[]>("/scenes/index.json", withPlaces, path);
+  const storyFile = useFile<Story[]>("/scenes/stories.json", withPlaces && kind !== "about", path);
   const scenes = useFile<Scene[]>("/game/scenes.json", kind === "saan-ito", path);
-  const atlas = useFile<Entry[]>("/atlas/index.json", kind === "map", path);
+  const atlas = useFile<Entry[]>("/atlas/index.json", kind === "map" || kind === "embed-map", path);
   const shapes = useFile<Shapes>("/game/provinces.json", kind === "saan-ito" || kind === "map", path);
+  const { places, stories } = useMemo(() => matched(placeFile.data, storyFile.data), [placeFile.data, storyFile.data]);
 
   // The map and the tab title must not name the place of today's puzzle.
   const today = useToday();
@@ -56,6 +37,7 @@ export function App() {
     const all = atlas.data ?? [];
     return hideScene(all, sceneOfDay(all.flatMap((e) => e.game ?? []), today));
   }, [atlas.data, today]);
+  const photoWaits = usePhotoWaits(today);
 
   const go = useCallback((to: string) => {
     history.pushState(null, "", to);
@@ -75,21 +57,23 @@ export function App() {
     return () => removeEventListener("popstate", back);
   }, []);
 
-  const place = id ? places.data?.find((p) => p.id === id) : places.data?.[0];
+  const place = id ? places?.find((p) => p.id === id) : places?.[0];
+  // The map hides one place each day. A frame on another site must work on that day too.
+  const entry = atlas.data?.find((e) => e.id === id);
   const missing =
     kind === "missing" ||
-    ((kind === "story" || kind === "embed") && !!places.data && !place) ||
-    (kind === "map" && !!id && !!atlas.data && !atlas.data.some((e) => e.id === id));
+    ((kind === "story" || kind === "embed") && !!places && !place) ||
+    ((kind === "map" || kind === "embed-map") && !!id && !!atlas.data && !entry);
 
-  const entry = kind === "map" && shown.find((e) => e.id === id);
   // The HTML file already has the right title, so it stays until the data can name the place.
   const title = missing
     ? MISSING.title
     : {
         story: id ? place && placeTitle(place) : HOME.title,
         embed: place && placeTitle(place),
-        stories: stories.data && storiesCard(stories.data.length).title,
-        map: entry ? entryTitle(entry) : (!id || atlas.data) && MAP.title,
+        "embed-map": entry && entryTitle(entry),
+        stories: stories && storiesCard(stories.length).title,
+        map: entry && shown.includes(entry) ? entryTitle(entry) : (!id || atlas.data) && MAP.title,
         "saan-ito": GAME.title,
         about: ABOUT.title,
         missing: MISSING.title,
@@ -98,24 +82,46 @@ export function App() {
     if (title) document.title = title;
   }, [title]);
 
-  const link = (to: string, text: string, current: boolean) => (
+  const content = useRef<HTMLDivElement>(null);
+  /** The page that has the focus. On the first page of a visit, the browser takes care of it. */
+  const arrived = useRef(path);
+  const [said, setSaid] = useState("");
+  // A new page can still be loading. Then this runs again until the title stands on the screen.
+  useEffect(() => {
+    if (arrived.current === path) return;
+    const heading =
+      document.querySelector<HTMLElement>("main [data-arrive]") ?? document.querySelector<HTMLElement>("main h1");
+    if (!heading) return;
+    arrived.current = path;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    setSaid(title || heading.textContent!);
+  });
+
+  const link = (to: string, text: ReactNode, current: boolean) => (
     <a href={to} aria-current={current ? "page" : undefined} onClick={follow(() => go(to))}>
       {text}
     </a>
   );
 
   const needs = {
-    story: [places, stories],
-    embed: [places, stories],
-    stories: [places, stories],
+    story: [placeFile, storyFile],
+    embed: [placeFile, storyFile],
+    "embed-map": [atlas],
+    stories: [placeFile, storyFile],
     map: [atlas],
     "saan-ito": [scenes, shapes],
-    about: [places],
+    about: [placeFile],
     missing: [],
   }[kind];
+  const retry = () => {
+    // The button goes away, so the focus must go to the page that replaces it.
+    arrived.current = "";
+    for (const file of needs) if (file.failed) file.retry();
+  };
 
   // In a frame on another site, the menu and the links of the site have no room.
-  const framed = kind === "embed";
+  const framed = kind === "embed" || kind === "embed-map" || path.startsWith("/embed/");
   let body = <Developing />;
   if (missing)
     body = (
@@ -138,37 +144,43 @@ export function App() {
     body = (
       <main className="about">
         <h1>The photos did not load</h1>
-        <p>Check your connection, then load the page again.</p>
+        <p>Check your connection, then try again.</p>
+        <div className="acts">
+          <button type="button" onClick={retry}>
+            Try again
+          </button>
+        </div>
       </main>
     );
   else if (needs.every((f) => f.data)) {
-    if (kind === "about") body = <About places={places.data!} go={go} />;
-    else if (kind === "saan-ito") body = <Game scenes={scenes.data!} shapes={shapes.data!} />;
+    if (kind === "about") body = <About places={places!} go={go} />;
+    else if (kind === "saan-ito") body = <Game scenes={scenes.data!} shapes={shapes.data!} go={go} />;
     else if (kind === "map")
       body = (
         <Atlas
           entries={shown}
           shapes={shapes.data}
           noMap={shapes.failed}
-          places={places.data}
-          stories={stories.data}
-          noStories={places.failed || stories.failed}
+          places={places}
+          stories={stories}
+          noStories={placeFile.failed || storyFile.failed}
           onRetry={() => {
-            places.retry();
-            stories.retry();
+            placeFile.retry();
+            storyFile.retry();
           }}
           id={id}
           go={go}
         />
       );
-    else if (kind === "stories") body = <Stories places={places.data!} stories={stories.data!} go={go} />;
+    else if (kind === "stories") body = <Stories places={places!} stories={stories!} go={go} />;
     else if (kind === "embed")
-      body = <Embed place={place!} story={stories.data!.find((s) => s.id === id)!} query={query} />;
+      body = <StoryEmbed place={place!} story={stories!.find((s) => s.id === id)!} query={query} />;
+    else if (kind === "embed-map") body = <MapEmbed entry={entry!} />;
     else
       body = (
         <PlacePage
-          places={places.data!}
-          stories={stories.data!}
+          places={places!}
+          stories={stories!}
           place={place!}
           home={!id}
           query={query}
@@ -178,9 +190,13 @@ export function App() {
       );
   }
 
+  body = <Safe page={path}>{body}</Safe>;
   if (framed) return body;
   return (
     <>
+      <a className="skip" href="#content" onClick={follow(() => content.current!.focus())}>
+        Skip to the content
+      </a>
       <header className="top">
         <a className="brand" href="/" onClick={follow(() => go("/"))}>
           <strong>Dati</strong>
@@ -189,11 +205,27 @@ export function App() {
         <nav aria-label="Main">
           {link("/", "Stories", (kind === "story" || kind === "stories") && !missing)}
           {link("/map", "Map", kind === "map" && !missing)}
-          {link("/saan-ito", "Saan ito?", kind === "saan-ito")}
+          {link(
+            "/saan-ito",
+            <>
+              Saan ito?
+              {photoWaits && kind !== "saan-ito" && (
+                <i className="fresh">
+                  <span className="unseen"> (a new photo today)</span>
+                </i>
+              )}
+            </>,
+            kind === "saan-ito",
+          )}
           {link("/about", "About", kind === "about")}
         </nav>
       </header>
-      {body}
+      <div id="content" ref={content} tabIndex={-1}>
+        {body}
+      </div>
+      <div className="unseen" aria-live="polite">
+        {said}
+      </div>
     </>
   );
 }

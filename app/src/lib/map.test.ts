@@ -1,8 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { boxToMap, drawMap, keepOnMap, kmToMap, MAP, spotToBox, type Shapes } from "./map";
+import { whereIs } from "./where";
 
 const shapes = JSON.parse(readFileSync("public/game/provinces.json", "utf8")) as Shapes;
+
+it("map.ts loads without a bundler, because scripts/demo-record.mjs reads it in plain Node", () => {
+  // Node does not find "./game" without its ending. A type import disappears before that.
+  expect(readFileSync("src/lib/map.ts", "utf8")).not.toMatch(/^import (?!type )[^;]*from "\.\//m);
+});
 
 describe("the guess map", () => {
   const { project, land } = drawMap(shapes);
@@ -30,6 +36,16 @@ describe("the guess map", () => {
       expect(y).toBeGreaterThanOrEqual(0);
       expect(y).toBeLessThanOrEqual(MAP.h);
     }
+  });
+
+  it.each([
+    [{ lon: 120.6, lat: 15.49 }, "Tarlac", false],
+    [{ lon: 125.54, lat: 8.95 }, "Butuan", false],
+    [{ lon: 123.9, lat: 10.45 }, "Cebu", false],
+    [{ lon: 119.3, lat: 15.5 }, "Zambales", true],
+    [{ lon: 122.6, lat: 20.6 }, "Batanes", true],
+  ] as const)("names the province at %o, or the nearest one", (spot, province, sea) => {
+    expect(whereIs(spot, shapes)).toEqual({ province, sea });
   });
 
   it("draws the land and keeps every province inside the frame", () => {

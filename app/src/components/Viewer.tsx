@@ -9,23 +9,28 @@ import {
   type ReactNode,
 } from "react";
 import { isShortcut } from "../lib/input";
+import { LIMIT_MS } from "../lib/load";
 import { usePhone } from "../lib/phone";
 import {
   clampPan,
   coverScale,
+  frameRoom,
+  hintBefore,
   homeView,
+  lookOf,
   MAX_ZOOM,
-  placeLabel,
+  partsOf,
+  placeSide,
   restSplit,
-  toStage,
+  uncover,
   zoomAt,
   type Point,
-  type Rect,
   type Size,
   type View,
 } from "../lib/view";
 import type { Mark, Side } from "../types";
 import { Developing } from "./Developing";
+import "./Viewer.css";
 
 type Props = {
   left: Side;
@@ -34,6 +39,10 @@ type Props = {
   marks?: Mark[];
   /** Plays the opening move once for each new key. */
   introKey?: string;
+  /** Where the line of a story rests, as an x in picture pixels. */
+  rest?: number;
+  /** Moves the line once to the right and back after the opening move, and asks the visitor to drag it. */
+  nudge?: boolean;
   /** Shortens the opening move, for visitors who go through many places. */
   brisk?: boolean;
   /** Leaves out the buttons and the labels, and leaves the mouse wheel to the page around a frame. */
@@ -44,32 +53,29 @@ type Props = {
 const NO_MARKS: Mark[] = [];
 const HOLD_MS = 1300;
 const MOVE_MS = 1900;
+const NUDGE = { wait: 1000, time: 1600, by: 0.18 };
 const PAN = 70;
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const byHand = () => window.matchMedia("(pointer: coarse)").matches;
+/** A visitor who dragged a line once knows how it works, so the hint stays away until the next load of the site. */
+let knows = false;
+
+type State = "yes" | "slow" | "failed";
 
 type ShotProps = {
   side: Side;
-  narrow: boolean;
+  /** The small copy is sharp enough for this viewer. */
+  light: boolean;
   zoomed: boolean;
   /** A new number asks for the full file again after a failure. */
   attempt: number;
+  /** Counts the times that the visitor asked for a photo that did not arrive. */
+  again: number;
   style: CSSProperties;
-  onEnd: (state: "yes" | "failed") => void;
+  onEnd: (state: State) => void;
   /** Says whether the small copy stands in for a full file that did not load. */
   onBlurry: (blurry: boolean) => void;
 };
-
-/** The width of a date box that holds "30 September 2026", in the text of the phone layout and of the wide one. */
-const dateWidth = (phone: boolean) => (phone ? 140 : 162);
-
-/**
- * Where the line comes to rest. A plain viewer keeps room for both date boxes, so that a frame shows both dates,
- * and it never rests in the outer quarter of the frame.
- */
-function restAt(notes: Mark[], view: View, stage: Size, image: Size, frame: { plain: boolean; phone: boolean }) {
-  const room = Math.max(dateWidth(frame.phone) + (stage.w < 700 ? 20 : 32), stage.w * 0.26);
-  return restSplit(notes, view, stage, image, frame.plain ? room : 0);
-}
 
 /** Keeps the date of "Landsat, 15 July 1990" on one line. */
 function detail(text: string): ReactNode {
@@ -84,62 +90,119 @@ function detail(text: string): ReactNode {
   );
 }
 
-/** One photo. A narrow viewer opens with the small copy and brings the full file when the visitor zooms in. */
-function Shot({ side, narrow, zoomed, attempt, style, onEnd, onBlurry }: ShotProps) {
-  const [src, setSrc] = useState(narrow && side.small ? side.small : side.src);
-  const asked = useRef(false);
-  const first = useRef(attempt);
-  // "Try again" asks for the full file at every zoom.
-  const full = zoomed || !narrow || attempt !== first.current;
+/** Each picture takes half of a page, and 1,000 px are enough for that. */
+const PAPER = 1000;
+
+/**
+ * A printed file holds the pictures without compression, so the full ones make it 8 to 14 MB. This puts a small JPEG in
+ * their place, and returns the way back.
+ */
+function shrinkForPaper(photos: Iterable<HTMLImageElement>): () => void {
+  const back: (() => void)[] = [];
+  for (const img of photos) {
+    const { src, naturalWidth: w, naturalHeight: h } = img;
+    if (w <= PAPER) continue;
+    const canvas = document.createElement("canvas");
+    canvas.width = PAPER;
+    canvas.height = Math.round((h * PAPER) / w);
+    const pen = canvas.getContext("2d")!;
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.src = canvas.toDataURL("image/jpeg", 0.85);
+    // Safari shows nothing until the new picture is ready, and the print does not wait. It prints the full one.
+    if (img.naturalWidth) back.push(() => (img.src = src));
+    else img.src = src;
+  }
+  return () => back.forEach((undo) => undo());
+}
+
+/** One photo. A small viewer opens with the small copy and brings the full file when the visitor zooms in. */
+function Shot({ side, light, zoomed, attempt, again, style, onEnd, onBlurry }: ShotProps) {
+  // A new address makes the browser drop a request that hangs.
+  const address = (file: string, turn = again) => (turn ? `${file}?again=${turn}` : file);
+  /** The address of the full file, when it is the one to show. */
+  const [sharp, setSharp] = useState(light && side.small ? null : address(side.src));
+  const waits = useRef(false);
+  const done = useRef(!!sharp);
+  /** The number of the newest request for the full file. */
+  const newest = useRef(-1);
+  const mounted = useRef(false);
+  const handled = useRef(attempt);
 
   // A note from an earlier visit to this picture must not come back.
-  useEffect(() => onBlurry(false), []);
+  useEffect(() => {
+    mounted.current = true;
+    onBlurry(false);
+    return () => void (mounted.current = false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => onEnd("slow"), LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // The small copy stays until the full file can be drawn, so that the photo never goes blank.
+  // Each zoom asks for it, and so does "Try again" at every zoom. A phone that turns keeps the small copy.
   useEffect(() => {
-    if (!full || asked.current || src === side.src) return;
-    asked.current = true;
+    const retry = attempt !== handled.current;
+    handled.current = attempt;
+    if (sharp || waits.current || !(zoomed || retry || (!light && !byHand()))) return;
+    waits.current = true;
+    const turn = ++newest.current;
+    const from = address(side.src, again + turn);
+    const missing = () => {
+      // A late failure of an old request says nothing about the newest one.
+      if (!mounted.current || done.current || turn !== newest.current) return;
+      waits.current = false;
+      onBlurry(true);
+    };
+    const timer = setTimeout(missing, LIMIT_MS);
     const next = new Image();
-    next.src = side.src;
-    next.decode().then(
-      () => {
-        setSrc(side.src);
-        onBlurry(false);
-      },
-      () => {
-        asked.current = false;
-        onBlurry(true);
-      },
-    );
-  }, [full, attempt]);
+    next.src = from;
+    next
+      .decode()
+      .then(() => {
+        // A request that seemed to hang can still bring the photo before the one after it.
+        done.current = true;
+        setSharp((old) => old ?? from);
+        if (mounted.current) onBlurry(false);
+      }, missing)
+      .finally(() => clearTimeout(timer));
+  }, [zoomed, attempt, light]);
 
   return (
     <img
       className="shot"
-      src={src}
+      src={sharp ?? address(side.small!)}
       alt={side.alt}
       style={style}
       decoding="sync"
       draggable={false}
       onLoad={() => onEnd("yes")}
-      onError={() => onEnd("failed")}
+      // The full file can still be there when the small copy is not.
+      onError={() => (sharp ? onEnd("failed") : setSharp(address(side.src)))}
     />
   );
 }
 
 export function Viewer(props: Props) {
-  const { left, right, image, marks = NO_MARKS, introKey = "", brisk = false, plain = false, children } = props;
+  const { left, right, image, marks = NO_MARKS, introKey = "", rest, children } = props;
+  const { nudge = false, brisk = false, plain = false } = props;
   const box = useRef<HTMLDivElement>(null);
   const phone = usePhone();
   const [stage, setStage] = useState<Size>({ w: 0, h: 0 });
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
   const [split, setSplit] = useState(() => (introKey && !still() ? 1 : 0.5));
-  const [loaded, setLoaded] = useState<Record<string, "yes" | "failed">>({});
+  const [loaded, setLoaded] = useState<Record<string, State>>({});
+  const [tries, setTries] = useState<Record<string, number>>({});
   /** The pictures that show their small copy because the full file did not load. */
   const [blurry, setBlurry] = useState<string[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [whole, setWhole] = useState(false);
   const [sizes, setSizes] = useState<Record<string, Size>>({});
+  /** The place whose opening move has ended without the visitor. */
+  const [rested, setRested] = useState<string | null>(null);
+  const [asks, setAsks] = useState(!knows);
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef(0);
   const holding = useRef<number | null>(null);
@@ -152,8 +215,25 @@ export function Viewer(props: Props) {
   const sides = useRef<Record<string, number>>({});
   const viewNow = useRef(view);
   viewNow.current = view;
+  const splitNow = useRef(split);
+  splitNow.current = split;
   const notes = useRef(marks);
   notes.current = marks;
+  const look = lookOf(stage, whole);
+  const { small, big, ring } = look;
+  const buttons = !plain;
+  // Safari on an iPhone does not have this value at all.
+  const canFill = buttons && !!document.fullscreenEnabled;
+  const hint = nudge && asks && rested === introKey;
+  const frame = { stage, look, buttons, canFill, whole, strip: !!children, hint };
+  /** What decides which labels show. The drawing and the move to a new year read the same values. */
+  const setting = (sizeOf: (label: string) => Size | undefined) => {
+    return { ...frame, notes: plain ? NO_MARKS : marks, view, image, sizeOf };
+  };
+
+  const homeNow = () => homeView(notes.current, stage, image, rest);
+  /** Where the line comes to rest. A frame on another site keeps room for its dates. */
+  const restAt = (v: View) => restSplit(notes.current, v, stage, image, plain ? frameRoom(stage) : 0, rest);
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -171,33 +251,52 @@ export function Viewer(props: Props) {
     return () => document.removeEventListener("fullscreenchange", check);
   }, []);
 
+  useEffect(() => {
+    let undo = () => {};
+    const before = () => (undo = shrinkForPaper(box.current!.querySelectorAll<HTMLImageElement>(".shot")));
+    const after = () => undo();
+    addEventListener("beforeprint", before);
+    addEventListener("afterprint", after);
+    return () => {
+      removeEventListener("beforeprint", before);
+      removeEventListener("afterprint", after);
+    };
+  }, []);
+
   // A new window size, for example a phone on its side, opens the place again unless the visitor moved something.
   useEffect(() => {
     if (!stage.w) return;
     if (opened.current !== introKey || steered.current === introKey) return setView((v) => clampPan(v, stage, image));
-    const home = homeView(notes.current, stage, image);
+    const home = homeNow();
     setView(home);
-    if (slid.current !== introKey) setSplit(restAt(notes.current, home, stage, image, { plain, phone }));
+    if (slid.current !== introKey) setSplit(restAt(home));
   }, [stage, image]);
 
+  const readSizes = (): Record<string, Size> => {
+    const found = [...box.current!.querySelectorAll<HTMLElement>(".mark em")];
+    return Object.fromEntries(found.map((e) => [e.textContent!, { w: e.offsetWidth, h: e.offsetHeight }]));
+  };
+
   // Measure each label's text once it has its font, so that the text can go where it fits.
-  const narrow = stage.w < 700;
   const names = marks.map((m) => m.label).join("|");
   useLayoutEffect(() => {
     let on = true;
     const measure = () => {
-      if (!on) return;
-      const found = [...box.current!.querySelectorAll<HTMLElement>(".mark em")];
-      setSizes(Object.fromEntries(found.map((e) => [e.textContent!, { w: e.offsetWidth, h: e.offsetHeight }])));
+      if (on) setSizes(readSizes());
     };
     measure();
     void document.fonts.ready.then(measure);
     return () => void (on = false);
-  }, [names, narrow, whole]);
+  }, [names, small, big, look.most]);
 
   const bothReady = loaded[left.src] === "yes" && loaded[right.src] === "yes";
   const failed = loaded[left.src] === "failed" || loaded[right.src] === "failed";
-  const retry = () => setLoaded((r) => Object.fromEntries(Object.entries(r).filter(([, state]) => state === "yes")));
+  const slow = loaded[left.src] === "slow" || loaded[right.src] === "slow";
+  const retry = () => {
+    const missing = [left.src, right.src].filter((src) => loaded[src] !== "yes");
+    setTries((t) => ({ ...t, ...Object.fromEntries(missing.map((src) => [src, (t[src] ?? 0) + 1])) }));
+    setLoaded((r) => Object.fromEntries(Object.entries(r).filter(([, state]) => state === "yes")));
+  };
   const sharpen = () => {
     setBlurry([]);
     setAttempt((n) => n + 1);
@@ -214,11 +313,12 @@ export function Viewer(props: Props) {
     // Another year loads a new picture. The move must not play again and take the line away from the visitor.
     if (!stage.w || opened.current === introKey) return;
     // A visitor who already zoomed or moved the photo keeps that view.
-    const home = steered.current === introKey ? viewNow.current : homeView(notes.current, stage, image);
-    const rest = restAt(notes.current, home, stage, image, { plain, phone });
+    const home = steered.current === introKey ? viewNow.current : homeNow();
+    const end = restAt(home);
     const finish = () => {
       opened.current = introKey;
-      setSplit(rest);
+      setSplit(end);
+      setRested(introKey);
     };
     setView(home);
     if (!introKey || still()) return finish();
@@ -231,7 +331,7 @@ export function Viewer(props: Props) {
       const k = Math.min(1, Math.max(0, (t - t0) / (MOVE_MS * pace)));
       if (k === 1) return finish();
       moving = k > 0;
-      setSplit(1 - (1 - (1 - k) ** 3) * (1 - rest));
+      setSplit(1 - (1 - (1 - k) ** 3) * (1 - end));
       intro.current = requestAnimationFrame(run);
     };
     intro.current = requestAnimationFrame(run);
@@ -240,6 +340,71 @@ export function Viewer(props: Props) {
       if (moving && opened.current !== introKey) finish();
     };
   }, [introKey, bothReady, stage, image]);
+
+  // The nudge runs once for each visit of the page. A touch or a key ends it at once, also before it starts.
+  const nudged = useRef(false);
+  const halt = useRef(() => {});
+  useEffect(() => {
+    if (!nudge) return;
+    nudged.current = false;
+    const stop = () => {
+      nudged.current = true;
+      halt.current();
+    };
+    const signs = ["pointerdown", "keydown", "wheel"];
+    for (const sign of signs) addEventListener(sign, stop, { capture: true, passive: true });
+    return () => {
+      for (const sign of signs) removeEventListener(sign, stop, { capture: true });
+    };
+  }, [nudge]);
+
+  // After a second at rest, the line moves to the right and back.
+  const ready = nudge && asks && bothReady && rested === introKey;
+  useEffect(() => {
+    if (!ready || nudged.current || still()) return;
+    const from = splitNow.current;
+    let frame = 0;
+    let start = 0;
+    const run = (t: number) => {
+      start ||= t;
+      const k = Math.min(1, (t - start) / NUDGE.time);
+      setSplit(from + (Math.min(NUDGE.by, 1 - from) * (1 - Math.cos(2 * Math.PI * k))) / 2);
+      if (k < 1) frame = requestAnimationFrame(run);
+    };
+    const timer = setTimeout(() => {
+      nudged.current = true;
+      frame = requestAnimationFrame(run);
+    }, NUDGE.wait);
+    const stop = () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+    halt.current = stop;
+    // A new window size gives the line a new resting place.
+    addEventListener("resize", stop);
+    return () => {
+      stop();
+      removeEventListener("resize", stop);
+    };
+  }, [ready]);
+
+  // A new year must show, with its label if it has one. The line moves only when it hides them.
+  const shown = useRef({ introKey, left: left.src, right: right.src });
+  useEffect(() => {
+    const was = shown.current;
+    shown.current = { introKey, left: left.src, right: right.src };
+    if (was.introKey !== introKey || opened.current !== introKey) return;
+    // An earlier year can change the later one too.
+    const changed: Mark["side"][] = [];
+    if (was.left !== left.src) changed.push("then");
+    if (was.right !== right.src) changed.push("now");
+    if (!changed.length) return;
+    const texts = readSizes();
+    const next = uncover(changed, splitNow.current, setting((label) => texts[label]));
+    if (next === splitNow.current) return;
+    slid.current = introKey;
+    setSplit(next);
+  }, [introKey, left.src, right.src]);
 
   const here = (e: { clientX: number; clientY: number }): Point => {
     const r = box.current!.getBoundingClientRect();
@@ -254,6 +419,8 @@ export function Viewer(props: Props) {
   const slide = (next: number) => {
     takeOver();
     slid.current = introKey;
+    knows = true;
+    setAsks(false);
     setSplit(Math.min(1, Math.max(0, next)));
   };
 
@@ -343,40 +510,7 @@ export function Viewer(props: Props) {
     transform: `translate(${stage.w / 2 + view.x - (image.w * s) / 2}px, ${stage.h / 2 + view.y - (image.h * s) / 2}px)`,
   };
   const cut = split * 100;
-  // Text on a projector is one and a half times as large. The sizes in index.css match these.
-  const big = whole ? 1.5 : 1;
-  const ring = narrow ? 23 : 32 * big;
-  const rim = narrow ? 12 : 24;
-  /** Each date box stays on its own side of the line. With less room it shows only the year, and then it goes. */
-  const dateBox = (side: number) => {
-    const room = side * stage.w - rim - 8;
-    const year = (phone ? 76 : 90) * big;
-    const date = dateWidth(phone) * big;
-    if (room < date) return { w: year, h: 46 * big, full: false, on: room >= year };
-    const w = Math.min(narrow ? Math.max(stage.w * 0.34, date) : 260 * big, room);
-    return { w, h: (w < 235 * big ? 90 : 66) * big, full: true, on: true };
-  };
-  const [before, after] = [dateBox(split), dateBox(1 - split)];
-  const buttons = !plain;
-  const canFill = buttons && document.fullscreenEnabled;
-  const foot = stage.h - (narrow ? 38 : 44);
-  /** The parts that a label must not cover: the buttons, the handle on the line, and the two date tags. */
-  const controls: Rect[] = [
-    ...(buttons ? [{ x: stage.w - rim - 44, y: foot - 88, w: 44, h: 88 }] : []),
-    ...(canFill ? [{ x: rim, y: foot - 40, w: whole ? 160 : 104, h: 40 }] : []),
-    { x: split * stage.w - 26, y: stage.h / 2 - 26, w: 52, h: 52 },
-    ...(before.on ? [{ x: rim, y: rim, w: before.w, h: before.h }] : []),
-    ...(after.on ? [{ x: stage.w - rim - after.w, y: rim, w: after.w, h: after.h }] : []),
-    // The film strip along the bottom edge of a story picture.
-    ...(children ? [{ x: 0, y: stage.h - 26, w: stage.w, h: 26 }] : []),
-  ];
-  /** A ring under a control points at nothing that a visitor can see. */
-  const covered = (p: Point) =>
-    controls.some((c) => {
-      const wide = Math.min(p.x + ring, c.x + c.w) - Math.max(p.x - ring, c.x);
-      const high = Math.min(p.y + ring, c.y + c.h) - Math.max(p.y - ring, c.y);
-      return wide > 0 && high > 0 && wide * high > 0.2 * (2 * ring) ** 2;
-    });
+  const { before, after } = partsOf({ ...frame, split });
 
   // The size of the viewer decides which file to load, so nothing loads before the size is known.
   const shot = (side: Side) =>
@@ -384,37 +518,25 @@ export function Viewer(props: Props) {
     loaded[side.src] !== "failed" && (
       // A new picture gets a new element. A reused one shows the old picture under the new date until the load ends.
       <Shot
-        key={side.src}
+        key={`${side.src} ${tries[side.src] ?? 0}`}
         side={side}
-        narrow={narrow}
+        light={look.light}
         zoomed={view.zoom > 1}
         attempt={attempt}
+        again={tries[side.src] ?? 0}
         style={placed}
-        onEnd={(state) => setLoaded((r) => ({ ...r, [side.src]: state }))}
+        onEnd={(state) => setLoaded((r) => (state === "slow" && r[side.src] ? r : { ...r, [side.src]: state }))}
         onBlurry={(on) => setBlurry((all) => [...all.filter((src) => src !== side.src), ...(on ? [side.src] : [])])}
       />
     );
 
   /** Labels belong to their own photo, so the line hides them together with it. */
   const written = (side: Mark["side"]) => {
-    const [from, to] = side === "then" ? [0, split * stage.w] : [split * stage.w, stage.w];
-    const rings = (plain ? NO_MARKS : marks)
-      .filter((m) => m.side === side)
-      .map((m) => ({ m, p: toStage(m, view, stage, image) }))
-      .map(({ m, p }) => ({ m, p, seen: p.x > from + 24 && p.x < to - 24 && !covered(p) }));
-    const taken = [...controls];
-    return rings.map(({ m, p, seen }) => {
-      const text = sizes[m.label];
-      const others = rings
-        .filter((r) => r.seen && r.m !== m)
-        .map((r) => ({ x: r.p.x - ring, y: r.p.y - ring, w: 2 * ring, h: 2 * ring }));
-      const area = { from, to, stage, ring, blocked: [...taken, ...others] };
-      const drawn = loaded[(side === "then" ? left : right).src] === "yes";
-      const at = seen && text && drawn ? placeLabel(p, text, area, sides.current[m.label]) : null;
-      if (at) {
-        taken.push({ ...at, ...text! });
-        sides.current[m.label] = at.side;
-      }
+    const { src, label: year } = side === "then" ? left : right;
+    const drawn = loaded[src] === "yes";
+    const labels = placeSide(side, split, setting((label) => (drawn ? sizes[label] : undefined)), sides.current);
+    return labels.map(({ note: m, p, text: at }) => {
+      if (at) sides.current[m.label] = at.side;
       return (
         <span
           key={m.label}
@@ -425,15 +547,38 @@ export function Viewer(props: Props) {
           <svg viewBox="0 0 64 64" aria-hidden="true">
             <path d="M34 7C17 5 6 16 7 33c1 16 14 25 29 23 15-2 23-14 21-28C55 14 43 6 27 9" />
           </svg>
-          <em style={at ? { transform: `translate(${at.x - p.x}px, ${at.y - p.y}px)` } : undefined}>{m.label}</em>
+          <em
+            role="img"
+            aria-label={m.label.includes(year) ? m.label : `${m.label}, ${year}`}
+            style={at ? { transform: `translate(${at.x - p.x}px, ${at.y - p.y}px)` } : undefined}
+          >
+            {m.label}
+          </em>
         </span>
       );
     });
   };
 
+  const kinds = {
+    small,
+    short: look.short,
+    // Where the page around the photo scrolls. In full screen it does not.
+    swipes: (phone || plain) && !whole,
+    zoomed: view.zoom > 1,
+    whole,
+  };
+  const numbers = {
+    "--ring": `${ring}px`,
+    "--rim": `${look.rim}px`,
+    "--foot": `${look.foot}px`,
+    "--most": `${look.most}px`,
+    "--big": big,
+  } as CSSProperties;
+
   return (
     <div
-      className={view.zoom > 1 ? "viewer zoomed" : "viewer"}
+      className={["viewer", ...Object.entries(kinds).flatMap(([name, on]) => (on ? name : []))].join(" ")}
+      style={numbers}
       ref={box}
       role="group"
       tabIndex={0}
@@ -450,7 +595,7 @@ export function Viewer(props: Props) {
         {shot(right)}
       </div>
 
-      {!bothReady && <Developing onRetry={failed ? retry : undefined} />}
+      {!bothReady && <Developing onRetry={failed || slow ? retry : undefined} slow={!failed} />}
       {bothReady && [left, right].some((s) => blurry.includes(s.src)) && (
         <div className="blurry" role="alert">
           <p>The sharper picture did not load.</p>
@@ -502,6 +647,11 @@ export function Viewer(props: Props) {
             <path d="M9 6 3 12l6 6M15 6l6 6-6 6" />
           </svg>
         </i>
+        {hint && (
+          <span className={hintBefore(split * stage.w) ? "drag before" : "drag"} aria-hidden="true">
+            Drag me
+          </span>
+        )}
       </div>
 
       {canFill && (
@@ -511,10 +661,21 @@ export function Viewer(props: Props) {
       )}
       {buttons && (
         <div className="zoom" role="group" aria-label="Zoom">
-          <button type="button" onClick={() => zoomBy(1.5)} disabled={view.zoom >= MAX_ZOOM} aria-label="Zoom in">
+          {/* Not `disabled`, because a disabled button drops the focus of the keyboard at the limit. */}
+          <button
+            type="button"
+            aria-label="Zoom in"
+            aria-disabled={view.zoom >= MAX_ZOOM}
+            onClick={() => view.zoom < MAX_ZOOM && zoomBy(1.5)}
+          >
             +
           </button>
-          <button type="button" onClick={() => zoomBy(1 / 1.5)} disabled={view.zoom <= 1} aria-label="Zoom out">
+          <button
+            type="button"
+            aria-label="Zoom out"
+            aria-disabled={view.zoom <= 1}
+            onClick={() => view.zoom > 1 && zoomBy(1 / 1.5)}
+          >
             −
           </button>
         </div>

@@ -5,8 +5,8 @@ type Props = {
   id: string;
   title: string;
   picture: Poster;
-  /** The code for other sites. A map place has none. */
-  embed?: string;
+  /** The code that puts the two pictures on another site. */
+  embed: string;
 };
 
 /** The row under the two pictures: send them, save them, or put them on another site. */
@@ -43,14 +43,14 @@ export function Tools({ id, title, picture, embed }: Props) {
         <button type="button" onClick={download} disabled={busy}>
           Download
         </button>
-        {embed && (
-          <button type="button" onClick={async () => tell(await copy(embed), "Code", embed)}>
-            Embed
-          </button>
-        )}
+        <button type="button" onClick={async () => tell(await copy(embed), "Code", embed)}>
+          Embed
+        </button>
         <p role="status">{said}</p>
       </div>
       <p className="credit">{credit}</p>
+      {/* Only on paper, so that a reader of a handout can find the page. */}
+      <p className="address">This page: {address}</p>
     </div>
   );
 }

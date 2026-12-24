@@ -1,0 +1,420 @@
+/*
+ * The two photos with the line between them. Viewer.tsx sets the classes small, short, swipes, zoomed and whole,
+ * and the variables --ring, --rim, --foot, --big and --most. The numbers come from lookOf in lib/view.ts.
+ */
+
+/* The text over a photo that is on its way. The first load of a page and the game use it too. */
+
+.developing {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  pointer-events: none;
+}
+
+/* The text stays readable over the small picture. */
+.viewer > .developing {
+  color: var(--paper);
+  text-shadow:
+    0 0 3px var(--film),
+    0 0 10px var(--film);
+}
+
+.developing.failed {
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgb(14 15 12 / 72%);
+  color: var(--paper);
+  text-align: center;
+}
+
+.developing button,
+.blurry button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid var(--rule);
+  background: var(--film);
+  pointer-events: auto;
+}
+
+.developing button:hover,
+.blurry button:hover {
+  background: var(--rule);
+}
+
+/* The small picture stays in sight behind this note. */
+.blurry {
+  position: absolute;
+  left: var(--rim);
+  bottom: calc(var(--foot) + 48px);
+  z-index: 8;
+  display: grid;
+  gap: 8px;
+  max-width: 230px;
+  padding: 10px 12px 12px;
+  background: rgb(14 15 12 / 92%);
+  font-size: 14px;
+}
+
+.viewer.short .blurry {
+  bottom: var(--foot);
+}
+
+/* The photos */
+
+.viewer {
+  --text: 14px;
+  --year: 26px;
+  --hand-size: 24px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: #1b1c18;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer.small {
+  --text: 12px;
+  --year: 21px;
+  --hand-size: 19px;
+}
+
+.viewer:active {
+  cursor: grabbing;
+}
+
+/* The photos cover the outline of the viewer itself, so the ring is a layer above them. */
+.viewer:focus-visible {
+  outline: none;
+}
+
+.viewer:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  border: 3px solid var(--pencil);
+  box-shadow: inset 0 0 0 2px var(--film);
+  pointer-events: none;
+}
+
+.written {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.shot,
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.reveal {
+  /* Hides the left picture while the right one loads. */
+  background: var(--film);
+  position: absolute;
+  inset: 0;
+}
+
+/* The line and its handle */
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 48px;
+  margin-left: -24px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 22px;
+  width: 4px;
+  background: var(--pencil);
+  box-shadow: 0 0 0 1px rgb(14 15 12 / 55%);
+}
+
+.line i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: var(--pencil);
+  box-shadow: 0 0 0 1px rgb(14 15 12 / 55%);
+}
+
+.line svg {
+  width: 26px;
+  fill: none;
+  stroke: var(--film);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line:focus-visible {
+  outline: none;
+}
+
+.line:focus-visible i {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* A swipe up or down scrolls the page. The handle and a zoomed photo keep every direction for themselves. */
+.viewer.swipes:not(.zoomed),
+.viewer.swipes:not(.zoomed) .line {
+  touch-action: pan-y;
+}
+
+.viewer.swipes .line i {
+  touch-action: none;
+}
+
+.drag {
+  position: absolute;
+  top: 50%;
+  left: 54px;
+  padding: 3px 8px 2px;
+  background: rgb(14 15 12 / 72%);
+  color: var(--pencil);
+  font: 400 24px/1.05 var(--hand);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.drag.before {
+  right: 54px;
+  left: auto;
+}
+
+/* The dates. The line passes under them, so it never cuts through their text. */
+
+.tag {
+  position: absolute;
+  top: var(--rim);
+  z-index: 7;
+  padding: 7px 12px 8px;
+  background: rgb(14 15 12 / 92%);
+  font-size: calc(var(--text) * var(--big));
+  line-height: 1.35;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.tag b {
+  display: block;
+  font-size: calc(var(--year) * var(--big));
+  line-height: 1.15;
+}
+
+.tag span {
+  color: var(--soft);
+}
+
+.tag time {
+  white-space: nowrap;
+}
+
+.tag.left {
+  left: var(--rim);
+}
+
+.tag.right {
+  right: var(--rim);
+  text-align: right;
+}
+
+/* The labels */
+
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.mark.on {
+  opacity: 1;
+}
+
+.mark svg {
+  position: absolute;
+  width: calc(var(--ring) * 2);
+  height: calc(var(--ring) * 2);
+  margin: calc(var(--ring) * -1) 0 0 calc(var(--ring) * -1);
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1.5px rgb(14 15 12 / 90%));
+}
+
+.mark em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: var(--most);
+  padding: 2px 8px 1px;
+  background: rgb(14 15 12 / 72%);
+  color: var(--pencil);
+  font: 400 calc(var(--hand-size) * var(--big)) / 1.05 var(--hand);
+}
+
+/* The buttons. The look of the zoom buttons is in index.css, because the maps have them too. */
+
+.viewer .zoom {
+  right: var(--rim);
+  bottom: var(--foot);
+}
+
+.viewer.short .zoom {
+  grid-auto-flow: column;
+}
+
+.viewer.short .zoom button + button {
+  border-top: 1px solid var(--rule);
+  border-left: 0;
+}
+
+.fill {
+  position: absolute;
+  left: var(--rim);
+  bottom: var(--foot);
+  z-index: 7;
+  width: 104px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: var(--film);
+  font-size: 14px;
+}
+
+.fill:hover {
+  background: var(--rule);
+}
+
+/* "Leave full screen" is a longer text. */
+.viewer.whole .fill {
+  width: 160px;
+  font-size: 16px;
+}
+
+/* The film strip along the bottom edge of a story picture */
+
+.edge {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 7;
+  overflow: hidden;
+  height: 26px;
+  padding: 0 var(--rim);
+  background: var(--film);
+  color: var(--edge);
+  font: 400 12px/26px var(--mono);
+  letter-spacing: 0.06em;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.viewer.small .edge {
+  font-size: 10px;
+}
+
+/* A small viewer has room for one photo number. */
+.viewer.small .edge span + span {
+  display: none;
+}
+
+/* Windows high contrast takes the colours away, and then the handle is a black disc on a black line. */
+
+@media (forced-colors: active) {
+  .line {
+    forced-color-adjust: none;
+  }
+
+  .viewer:focus-visible::after {
+    border-color: Highlight;
+  }
+
+  .mark svg {
+    stroke: CanvasText;
+  }
+}
+
+/* The line cuts two pictures in the same place on a screen. On paper they stand side by side. */
+
+@media print {
+  .viewer > :not(.shot, .reveal, .tag) {
+    display: none !important;
+  }
+
+  .viewer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1mm 6mm;
+    height: auto !important;
+    overflow: visible;
+    background: none;
+  }
+
+  .shot {
+    position: static;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .reveal {
+    position: static;
+    grid-area: 1 / 2;
+    background: none;
+    clip-path: none !important;
+  }
+
+  .viewer .tag {
+    position: static;
+    grid-area: 2 / 1;
+    max-width: none !important;
+    padding: 0;
+    background: none;
+    font-size: 11pt;
+    text-align: left;
+    opacity: 1 !important;
+  }
+
+  .viewer .tag.right {
+    grid-area: 2 / 2;
+  }
+
+  .tag b,
+  .tag span[hidden] {
+    display: inline;
+    font-size: inherit;
+  }
+}

@@ -41,13 +41,15 @@ Between 1979 and 1984, US spy satellites photographed the Philippines on film. D
 
 The map has a dot for each place where the old photo is clear. Type the name of a town, or tap a dot. Each pair of pictures shows 12 by 9 kilometres. Most dots are on Luzon, because the archive has few clear photos of the other islands. The page leaves out the place in today's puzzle, so it shows 300.
 
+If the map does not have your town, the search shows the nearest pictures, with the distance and the direction.
+
 The map does not show the Visayas. A search for a town there leads to the stories of Cebu and Tacloban.
 
 [![A recording of the map page. A visitor taps a dot and drags the line between the two pictures. Then the visitor types Davao City and opens it from the results.](docs/demo/find.gif)](docs/demo/find.mp4)
 
 ## Guess the place in a new photo every day
 
-"Saan ito?" means "Where is this?". You get one old photo and five guesses on a map. Each miss tells you how far away the place is, and in which direction.
+"Saan ito?" means "Where is this?". You get one old photo and five guesses on a map. Each miss tells you how far away the place is, and in which direction. The game has 120 photos, so it starts again on 22 April 2027.
 
 [![A recording of the game. A visitor taps the map, reads how far away the guess was, and guesses again. Then the old photo slides open to a recent picture.](docs/demo/guess.gif)](docs/demo/guess.mp4)
 
@@ -55,13 +57,13 @@ The map does not show the Visayas. A search for a town there leads to the storie
 
 - **Share** sends the address of a place with the years that you picked.
 - **Download** makes one picture file with both pictures, their dates and the credit.
-- **Embed** copies the code that puts a story on your own site.
+- **Embed** copies the code that puts a story or a place of the map on your own site.
 - **Full screen** fills a classroom screen and makes the labels larger.
 - Print a story to get a one-page handout with room for an answer.
 - The page `/stories` lists every story by theme.
 - The game counts your wins in a row, and you can send your result without giving the answer away.
 
-The pictures are free to use. Keep the credit line, because the CC BY 4.0 licence asks for it.
+The pictures are free to use. Keep the credit line, because the CC BY 4.0 licence and Copernicus ask for it. It gives the year of the recent picture, for example: "Pictures: USGS. Contains modified Copernicus Sentinel data 2025. Lined up by Dati, CC BY 4.0."
 
 ## The site also fits a phone screen
 
@@ -115,9 +117,9 @@ pnpm dev          # open http://localhost:5184
 To run the checks, stay in the `app` folder:
 
 ```bash
-pnpm test                                # unit tests
-pnpm exec playwright install chromium    # once, for the browser tests
-pnpm e2e                                 # browser tests, desktop and phone
+pnpm test                                       # unit tests
+pnpm exec playwright install chromium webkit    # once, for the browser tests
+pnpm e2e                                        # browser tests, desktop, phone and the engine of Safari
 ```
 
 You need the next steps only to build the story pictures again from the archives. Install [uv](https://docs.astral.sh/uv/), and start in the top folder of the repository:

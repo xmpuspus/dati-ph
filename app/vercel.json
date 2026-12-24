@@ -7,6 +7,13 @@
   "git": { "deploymentEnabled": { "**": false, "main": true } },
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/map/corregidor-bay-bataan", "destination": "/map/corregidor-island-cavite", "permanent": true },
+    { "source": "/map/bamban-south-tarlac", "destination": "/map/bamban-tarlac", "permanent": true },
+    { "source": "/map/san-juan-rizal", "destination": "/map/taytay-rizal", "permanent": true },
+    { "source": "/embed/map/bamban-south-tarlac", "destination": "/embed/map/bamban-tarlac", "permanent": true },
+    { "source": "/embed/map/san-juan-rizal", "destination": "/embed/map/taytay-rizal", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -19,7 +26,7 @@
       ]
     },
     {
-      "source": "/embed/(pinatubo|manila|subic|taal|bulacan|mapanuepe|sanroque|santacruz|macabebe|botolan|kawit|calamba|dasmarinas|newclark|tayug|navotas|solar|lamesa|alabang|gensan|cagayandeoro|davao|tuguegarao|pulangi|tagoloan|kabacan|cebu|tacloban)",
+      "source": "/embed/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -28,7 +35,7 @@
       ]
     },
     {
-      "source": "/((?!embed/(?:pinatubo|manila|subic|taal|bulacan|mapanuepe|sanroque|santacruz|macabebe|botolan|kawit|calamba|dasmarinas|newclark|tayug|navotas|solar|lamesa|alabang|gensan|cagayandeoro|davao|tuguegarao|pulangi|tagoloan|kabacan|cebu|tacloban)$).*)",
+      "source": "/((?!embed/).*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
         {
@@ -37,10 +44,6 @@
         }
       ]
     },
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/scenes/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }] },
-    { "source": "/game/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }] },
-    { "source": "/atlas/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }] },
-    { "source": "/share/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }] }
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }

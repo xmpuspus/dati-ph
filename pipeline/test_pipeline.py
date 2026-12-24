@@ -11,6 +11,7 @@ import align_all
 import cv2
 import fetch_open
 import game_today
+import get_spy
 import merge
 import numpy as np
 import pytest
@@ -258,6 +259,33 @@ def test_a_failed_fit_removes_the_earlier_one(tmp_path, monkeypatch):
     monkeypatch.setattr(register, "line_up", lambda place, frame: {"ok": False})
     assert register.run({"id": "taal"}, "F1") == {"ok": False}
     assert not any(f.exists() for f in old)
+
+
+def test_one_list_describes_every_strip_that_a_place_uses():
+    known = json.loads((ROOT / "data" / "game" / "frames.json").read_text())
+    listed = json.loads((ROOT / "pipeline" / "map_places.json").read_text())["places"]
+    used = {f for frames in merge.FRAMES.values() for f in frames} | {f for p in listed for f in p["frames"]}
+    for frame in used:
+        assert merge.META[frame]["date"] == known[frame]["date"]
+        assert register.corners(frame).tolist() == known[frame]["corners"]
+        assert register.corners(frame).shape == (4, 2)
+        assert known[frame]["preview"].startswith(get_spy.HOST)
+    assert not (ROOT / "data" / "spy" / "corners.json").exists(), "a second list can say something else"
+
+
+def test_the_download_of_the_strips_makes_its_own_folder(tmp_path, monkeypatch):
+    asked = []
+
+    def answer(request, timeout):
+        asked.append(request.full_url)
+        return io.BytesIO(b"\xff\xd8a photo")
+
+    monkeypatch.setattr(get_spy, "SPY", tmp_path / "data" / "spy")
+    monkeypatch.setattr(get_spy.urllib.request, "urlopen", answer)
+    get_spy.main()
+    wanted = {f for frames in merge.FRAMES.values() for f in frames}
+    assert {p.stem for p in (tmp_path / "data" / "spy").glob("*.jpg")} == wanted
+    assert set(asked) == {merge.META[f]["preview"] for f in wanted}
 
 
 def swung_film(place, corners, shape, scene, east):
@@ -547,11 +575,90 @@ def test_a_read_failure_does_not_pass_as_a_missing_scene(monkeypatch):
     def refuse(*a, **k):
         raise RasterioIOError("timed out")
 
-    monkeypatch.setattr(fetch_open, "candidates", lambda place, period: [("1992-01-26", [{"id": "a"}])])
+    monkeypatch.setattr(
+        fetch_open, "candidates", lambda place, period: [("1992-01-26", [{"id": "a", "assets": {"qa_pixel": {}}}])]
+    )
     monkeypatch.setattr(fetch_open, "read", refuse)
     monkeypatch.setattr(fetch_open.time, "sleep", lambda s: None)
     row = fetch_open.build(CONFIG["places"][0], {"id": "1994", "source": "landsat"}, None)
     assert "could not read 1 of 1" in row["error"]
+
+
+def sentinel_scene(folder, **levels):
+    """Write a clear Sentinel-2 scene over the first place, with one file for each named band."""
+    folder.mkdir(parents=True)
+    left, _, _, top = fetch_open.bounds(CONFIG["places"][0])
+    grid60, assets = fetch_open.from_origin(left - 600, top + 600, 60, 60), {}
+    texture = np.random.default_rng(1).integers(0, 90, (400, 500))
+    for name, level in levels.items():
+        assets[name] = {"href": str(folder / f"{name}.tif")}
+        shape = {"height": 400, "width": 500, "count": 1, "dtype": "uint16"}
+        with rasterio.open(assets[name]["href"], "w", driver="GTiff", crs=CONFIG["crs"], transform=grid60, **shape) as out:
+            out.write((level + texture * (name != "scl")).astype("u2"), 1)
+    return {"id": folder.name, "assets": assets, "properties": {}}
+
+
+CLEAR_DAY = {"red": 900, "green": 900, "blue": 700, "scl": 4}
+
+
+def without(band):
+    return {k: v for k, v in CLEAR_DAY.items() if k != band}
+
+
+def build_scenes(monkeypatch, folder, **days):
+    """Build a picture of the first place from scenes on disk."""
+    found = [(day, [sentinel_scene(folder / day, **bands)]) for day, bands in days.items()]
+    monkeypatch.setattr(fetch_open, "OUT", folder / "out")
+    monkeypatch.setattr(fetch_open, "candidates", lambda *a: found)
+    monkeypatch.setattr(fetch_open.time, "sleep", lambda s: None)
+    return fetch_open.build(CONFIG["places"][0], {"id": "now", "source": "sentinel"}, None)
+
+
+def test_a_day_without_one_colour_gives_way_to_the_next_clear_day(tmp_path, monkeypatch):
+    row = build_scenes(monkeypatch, tmp_path, day1=without("red"), day2=CLEAR_DAY)
+    assert (row["date"], row["valid_share"]) == ("day2", 1)
+    row = build_scenes(monkeypatch, tmp_path / "alone", day1=without("red"))
+    assert row["error"] == "day1 covers only 0% of the box"
+
+
+def test_a_day_without_its_cloud_mask_is_unread_and_not_cloudy(tmp_path, monkeypatch):
+    assert build_scenes(monkeypatch, tmp_path, day1=without("scl"))["error"] == "could not read 1 of 1 days"
+    assert build_scenes(monkeypatch, tmp_path / "both", day1=without("scl"), day2=CLEAR_DAY)["date"] == "day2"
+
+
+def build_from(monkeypatch, folder, days, enough=0.99):
+    """Build a picture from made-up days. A day is its date, its clear share and the share of the box that it covers."""
+    by_day = {day: (clear, cover) for day, clear, cover in days}
+    monkeypatch.setattr(fetch_open, "OUT", folder)
+    monkeypatch.setattr(fetch_open, "candidates", lambda *a: [(day, [{"id": day, "properties": {}}]) for day in by_day])
+    monkeypatch.setattr(fetch_open, "clear_share", lambda items, *a, **k: by_day[items[0]["id"]][0])
+    flat = np.zeros((4, 4, 3), "u1")
+    monkeypatch.setattr(fetch_open, "picture", lambda items, *a: (flat, by_day[items[0]["id"]][1]))
+    return fetch_open.build({"id": "spot"}, {"id": "now", "source": "sentinel", "enough": enough}, None)
+
+
+@pytest.mark.parametrize("enough", [0.99, 0.95])
+def test_the_next_clear_day_takes_over_when_the_clearest_leaves_a_part_empty(enough, tmp_path, monkeypatch):
+    days = [("2026-01-01", 0.9, 1), ("2026-01-02", 1.0, 0.96), ("2026-01-03", 0.95, 0.5), ("2026-01-04", 0.8, 1)]
+    row = build_from(monkeypatch, tmp_path, days, enough)
+    assert (row["date"], row["clear_share"], row["valid_share"]) == ("2026-01-01", 0.9, 1)
+    assert (tmp_path / "spot" / "now.png").exists()
+
+
+def test_the_search_goes_on_after_a_clear_day_that_leaves_a_part_empty(tmp_path, monkeypatch):
+    days = [("2026-01-01", 1.0, 0.9), *((f"2026-01-{d:02d}", 0.3, 1) for d in range(2, 7)), ("2026-01-07", 0.97, 1)]
+    assert build_from(monkeypatch, tmp_path, days)["date"] == "2026-01-07"
+
+
+def test_a_place_that_no_day_covers_gets_the_reason_and_no_picture(tmp_path, monkeypatch):
+    row = build_from(monkeypatch, tmp_path, [("2026-01-01", 0.9, 0.5), ("2026-01-02", 1.0, 0.96)])
+    assert row["error"] == "2026-01-02 covers only 96% of the box"
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_clearest_day_wins_and_the_first_of_two_that_are_almost_equal(tmp_path, monkeypatch):
+    days = [("2026-01-01", 0.8, 1), ("2026-01-02", 0.95, 1), ("2026-01-03", 0.951, 1)]
+    assert build_from(monkeypatch, tmp_path, days)["date"] == "2026-01-02"
 
 
 @pytest.fixture
@@ -756,6 +863,8 @@ def test_a_recent_picture_of_another_spot_is_not_reused(tmp_path, monkeypatch):
 
 SCENE = {"id": "g001", "date": "1984-02-21", "lon": 121.0, "lat": 14.0, "source_photo": "F2", "offset_m": 10, "blocks": 9}
 PHOTO = fetch_open.webp(Image.new("L", (40, 30), 90), 74)
+REAL_TODAY = game_today.today
+TOWN = {"id": "town", "game": "g001", "photo": "F2", "date": "1984-02-21", "lon": 121.0, "lat": 14.0}
 
 
 @pytest.mark.parametrize("bad", [{"offset_m": 200, "blocks": 9}, {"offset_m": 10, "blocks": 2}, {"offset_m": None, "blocks": 0}])
@@ -783,8 +892,7 @@ def one_game_photo(tmp_path, monkeypatch):
     (tmp_path / "scenes").mkdir()
     (tmp_path / "scenes" / "g001.webp").write_bytes(PHOTO)
     (tmp_path / "scenes.json").write_text(json.dumps([SCENE]))
-    entry = {"id": "town", "game": "g001", "photo": "F1", "lon": 121.0, "lat": 14.0}
-    (tmp_path / "index.json").write_text(json.dumps([entry]))
+    (tmp_path / "index.json").write_text(json.dumps([{**TOWN, "photo": "F1"}]))
     return tmp_path
 
 
@@ -796,7 +904,7 @@ def test_a_wrong_map_entry_stops_the_game_before_it_writes(one_game_photo, monke
 
 
 def test_a_photo_that_left_the_game_stops_the_run_while_the_map_shows_it(one_game_photo, monkeypatch):
-    entries = [{"id": "gone", "game": "g002", "photo": "F9", "lon": 121.0, "lat": 14.0}]
+    entries = [{**TOWN, "id": "gone", "game": "g002"}]
     (one_game_photo / "index.json").write_text(json.dumps(entries))
     monkeypatch.setattr("sys.argv", ["game_today.py"])
     with pytest.raises(SystemExit, match="gone"):
@@ -816,7 +924,7 @@ def test_a_damaged_map_list_stops_the_game_with_its_name(text, one_game_photo, m
 
 def test_the_map_loses_a_replaced_photo_and_keeps_the_other_places(one_game_photo, monkeypatch):
     path = one_game_photo / "index.json"
-    kept = {"id": "far", "photo": "F7", "lon": 122.0, "lat": 15.0}
+    kept = {"id": "far", "photo": "F7", "date": "1984-02-20", "lon": 122.0, "lat": 15.0}
     path.write_text(json.dumps([*json.loads(path.read_text()), kept]))
     monkeypatch.setattr("sys.argv", ["game_today.py", "--new-picks"])
     game_today.main()
@@ -825,11 +933,72 @@ def test_the_map_loses_a_replaced_photo_and_keeps_the_other_places(one_game_phot
 
 def test_the_map_gets_the_date_of_a_new_recent_picture_of_the_game(one_game_photo, monkeypatch):
     path = one_game_photo / "index.json"
-    entry = {"id": "town", "game": "g001", "photo": "F2", "lon": 121.0, "lat": 14.0, "today": {"date": "2025-01-01"}}
-    path.write_text(json.dumps([entry]))
+    path.write_text(json.dumps([{**TOWN, "today": {"date": "2025-01-01"}}]))
     monkeypatch.setattr("sys.argv", ["game_today.py"])
     game_today.main()
     assert json.loads(path.read_text())[0]["today"]["date"] == "2026-01-01"
+
+
+def test_a_corrected_day_of_an_old_photo_stops_the_run_while_the_map_shows_the_wrong_day(one_game_photo, monkeypatch):
+    (one_game_photo / "index.json").write_text(json.dumps([{**TOWN, "date": "1984-02-20"}]))
+    monkeypatch.setattr("sys.argv", ["game_today.py"])
+    with pytest.raises(SystemExit, match=r"another photo or day for town"):
+        game_today.main()
+    assert not (one_game_photo / "site").exists()
+
+
+@pytest.mark.parametrize("left", [(), ("note",), ("picture",)])
+def test_a_run_for_one_photo_stops_when_the_recent_picture_of_another_is_gone(left, one_game_photo, monkeypatch):
+    other = {**SCENE, "id": "g002", "lat": 15.0}
+    (one_game_photo / "scenes.json").write_text(json.dumps([SCENE, other]))
+    (one_game_photo / "scenes" / "g002.webp").write_bytes(PHOTO)
+    (one_game_photo / "index.json").write_text(json.dumps([TOWN]))
+    (one_game_photo / "today").mkdir()
+    note = {"date": "2025-01-01", "satellite": "s", "lon": 121.0, "lat": 15.0}
+    if "note" in left:
+        (one_game_photo / "today" / "g002.json").write_text(json.dumps(note))
+    if "picture" in left:
+        (one_game_photo / "site" / "today").mkdir(parents=True)
+        (one_game_photo / "site" / "today" / "g002.webp").write_bytes(PHOTO)
+    monkeypatch.setattr("sys.argv", ["game_today.py", "g001"])
+    with pytest.raises(SystemExit, match="recent picture of g002 is missing"):
+        game_today.main()
+    assert not (one_game_photo / "site" / "scenes.json").exists()
+    monkeypatch.setattr("sys.argv", ["game_today.py", "g001", "g002"])
+    game_today.main()
+    shown = json.loads((one_game_photo / "site" / "scenes.json").read_text())
+    assert [s["today"]["date"] for s in shown] == ["2026-01-01"] * 2
+
+
+@pytest.mark.parametrize("note", [None, {"date": "2025-01-01", "satellite": "s", "lon": 120.0, "lat": 14.0}])
+def test_the_map_never_keeps_a_recent_picture_of_another_spot(note, one_game_photo, monkeypatch):
+    """The note does not fit the spot, and the search finds no clear day for a new picture."""
+    monkeypatch.setattr(game_today, "today", REAL_TODAY)
+    monkeypatch.setattr(game_today.fo, "build", lambda *a: {"error": "no scene in 0 days"})
+    path = one_game_photo / "index.json"
+    path.write_text(json.dumps([{**TOWN, "today": {"date": "2025-01-01"}}]))
+    for folder in ("today", "site/today"):
+        (one_game_photo / folder).mkdir(parents=True)
+    (one_game_photo / "site" / "today" / "g001.webp").write_bytes(PHOTO)
+    if note:
+        (one_game_photo / "today" / "g001.json").write_text(json.dumps(note))
+    before = path.read_text()
+    monkeypatch.setattr("sys.argv", ["game_today.py"])
+    with pytest.raises(SystemExit, match="no clear recent picture for g001"):
+        game_today.main()
+    assert path.read_text() == before and not (one_game_photo / "site" / "scenes.json").exists()
+
+
+def test_the_map_never_points_to_a_recent_picture_that_does_not_exist(one_game_photo, monkeypatch):
+    """The picture is gone, and the search finds no clear day for a new one."""
+    path = one_game_photo / "index.json"
+    path.write_text(json.dumps([{**TOWN, "today": {"date": "2025-01-01"}}]))
+    before = path.read_text()
+    monkeypatch.setattr(game_today, "today", lambda scene: None)
+    monkeypatch.setattr("sys.argv", ["game_today.py"])
+    with pytest.raises(SystemExit, match="no clear recent picture for g001"):
+        game_today.main()
+    assert path.read_text() == before and not (one_game_photo / "site" / "scenes.json").exists()
 
 
 def test_a_lost_game_photo_stops_the_game_before_it_writes(one_game_photo, monkeypatch):
@@ -1132,6 +1301,7 @@ def old_landsat_place(tmp_path, monkeypatch):
         Image.fromarray(coast(45)).save(folder / f"{period}.png")
         rows.append({"place": "spot", "period": period, "date": day, "satellite": "s", "scenes": ["a"], "native_m": size})
     (folder / "scenes.json").write_text(json.dumps(rows))
+    write_notes(folder, place)
     return folder, facts, place
 
 
@@ -1159,6 +1329,15 @@ def write_notes(folder, place):
         period = next(p for p in CONFIG["periods"] if p["id"] == facts["period"])
         note = {"window": fetch_open.window(place, period), "row": facts}
         (folder / f"{facts['period']}.json").write_text(json.dumps(note))
+
+
+@pytest.mark.parametrize("period", ["1990", "now"])
+def test_a_later_picture_without_its_note_stops_the_merge(period, old_landsat_place):
+    """fetch_open.py removes the note first and writes it last, so a run that stopped halfway leaves a new picture without one."""
+    folder, _, place = old_landsat_place
+    (folder / f"{period}.json").unlink()
+    with pytest.raises(SystemExit, match=rf"{period}\.png has no note.*Run fetch_open\.py spot again"):
+        merge.finish(place)
 
 
 @pytest.mark.parametrize("change", [{}, {"lon": 123.91}, {"pixel_m": 10}, {"shift": [3, 0]}, {"pin": {"1994": "1994-01-01"}}])

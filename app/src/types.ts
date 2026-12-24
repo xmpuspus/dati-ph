@@ -62,6 +62,8 @@ export type Story = {
   limits: string;
   /** Opens the place with this picture on the left. The oldest picture stays one tap away. */
   left?: string;
+  /** Where the line rests, as an x in picture pixels. Without it, the line rests beside the labels of today. */
+  rest?: number;
   marks: Mark[];
   sources: Source[];
 };
@@ -78,7 +80,8 @@ export type Scene = {
   hint: string;
   difficulty: 1 | 2 | 3;
   photo: string;
-  error_m: number;
+  /** A photo that came from the map does not have it. */
+  error_m?: number;
   source?: string;
   today?: { date: string; satellite: string } | null;
 };

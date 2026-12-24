@@ -160,9 +160,12 @@ test.describe("teach with a story", () => {
     );
     expect(boxes).toHaveLength(2);
     expect(boxes[0]![1]!).toBeLessThanOrEqual(boxes[1]![0]! + 1);
-    const dark = await page.locator(".story .lead").evaluate((e) => getComputedStyle(e).color);
-    expect(Math.max(...dark.match(/\d+/g)!.slice(0, 3).map(Number))).toBeLessThan(90);
-    await expect(page.locator(".story .from")).toBeVisible();
+    // The lead and the sources give the answer away, so the handout has its own title and the address of the page.
+    for (const part of [".story .handout", ".story .limits", ".address"]) {
+      await expect(page.locator(part)).toBeVisible();
+      const dark = await page.locator(part).evaluate((e) => getComputedStyle(e).color);
+      expect(Math.max(...dark.match(/\d+/g)!.slice(0, 3).map(Number)), part).toBeLessThan(90);
+    }
     await expect(page.locator(".credit").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Share" })).toBeHidden();
   });

@@ -1,29 +1,62 @@
-import { useEffect, type KeyboardEvent } from "react";
-import { WIN_KM, type Spot } from "../lib/game";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { distanceKm, kmText, WIN_KM, type Spot } from "../lib/game";
 import { isShortcut } from "../lib/input";
 import { keepOnMap, kmToMap, type Shapes } from "../lib/map";
+import { whereIs } from "../lib/where";
 import { PhMap, usePhMap, type Tap } from "./PhMap";
 
 type Props = {
   shapes: Shapes;
   pin: Spot | null;
   past: Spot[];
-  answer: Spot | null;
+  /** The place of the photo. It comes after the last guess. */
+  answer: (Spot & { label: string; province: string }) | null;
   onPin: (s: Spot) => void;
 };
 
 const TOUCH_ZOOM = 3;
+/** A held arrow key moves the pin many times, so only the place where it stops is said. */
+const SAY_AFTER_MS = 600;
 
 export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
   const map = usePhMap(shapes, 6);
   const { zoom, at, project, whole } = map;
+  // The words go to a screen reader only, because the outline without names is part of the puzzle.
+  const [said, setSaid] = useState("");
+  const wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
+
+  const say = (s: Spot) => {
+    clearTimeout(wait.current);
+    // Empty first, so that the same province speaks again.
+    setSaid("");
+    wait.current = window.setTimeout(() => {
+      const { province, sea } = whereIs(s, shapes);
+      setSaid(sea ? `Pin in the sea, nearest ${province}.` : `Pin on ${province}.`);
+    }, SAY_AFTER_MS);
+  };
 
   // The answer to a guess can point anywhere, so show the whole country again.
-  useEffect(() => whole(), [past.length]);
+  useEffect(() => {
+    whole();
+    clearTimeout(wait.current);
+    setSaid("");
+  }, [past.length]);
+
+  const guessed = () => {
+    const each = past.map((s, i) => {
+      const { province, sea } = whereIs(s, shapes);
+      const km = distanceKm(s, answer!);
+      const off = km <= WIN_KM ? "a hit" : `${kmText(km)} off`;
+      return `Guess ${i + 1} ${sea ? "in the sea near" : "in"} ${province}, ${off}.`;
+    });
+    return `Map of your guesses. ${each.join(" ")} The answer is ${answer!.label}, ${answer!.province}.`;
+  };
 
   const tap = ({ spot, touch }: Tap) => {
     const kept = keepOnMap(spot, project);
     onPin(kept);
+    say(kept);
     // A finger covers more than the winning distance, so the first tap moves in closer.
     if (touch && zoom.k === 1) map.show(kept, TOUCH_ZOOM);
   };
@@ -41,6 +74,7 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
     e.preventDefault();
     const kept = keepOnMap(to, project);
     onPin(kept);
+    say(kept);
     if (zoom.k > 1) map.show(kept);
   };
 
@@ -55,10 +89,10 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
     <div className="guessmap">
       <PhMap
         map={map}
-        label="Map of the Philippines. Tap to place your pin, or move it with the arrow keys."
-        role="application"
+        label={answer ? guessed() : "Map of the Philippines. Tap to place your pin, or move it with the arrow keys."}
+        role={answer ? "img" : "application"}
         onTap={answer ? undefined : tap}
-        onKeyDown={keys}
+        onKeyDown={answer ? undefined : keys}
         centre={pin}
       >
         {past.map((s, i) => {
@@ -85,6 +119,9 @@ export function GuessMap({ shapes, pin, past, answer, onPin }: Props) {
           </g>
         )}
       </PhMap>
+      <p className="unseen" aria-live="polite">
+        {said}
+      </p>
     </div>
   );
 }

@@ -14,7 +14,7 @@ Usage: check.py    (stores offset_m and blocks in data/game/scenes.json)
 
 import concurrent.futures as cf
 import json
-import random
+import re
 import sys
 from pathlib import Path
 
@@ -35,13 +35,25 @@ AGREE_M = 100  # a clear block agrees when it is this close to the median of the
 
 
 def ordered():
-    """Return the picks in the order of their ids. The line order decides the ids."""
-    keys = ("spot", "island_group", "province", "town", "place", "hint", "difficulty")
+    """Return the picks by their number.
+
+    The site stores the number of the photo of each day, so a number must never move to
+    another photo. A new pick takes a number that no photo had before.
+    """
+    keys = ("id", "spot", "island_group", "province", "town", "place", "hint", "difficulty")
     lines = (HERE / "picks.tsv").read_text().splitlines()
     picks = [dict(zip(keys, line.split("|"), strict=True)) for line in lines]
-    order = list(range(len(picks)))
-    random.Random(1222).shuffle(order)
-    return [picks[i] for i in order]
+    numbers = [p["id"] for p in picks]
+    for number in numbers:
+        if not re.fullmatch(r"g\d{3}", number) or numbers.count(number) > 1:
+            sys.exit(f'picks.tsv: "{number}" is not a number of one photo, such as g061')
+    return sorted(picks, key=lambda p: p["id"])
+
+
+def map_photos():
+    """Return the photos that game_from_map.py takes from the map, by number. The map has checked their position."""
+    needs = {"place": str, "label": str, "hint": str, "difficulty": int}
+    return fetch_open.read_rows(GAME / "from_map.json", list, needs, [])
 
 
 def half(a):
@@ -113,7 +125,9 @@ def main():
     path = GAME / "scenes.json"
     scenes = json.loads(path.read_text())
     cands = json.loads((GAME / "candidates.json").read_text())
-    items = [(s, p, {k: cands[p["spot"]][k] for k in ("lon", "lat")}) for s, p in zip(scenes, ordered(), strict=True)]
+    added = map_photos()
+    own = [s for s in scenes if s["id"] not in added]
+    items = [(s, p, {k: cands[p["spot"]][k] for k in ("lon", "lat")}) for s, p in zip(own, ordered(), strict=True)]
     with cf.ThreadPoolExecutor(6) as pool:
         found = list(pool.map(one, items))
     failed = []
@@ -122,7 +136,7 @@ def main():
         if not passes(got):
             failed.append(f"{scene['id']} {pick['spot']} blocks={got['blocks']} offset={got['offset_m']}")
     path.write_text(json.dumps(scenes, indent=1, ensure_ascii=False) + "\n")
-    print(len(scenes) - len(failed), "of", len(scenes), "scenes pass")
+    print(len(own) - len(failed), "of", len(own), "scenes pass")
     for line in failed:
         print("FAIL", line)
     return 1 if failed else 0

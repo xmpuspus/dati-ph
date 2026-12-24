@@ -14,6 +14,7 @@ would lose, and ends with exit code 1 if there is one.
 """
 
 import concurrent.futures as cf
+import hashlib
 import io
 import json
 import math
@@ -45,6 +46,8 @@ SHORT = {
     "Agos River mouth at Infanta": "Agos River mouth",
     "Malanut Bay near Quezon": "Malanut Bay",
 }
+# People built the dam after the old photo. Corregidor Bay is in Bataan in the town table, but the island is in Cavite.
+OWN_NAME = {"g017": "San Roque Dam", "g042": "Corregidor Island"}
 # The median land colour (red, green, blue over their mean) of the first 75 places.
 LAND_COLOUR = np.array([0.95, 1.19, 0.86])
 CANDIDATES = {}
@@ -68,6 +71,12 @@ fo.clear_share = clear_share
 
 def centre_of(row):
     return [row["accepted"]["lon"], row["accepted"]["lat"]]
+
+
+def window_of(row):
+    """Return the photo and the position of a fit, or None. A checker keeps one window, and not a place as such."""
+    got = row.get("accepted")
+    return (got["frame"], got["lon"], got["lat"]) if got else None
 
 
 def stale(cid, row):
@@ -223,12 +232,11 @@ def refuse(cid, row, pair):
     print("shifted", cid, dx, dy, flush=True)
 
 
-def game_name(entry, scene, label):
-    """Use the scene's own place name where the town table only gives a distance."""
-    if " km " not in label and scene["id"] != "g017":
+def game_name(scene, label):
+    """Use the scene's own place name where the town table only gives a distance or a poor name."""
+    if " km " not in label and scene["id"] not in OWN_NAME:
         return None
-    name = "San Roque Dam" if scene["id"] == "g017" else SHORT.get(scene["place"], scene["place"])
-    return name, scene["province"], scene["town"]
+    return OWN_NAME.get(scene["id"]) or SHORT.get(scene["place"], scene["place"]), scene["province"]
 
 
 def mark_of(cid, row):
@@ -258,29 +266,38 @@ def unchanged(pid, mark, row, old):
     return mark == mark_of(mark["place"], row) and centre == centre_of(row)
 
 
-def held(drawn, states, old):
+def held(drawn, states, old, changed=()):
     """Return the published ids to keep as they are: still accepted, but not read again yet.
 
-    Only a complete answer removes a published place. A silent archive does not.
+    Only a complete answer removes a published place. A silent archive does not. The places in
+    changed have a new recent picture, and they keep the old one until a person has seen it.
     """
     out = []
     for pid, mark in drawn.items():
         row = states.get(mark["place"], {})
-        if pid in old and whole(pid) and row.get("accepted") and stale(mark["place"], row):
+        waits = mark["place"] in changed or (row.get("accepted") and stale(mark["place"], row))
+        if pid in old and whole(pid) and waits:
             out.append(pid)
     return out
 
 
-def noted(notes, name, frame, lon, lat):
-    """Tell whether a person has looked at this pair. A note holds for one photo at one position only."""
-    note = notes.get(name, {})
-    return [note.get(k) for k in ("frame", "lon", "lat")] == [frame, lon, lat]
+def fingerprint(*pictures):
+    """Return a short mark of the bytes of these pictures. Each one is a path, or a file in memory."""
+    data = [p.getvalue() if isinstance(p, io.BytesIO) else p.read_bytes() for p in pictures]
+    return hashlib.sha256(b"".join(data)).hexdigest()[:16]
+
+
+def noted(notes, name, frame, lon, lat, now):
+    """Tell whether a person has looked at this pair. A note holds for one photo, one position and one recent picture."""
+    note = notes.get(name)
+    return bool(note) and [note[k] for k in ("frame", "lon", "lat", "now")] == [frame, lon, lat, fingerprint(now)]
 
 
 def game_verdict(scene, notes):
     """Compare the two pictures of a game scene. A person's note outranks the measure, but not a lost picture."""
-    verdict = gate.judge(*(common.GAME_SITE / kind / f"{scene['id']}.webp" for kind in ("scenes", "today")))
-    return "same" if noted(notes, f"game {scene['id']}", scene["photo"], scene["lon"], scene["lat"]) else verdict
+    then, now = (common.GAME_SITE / kind / f"{scene['id']}.webp" for kind in ("scenes", "today"))
+    verdict = gate.judge(then, now)
+    return "same" if noted(notes, f"game {scene['id']}", scene["photo"], scene["lon"], scene["lat"], now) else verdict
 
 
 def game_pairs(game, notes):
@@ -297,11 +314,8 @@ def names(entries, spots, ids=(), used=()):
     for e in entries:
         centre = common.metres(e["lon"], e["lat"])
         town, province = common.label(spots, centre)
-        own = None
-        if scene := e.get("scene"):
-            own = game_name(e, scene, town)
-        if own:
-            town, province = own[0], own[1]
+        if (scene := e.get("scene")) and (own := game_name(scene, town)):
+            town, province = own
         name, n = town, 1
         at = next((a for r, a in spots if r[0] == town and r[1] in (province, "")), None)
         if f"{name}|{province}" in used and at:
@@ -315,29 +329,34 @@ def names(entries, spots, ids=(), used=()):
             n += 1
             cid = f"{base}-{n}"
         ids.add(cid)
-        also = common.also(spots, centre, town)
-        if own and own[2] != name and own[2] not in {a["name"] for a in also}:
-            also = sorted([*also, {"name": own[2], "province": province}], key=lambda a: a["name"])
-        e.update(id=cid, name=name, province=province, also=also)
+        e.update(id=cid, name=name, province=province, also=towns_beside(e, name, spots))
+
+
+def towns_beside(entry, name, spots):
+    """List the other towns whose centre lies in the picture. A picture beside a town can have the name "Town, west"."""
+    return common.also(spots, common.metres(entry["lon"], entry["lat"]), name.split(",")[0])
+
+
+def known_game_entries(old, game):
+    """Return the map entry of each game photo that is on the map already. Its name is its address, so it must stay."""
+    return {e["game"]: e for e in old.values() if "game" in e and not stale_map([e], game)}
 
 
 def graded_keep():
     """Return the marks of the windows that a checker kept. Every copy of the repository reads the same list."""
-    return {f"{i} {photo} {lon}" for i, (photo, lon, _) in common.graded().items()}
+    return {f"{i} {photo} {lon}" for i, (photo, lon, *_) in common.graded().items()}
 
 
-def sheet(rows, number):
-    """Draw twelve pairs, old beside recent, with the id under each."""
+def draw_sheet(rows, path):
+    """Draw twelve pairs, old beside recent, with the id under each. A row holds the id and the two pictures."""
     w, h, label = 300, 225, 16
     page = Image.new("RGB", (w * 4, (h + label) * 6), "white")
     draw = ImageDraw.Draw(page)
-    for i, entry in enumerate(rows):
+    for i, (name, *pair) in enumerate(rows):
         x, y = (i % 2) * w * 2, (i // 2) * (h + label)
-        for k, kind in enumerate(("then", "now")):
-            img = Image.open(common.ROOT / "app" / "public" / entry[kind].lstrip("/")).convert("RGB")
-            page.paste(img.resize((w - 3, h)), (x + k * w, y))
-        draw.text((x + 4, y + h + 2), entry["id"], fill="black")
-    path = WORK / "sheets" / f"sheet{number:03d}.jpg"
+        for k, picture in enumerate(pair):
+            page.paste(Image.open(picture).convert("RGB").resize((w - 3, h)), (x + k * w, y))
+        draw.text((x + 4, y + h + 2), name, fill="black")
     for quality in (60, 50, 40, 30):
         page.save(path, quality=quality)
         if path.stat().st_size < 400_000:
@@ -372,9 +391,23 @@ def guard(states, drawn, old):
         sys.exit(f"{lost[0]}\n{len(lost)} published places lack a file. publish.py --check names them. Nothing was written.")
 
 
+def work_mark(cid):
+    """Return a mark of the two files that the pictures of a place come from, or None without them."""
+    files = WORK / "cut" / f"{cid}.png", WORK / "open" / cid / "now.png"
+    return fingerprint(*files) if all(path.exists() for path in files) else None
+
+
+def changed_since(cid, got, graded):
+    """Tell whether a checker kept this window with another recent picture than the one of today."""
+    kept = graded.get(cid, [])
+    same = len(kept) == 4 and kept[:3] == [got["frame"], got["lon"], got["lat"]]
+    return same and work_mark(cid) not in (None, kept[3])
+
+
 def checked_by_eye(cid, got, graded):
-    """Tell whether a checker gave this very window a KEEP grade. No other place goes on the map."""
-    return graded.get(cid) == [got["frame"], got["lon"], got["lat"]]
+    """Tell whether a checker gave this very pair a KEEP grade. No other place goes on the map."""
+    window = [got["frame"], got["lon"], got["lat"]]
+    return graded.get(cid, [])[:3] == window and not changed_since(cid, got, graded)
 
 
 def loss(pid, mark, row, stays, taken, skip, graded):
@@ -384,7 +417,9 @@ def loss(pid, mark, row, stays, taken, skip, graded):
         return f"the fit was refused: {', '.join(row['reasons'])}"
     if why := skipped(cid, got, skip) or (not stays and unfit(cid, row)):
         return why
-    if not checked_by_eye(cid, got, graded):
+    if whole(pid) and changed_since(cid, got, graded):
+        stays = True  # the page keeps its pictures until a person has seen the new one
+    elif not checked_by_eye(cid, got, graded):
         return "graded.json has no KEEP grade for this window"
     if common.crowded(common.metres(got["lon"], got["lat"]), taken):
         return "its window overlaps a game photo or another place"
@@ -400,7 +435,7 @@ def game_loss(entry, game, checked, notes):
     if entry["game"] not in game or entry["game"] not in checked:
         return "the game does not have this photo"
     if stale_map([entry], game):
-        return "the game shows another photo under this number"
+        return "the game shows another photo or another day under this number"
     if game_verdict(game[entry["game"]], notes) == "shifted":
         return "the two pictures do not show the same ground"
     return None
@@ -438,15 +473,10 @@ def check():
     return 1 if lost else 0
 
 
-def candidate_lines(places, states):
-    """Return what a new copy of the repository needs beside the list of the site, one line for each place."""
-    lines = []
-    for cid in sorted(places):
-        row = {k: CANDIDATES[cid][k] for k in ("lon", "lat")}
-        if "now_period" in states[cid]:
-            row["now_period"] = states[cid]["now_period"]
-        lines.append(f"{json.dumps(cid)}: {json.dumps(row)}")
-    return "{\n" + ",\n".join(lines) + "\n}\n"
+def candidate_rows(places, states):
+    """Return what a new copy of the repository needs beside the list of the site."""
+    rows = {cid: {k: CANDIDATES[cid][k] for k in ("lon", "lat")} for cid in places}
+    return {cid: row | {k: states[cid][k] for k in ("now_period",) if k in states[cid]} for cid, row in rows.items()}
 
 
 def main():
@@ -454,13 +484,16 @@ def main():
     guard(states, drawn, old)
     skip, notes, graded, checked = common.skipped(), common.notes(), common.graded(), common.checked_scenes()
     game = {s["id"]: s for s in common.game_scenes()}
+    # The game shows some places of the map now, so their old work files must not compete with the game photo.
+    in_game = {(s["photo"], s["lon"], s["lat"]) for s in game.values()}
+    states = {cid: row for cid, row in states.items() if window_of(row) not in in_game}
     unclear_games = game_pairs(game, notes)
     for d in (SITE, DATA, WORK / "state", WORK / "sheets", WORK / "now", WORK / "removed"):
         d.mkdir(parents=True, exist_ok=True)
     CANDIDATES.update(common.candidates())
     fo.OUT = WORK / "open"
     # These stay on the site as they are, by place. Only a person's decision takes one out.
-    settled = {m["place"]: pid for pid, m in drawn.items() if unchanged(pid, m, states[m["place"]], old)}
+    settled = {m["place"]: pid for pid, m in drawn.items() if unchanged(pid, m, states.get(m["place"], {}), old)}
     accepted = []
     for cid, row in states.items():
         if not row.get("accepted"):
@@ -481,14 +514,16 @@ def main():
     fo.CONFIG.update(width=1840, height=1380)
 
     waiting_grade = [cid for cid, row in accepted if "accepted" in row and not checked_by_eye(cid, row["accepted"], graded)]
-    print(len(waiting_grade), "places wait for a grade", flush=True)
+    if waiting_grade:
+        print(len(waiting_grade), "places wait for a person. Run pipeline/atlas/grade.py to see them.", flush=True)
     ready = {cid: row for cid, row in accepted if "accepted" in row and cid not in waiting_grade}
     # A new game photo of the same ground still comes before a place on the map.
     drop_overlaps([(cid, ready[cid]) for cid in settled if cid in ready])
     ready = {cid: row for cid, row in ready.items() if "accepted" in row}
     settled = {cid: pid for cid, pid in settled.items() if cid in ready}
     others = {pid: mark for pid, mark in drawn.items() if mark["place"] not in settled}
-    keep = [p for p in held(others, ready, old) if drawn[p]["place"] in graded]
+    changed = {cid for cid in waiting_grade if changed_since(cid, states[cid]["accepted"], graded)}
+    keep = [p for p in held(others, ready, old, changed) if drawn[p]["place"] in graded]
     stay = [*settled.values(), *keep]
     done = {drawn[pid]["place"] for pid in stay}
     shown = drop_overlaps(
@@ -496,10 +531,14 @@ def main():
         [common.metres(old[pid]["lon"], old[pid]["lat"]) for pid in stay],
     )
     spots = common.placed(common.places())
-    entries = [{"key": k, "lon": s["lon"], "lat": s["lat"], "scene": checked[k]} for k, s in game.items()]
+    before = known_game_entries(old, game)
+    entries = [{"key": k, "lon": s["lon"], "lat": s["lat"], "scene": checked[k]} for k, s in game.items() if k not in before]
     entries += [{"key": cid, "lon": r["accepted"]["lon"], "lat": r["accepted"]["lat"]} for cid, r in shown]
-    names(entries, spots, stay, {f"{old[p]['name']}|{old[p]['province']}" for p in stay})
-    entries += [{"key": cid, **{k: old[pid][k] for k in ("id", "name", "province", "also")}} for cid, pid in settled.items()]
+    named = [*stay, *(e["id"] for e in before.values())]
+    names(entries, spots, named, {f"{old[p]['name']}|{old[p]['province']}" for p in named})
+    for key, e in [*before.items(), *((cid, old[pid]) for cid, pid in settled.items())]:
+        same = {k: e[k] for k in ("id", "name", "province", "lon", "lat")}
+        entries.append({"key": key, **same, "also": towns_beside(e, e["name"], spots)})
 
     state = dict(shown) | {cid: ready[cid] for cid in settled}
     now_drawn, unclear = {pid: drawn[pid] for pid in keep}, []
@@ -519,7 +558,7 @@ def main():
             continue
         if not stays:
             made |= dict(zip(files_of(e["id"]), (picture.getvalue() for picture in pair), strict=True))
-        if verdict == "unclear" and not noted(notes, e["id"], got["frame"], got["lon"], got["lat"]):
+        if verdict == "unclear" and not noted(notes, e["id"], got["frame"], got["lon"], got["lat"], pair[1]):
             unclear.append(e["id"])
         if len(far := gate.stretched(*pair)) >= 2:
             stretched[e["id"]] = far
@@ -550,21 +589,23 @@ def main():
         if "game" in row:
             row.update(offset_m=checked[row["game"]]["offset_m"], blocks=checked[row["game"]]["blocks"])
     index.sort(key=lambda r: r["id"])
+    total = sum(len(made[p]) if p in made else p.stat().st_size for pid in now_drawn for p in files_of(pid))
+    if total > BUDGET:
+        # A lower quality would save the published pictures a second time and make each one worse.
+        sys.exit(
+            f"The pictures of the map would take {total / 1e6:.1f} MB, and the limit is {BUDGET / 1e6:.1f} MB. "
+            "Take places out with data/atlas/skip.json, or raise BUDGET in publish.py. The site stays as it is."
+        )
     # The new pictures reach the site together with their dates, so a stop never leaves one without the other.
-    made[DATA / "candidates.json"] = candidate_lines({mark["place"] for mark in now_drawn.values()}, states).encode()
-    made[DATA / "drawn.json"] = (json.dumps(now_drawn, indent=0, ensure_ascii=False) + "\n").encode()
+    places = {mark["place"] for mark in now_drawn.values()}
+    made[DATA / "candidates.json"] = common.candidates_file(candidate_rows(places, states))
+    made[DATA / "drawn.json"] = common.drawn_file(now_drawn)
     made[SITE / "index.json"] = fo.json_line(index)
     fo.swap_in(made)
     for folder in SITE.iterdir():
         if folder.is_dir() and folder.name not in now_drawn:
             shutil.rmtree(WORK / "removed" / folder.name, ignore_errors=True)
             folder.rename(WORK / "removed" / folder.name)
-    quality, total = QUALITY, sum(p.stat().st_size for p in SITE.rglob("*.webp"))
-    while total > BUDGET and quality > 30:
-        quality -= 8
-        for path in SITE.rglob("*.webp"):
-            path.write_bytes(fo.webp(Image.open(path).convert("L" if path.stem == "then" else "RGB"), quality, 4))
-        total = sum(p.stat().st_size for p in SITE.rglob("*.webp"))
 
     (DATA / "look.json").write_text(json.dumps(unclear, indent=0) + "\n")
     print("for a person to look at, no clear match:", len(unclear), flush=True)
@@ -582,7 +623,8 @@ def main():
     new = [r for r in index if r["id"] in marks and marks[r["id"]] not in seen["ids"]]
     for start in range(0, len(new), 12):
         seen["sheets"] += 1
-        print("sheet", sheet(new[start : start + 12], seen["sheets"]))
+        path = WORK / "sheets" / f"sheet{seen['sheets']:03d}.jpg"
+        print("sheet", draw_sheet([(r["id"], *files_of(r["id"])) for r in new[start : start + 12]], path))
     seen["ids"] += [marks[r["id"]] for r in new]
     seen_path.write_text(json.dumps(seen) + "\n")
     print(len(index), "entries,", len(index) - len(game), "beyond the game,", round(total / 1e6), "MB")

@@ -20,6 +20,7 @@ data/game/*
 !data/game/scenes.json
 !data/game/frames.json
 !data/game/candidates.json
+!data/game/from_map.json
 !data/game/today/
 
 # Local work

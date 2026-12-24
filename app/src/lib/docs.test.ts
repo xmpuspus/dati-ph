@@ -3,18 +3,31 @@ import { describe, expect, it } from "vitest";
 import type { Place, Story } from "../types";
 import type { Entry } from "./atlas";
 import { startsWithLandsat } from "./captions";
+import { longDate } from "./dates";
 import { placesPage } from "./gallery";
+import { dayDate } from "./game";
 
 const places = JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[];
 const readme = readFileSync("../README.md", "utf8");
 const method = readFileSync("../docs/methodology.md", "utf8");
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 
+const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { offset_m: number; blocks: number }[];
+
 it("the method text gives the real count and offset of the game photos", () => {
-  const scenes = JSON.parse(readFileSync("../data/game/scenes.json", "utf8")) as { offset_m: number; blocks: number }[];
   const worst = Math.max(...scenes.map((s) => s.offset_m));
   expect(method).toContain(`All ${scenes.length} photos pass, and the largest offset is ${worst} m.`);
   expect(Math.min(...scenes.map((s) => s.blocks))).toBeGreaterThanOrEqual(3);
+  expect(method).toContain(`the daily game uses ${scenes.length} of the map places`);
+  const picks = readFileSync("../pipeline/game/picks.tsv", "utf8").trim().split("\n").length;
+  expect(method).toContain(`The first ${picks} photos of the game come from`);
+  expect(method).toContain(`The other ${scenes.length - picks} come from the [map]`);
+});
+
+it("the README and the method text give the day when the game shows its first photo again", () => {
+  const again = longDate(dayDate(scenes.length + 1));
+  expect(readme).toContain(`The game has ${scenes.length} photos, so it starts again on ${again}.`);
+  expect(method).toContain(`The game starts again on ${again}`);
 });
 
 it("the README gives the real number of places on the map and the years of their photos", () => {

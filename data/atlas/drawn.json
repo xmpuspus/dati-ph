@@ -35,24 +35,6 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"iguig-cagayan": {
-"place": "iguig-cagayan",
-"lon": 121.73596,
-"lat": 17.75102,
-"frame": "D3C1215-300958F011",
-"tone": 6,
-"now": "2026-04-16",
-"now_tone": 1
-},
-"tumauini-isabela": {
-"place": "tumauini-isabela",
-"lon": 121.80904,
-"lat": 17.27701,
-"frame": "D3C1215-300958A014",
-"tone": 6,
-"now": "2026-12-14",
-"now_tone": 1
-},
 "saguiaran-lanao-del-sur": {
 "place": "mosaic-marawi-1",
 "lon": 124.26834,
@@ -69,15 +51,6 @@
 "frame": "D3C1215-300958F030",
 "tone": 6,
 "now": "2026-11-17",
-"now_tone": 1
-},
-"raton-island-pangasinan": {
-"place": "raton-island-pangasinan",
-"lon": 119.89484,
-"lat": 15.81445,
-"frame": "D3C1218-401666F010",
-"tone": 6,
-"now": "2026-12-15",
 "now_tone": 1
 },
 "ilagan-south-west-isabela": {
@@ -107,15 +80,6 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"tacurong-sultan-kudarat": {
-"place": "mosaic-tacurong-1",
-"lon": 124.65193,
-"lat": 6.66282,
-"frame": "D3C1217-401890A015",
-"tone": 6,
-"now": "2026-03-16",
-"now_tone": 1
-},
 "mount-masadsadoc-ilocos-norte": {
 "place": "mount-masadsadoc-ilocos-norte",
 "lon": 120.77305,
@@ -132,15 +96,6 @@
 "frame": "D3C1218-401686F027",
 "tone": 6,
 "now": "2026-10-15",
-"now_tone": 1
-},
-"koronadal-south-cotabato": {
-"place": "mosaic-koronadal-1",
-"lon": 124.8464,
-"lat": 6.50272,
-"frame": "D3C1217-401890A015",
-"tone": 6,
-"now": "2026-09-07",
 "now_tone": 1
 },
 "mankayan-benguet": {
@@ -168,15 +123,6 @@
 "frame": "D3C1218-401686F036",
 "tone": 6,
 "now": "2026-03-19",
-"now_tone": 1
-},
-"tagoloan-misamis-oriental": {
-"place": "mosaic-tagoloan-1",
-"lon": 124.75913,
-"lat": 8.54092,
-"frame": "D3C1217-401890A003",
-"tone": 6,
-"now": "2026-09-19",
 "now_tone": 1
 },
 "solsona-ilocos-norte": {
@@ -242,51 +188,6 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"alubijid-misamis-oriental": {
-"place": "mosaic-elsalvador-1",
-"lon": 124.49102,
-"lat": 8.5718,
-"frame": "D3C1217-401890A003",
-"tone": 6,
-"now": "2026-03-16",
-"now_tone": 1
-},
-"bolinao-pangasinan": {
-"place": "bolinao-pangasinan",
-"lon": 119.89227,
-"lat": 16.36997,
-"frame": "D3C1218-401666A007",
-"tone": 6,
-"now": "2026-12-10",
-"now_tone": 1
-},
-"marasi-bay-palawan": {
-"place": "marasi-bay-palawan",
-"lon": 117.408,
-"lat": 8.76497,
-"frame": "D3C1215-100160F025",
-"tone": 6,
-"now": "2026-11-17",
-"now_tone": 1
-},
-"jones-isabela": {
-"place": "jones-isabela",
-"lon": 121.67299,
-"lat": 16.55685,
-"frame": "D3C1218-401686F020",
-"tone": 6,
-"now": "2025-11-12",
-"now_tone": 1
-},
-"bagac-bataan": {
-"place": "bagac-bataan",
-"lon": 120.42265,
-"lat": 14.5963,
-"frame": "D3C1218-401675A033",
-"tone": 6,
-"now": "2025-08-04",
-"now_tone": 1
-},
 "espiritu-ilocos-norte": {
 "place": "espiritu-ilocos-norte",
 "lon": 120.65704,
@@ -314,24 +215,6 @@
 "now": "2026-12-15",
 "now_tone": 1
 },
-"laur-nueva-ecija": {
-"place": "laur-nueva-ecija",
-"lon": 121.18297,
-"lat": 15.58598,
-"frame": "D3C1218-401686F027",
-"tone": 6,
-"now": "2026-11-17",
-"now_tone": 1
-},
-"marcos-ilocos-norte": {
-"place": "marcos-ilocos-norte",
-"lon": 120.69004,
-"lat": 18.05203,
-"frame": "D3C1217-100119F004",
-"tone": 6,
-"now": "2026-03-30",
-"now_tone": 1
-},
 "pinili-ilocos-norte": {
 "place": "pinili-ilocos-norte",
 "lon": 120.52799,
@@ -341,15 +224,6 @@
 "now": "2025-12-12",
 "now_tone": 1
 },
-"marawi-city-lanao-del-sur": {
-"place": "mosaic-marawi-2",
-"lon": 124.30451,
-"lat": 7.99371,
-"frame": "D3C1217-401890A006",
-"tone": 6,
-"now": "2025-10-02",
-"now_tone": 1
-},
 "subic-zambales": {
 "place": "subic-zambales",
 "lon": 120.23199,
@@ -357,15 +231,6 @@
 "frame": "D3C1218-401675A031",
 "tone": 6,
 "now": "2026-11-17",
-"now_tone": 1
-},
-"magsingal-ilocos-sur": {
-"place": "magsingal-ilocos-sur",
-"lon": 120.42775,
-"lat": 17.68502,
-"frame": "D3C1217-401517F007",
-"tone": 6,
-"now": "2025-12-12",
 "now_tone": 1
 },
 "narvacan-ilocos-sur": {
@@ -386,15 +251,6 @@
 "now": "2025-12-12",
 "now_tone": 1
 },
-"agno-pangasinan": {
-"place": "agno-pangasinan",
-"lon": 119.8065,
-"lat": 16.11608,
-"frame": "D3C1218-401666A009",
-"tone": 6,
-"now": "2026-12-15",
-"now_tone": 1
-},
 "santo-domingo-ilocos-sur": {
 "place": "santo-domingo-ilocos-sur",
 "lon": 120.41103,
@@ -413,24 +269,6 @@
 "now": "2026-03-30",
 "now_tone": 1
 },
-"dasmarinas-cavite": {
-"place": "mosaic-trece-1",
-"lon": 120.88959,
-"lat": 14.32113,
-"frame": "D3C1218-401686A036",
-"tone": 6,
-"now": "2026-11-17",
-"now_tone": 1
-},
-"cabugao-ilocos-sur": {
-"place": "cabugao-ilocos-sur",
-"lon": 120.45798,
-"lat": 17.79298,
-"frame": "D3C1217-401517F006",
-"tone": 6,
-"now": "2025-12-12",
-"now_tone": 1
-},
 "adams-ilocos-norte": {
 "place": "adams-ilocos-norte",
 "lon": 120.89999,
@@ -440,29 +278,11 @@
 "now": "2026-04-16",
 "now_tone": 1
 },
-"panabo-davao-del-norte": {
-"place": "mosaic-panabo-1",
-"lon": 125.64907,
-"lat": 7.27377,
-"frame": "D3C1217-401890A010",
-"tone": 6,
-"now": "2026-03-23",
-"now_tone": 1
-},
 "dingras-ilocos-norte": {
 "place": "dingras-ilocos-norte",
 "lon": 120.69703,
 "lat": 18.10297,
 "frame": "D3C1217-401517F004",
-"tone": 6,
-"now": "2026-03-30",
-"now_tone": 1
-},
-"pasuquin-ilocos-norte": {
-"place": "pasuquin-ilocos-norte",
-"lon": 120.64066,
-"lat": 18.33324,
-"frame": "D3C1218-401675A009",
 "tone": 6,
 "now": "2026-03-30",
 "now_tone": 1
@@ -501,15 +321,6 @@
 "frame": "D3C1217-401517F012",
 "tone": 6,
 "now": "2026-04-04",
-"now_tone": 1
-},
-"santa-ilocos-sur": {
-"place": "santa-ilocos-sur",
-"lon": 120.4651,
-"lat": 17.48636,
-"frame": "D3C1218-301143A013",
-"tone": 6,
-"now": "2025-12-12",
 "now_tone": 1
 },
 "mabini-pangasinan": {
@@ -557,15 +368,6 @@
 "now": "2025-01-06",
 "now_tone": 1
 },
-"sual-pangasinan": {
-"place": "mosaic-sual-1",
-"lon": 120.0854,
-"lat": 16.09813,
-"frame": "D3C1218-401675F023",
-"tone": 6,
-"now": "2026-12-15",
-"now_tone": 1
-},
 "kabayan-benguet": {
 "place": "kabayan-benguet",
 "lon": 120.83997,
@@ -573,15 +375,6 @@
 "frame": "D3C1218-401675F019",
 "tone": 6,
 "now": "2025-08-04",
-"now_tone": 1
-},
-"cabanatuan-city-nueva-ecija": {
-"place": "cabanatuan-city-nueva-ecija",
-"lon": 120.96598,
-"lat": 15.48604,
-"frame": "D3C1218-401686F028",
-"tone": 6,
-"now": "2026-10-15",
 "now_tone": 1
 },
 "culion-airstrip-palawan": {
@@ -602,15 +395,6 @@
 "now": "2026-04-16",
 "now_tone": 1
 },
-"davao-davao-del-sur": {
-"place": "mosaic-davao-1",
-"lon": 125.63911,
-"lat": 7.1015,
-"frame": "D3C1217-401890A011",
-"tone": 6,
-"now": "2025-06-14",
-"now_tone": 1
-},
 "banayoyo-ilocos-sur": {
 "place": "banayoyo-ilocos-sur",
 "lon": 120.48296,
@@ -627,15 +411,6 @@
 "frame": "D3C1218-401675A014",
 "tone": 6,
 "now": "2026-12-14",
-"now_tone": 1
-},
-"currimao-ilocos-norte": {
-"place": "currimao-ilocos-norte",
-"lon": 120.51452,
-"lat": 18.01111,
-"frame": "D3C1218-301143F009",
-"tone": 6,
-"now": "2026-03-30",
 "now_tone": 1
 },
 "roxas-south-west-isabela": {
@@ -692,15 +467,6 @@
 "now": "2026-12-14",
 "now_tone": 1
 },
-"badoc-ilocos-norte": {
-"place": "badoc-ilocos-norte",
-"lon": 120.4799,
-"lat": 17.91619,
-"frame": "D3C1217-100119F005",
-"tone": 6,
-"now": "2025-12-12",
-"now_tone": 1
-},
 "san-juan-ilocos-sur": {
 "place": "san-juan-ilocos-sur",
 "lon": 120.45804,
@@ -735,15 +501,6 @@
 "frame": "D3C1215-300958A036",
 "tone": 6,
 "now": "2026-04-16",
-"now_tone": 1
-},
-"francisco-b-reyes-airport-palawan": {
-"place": "francisco-b-reyes-airport-palawan",
-"lon": 120.10003,
-"lat": 12.12098,
-"frame": "D3C1215-100137F010",
-"tone": 6,
-"now": "2026-12-12",
 "now_tone": 1
 },
 "aguilar-pangasinan": {
@@ -836,15 +593,6 @@
 "now": "2026-12-14",
 "now_tone": 1
 },
-"mount-arayat-national-park-pampanga": {
-"place": "mount-arayat-national-park-pampanga",
-"lon": 120.73798,
-"lat": 15.20104,
-"frame": "D3C1218-401675F028",
-"tone": 6,
-"now": "2025-01-06",
-"now_tone": 1
-},
 "atok-benguet": {
 "place": "atok-benguet",
 "lon": 120.69896,
@@ -908,24 +656,6 @@
 "now": "2026-04-04",
 "now_tone": 1
 },
-"san-juan-rizal": {
-"place": "san-juan-rizal",
-"lon": 121.13401,
-"lat": 14.56403,
-"frame": "D3C1218-401686F034",
-"tone": 6,
-"now": "2026-11-17",
-"now_tone": 1
-},
-"iba-zambales": {
-"place": "mosaic-iba-1",
-"lon": 119.97748,
-"lat": 15.33008,
-"frame": "D3C1218-401675F028",
-"tone": 6,
-"now": "2026-12-15",
-"now_tone": 1
-},
 "tubo-abra": {
 "place": "tubo-abra",
 "lon": 120.72468,
@@ -953,33 +683,6 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"calatagan-north-west-batangas": {
-"place": "mosaic-calatagan-1",
-"lon": 120.6003,
-"lat": 13.86782,
-"frame": "D3C1218-401686F039",
-"tone": 6,
-"now": "2026-09-25",
-"now_tone": 1
-},
-"lemery-batangas": {
-"place": "lemery-batangas",
-"lon": 120.91762,
-"lat": 13.88826,
-"frame": "D3C1218-401686A039",
-"tone": 6,
-"now": "2026-11-17",
-"now_tone": 1
-},
-"mabini-batangas": {
-"place": "mabini-batangas",
-"lon": 120.93999,
-"lat": 13.75298,
-"frame": "D3C1215-300958F036",
-"tone": 6,
-"now": "2026-04-01",
-"now_tone": 1
-},
 "penarrubia-abra": {
 "place": "penarrubia-abra",
 "lon": 120.65195,
@@ -987,15 +690,6 @@
 "frame": "D3C1218-401675A014",
 "tone": 6,
 "now": "2025-12-12",
-"now_tone": 1
-},
-"abra-de-ilog-occidental-mindoro": {
-"place": "abra-de-ilog-occidental-mindoro",
-"lon": 120.72903,
-"lat": 13.444,
-"frame": "D3C1218-401686A042",
-"tone": 6,
-"now": "2026-04-06",
 "now_tone": 1
 },
 "santa-cruz-zambales": {
@@ -1023,15 +717,6 @@
 "frame": "D3C1218-401675F018",
 "tone": 6,
 "now": "2026-12-10",
-"now_tone": 1
-},
-"illultuk-bay-palawan": {
-"place": "illultuk-bay-palawan",
-"lon": 119.91667,
-"lat": 12.26928,
-"frame": "D3C1215-100137F009",
-"tone": 6,
-"now": "2026-12-12",
 "now_tone": 1
 },
 "licuan-abra": {
@@ -1133,15 +818,6 @@
 "now": "2026-12-14",
 "now_tone": 1
 },
-"cabagan-isabela": {
-"place": "cabagan-isabela",
-"lon": 121.77003,
-"lat": 17.42797,
-"frame": "D3C1215-300958F013",
-"tone": 6,
-"now": "2025-04-21",
-"now_tone": 1
-},
 "apalit-pampanga": {
 "place": "apalit-pampanga",
 "lon": 120.76986,
@@ -1151,15 +827,6 @@
 "now": "2026-11-17",
 "now_tone": 1
 },
-"dinaig-maguindanao-del-norte": {
-"place": "mount-cabalata-maguindanao-del-norte",
-"lon": 124.17707,
-"lat": 7.16766,
-"frame": "D3C1217-401890A012",
-"tone": 6,
-"now": "2026-12-08",
-"now_tone": 1
-},
 "lupao-nueva-ecija": {
 "place": "lupao-nueva-ecija",
 "lon": 120.89793,
@@ -1167,15 +834,6 @@
 "frame": "D3C1218-401686F025",
 "tone": 6,
 "now": "2026-10-15",
-"now_tone": 1
-},
-"lebak-sultan-kudarat": {
-"place": "lebak-sultan-kudarat",
-"lon": 124.08767,
-"lat": 6.64394,
-"frame": "D3C1217-401890A015",
-"tone": 6,
-"now": "2026-12-08",
 "now_tone": 1
 },
 "general-trias-cavite": {
@@ -1232,24 +890,6 @@
 "now": "2025-12-12",
 "now_tone": 1
 },
-"bambang-nueva-vizcaya": {
-"place": "bambang-nueva-vizcaya",
-"lon": 121.10702,
-"lat": 16.38703,
-"frame": "D3C1215-300958F020",
-"tone": 6,
-"now": "2025-03-14",
-"now_tone": 1
-},
-"samal-bataan": {
-"place": "samal-bataan",
-"lon": 120.57246,
-"lat": 14.78997,
-"frame": "D3C1218-401686F033",
-"tone": 6,
-"now": "2025-01-06",
-"now_tone": 1
-},
 "general-tinio-nueva-ecija": {
 "place": "general-tinio-nueva-ecija",
 "lon": 121.0482,
@@ -1277,33 +917,6 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"cabangan-zambales": {
-"place": "cabangan-zambales",
-"lon": 120.07933,
-"lat": 15.15832,
-"frame": "D3C1218-401675F029",
-"tone": 6,
-"now": "2026-02-03",
-"now_tone": 1
-},
-"looc-occidental-mindoro": {
-"place": "looc-occidental-mindoro",
-"lon": 120.24986,
-"lat": 13.73442,
-"frame": "D3C1218-401675A038",
-"tone": 6,
-"now": "2026-04-01",
-"now_tone": 1
-},
-"urbiztondo-pangasinan": {
-"place": "urbiztondo-pangasinan",
-"lon": 120.32903,
-"lat": 15.82304,
-"frame": "D3C1218-401675A025",
-"tone": 6,
-"now": "2026-12-15",
-"now_tone": 1
-},
 "santa-ignacia-tarlac": {
 "place": "santa-ignacia-tarlac",
 "lon": 120.44702,
@@ -1311,15 +924,6 @@
 "frame": "D3C1218-401675A026",
 "tone": 6,
 "now": "2026-10-15",
-"now_tone": 1
-},
-"bulacan-bulacan": {
-"place": "bulacan-bulacan",
-"lon": 120.87901,
-"lat": 14.78938,
-"frame": "D3C1215-300958F030",
-"tone": 6,
-"now": "2025-01-06",
 "now_tone": 1
 },
 "rizal-nueva-ecija": {
@@ -1367,7 +971,7 @@
 "now": "2025-01-06",
 "now_tone": 1
 },
-"bamban-tarlac": {
+"san-clemente-tarlac": {
 "place": "bamban-tarlac-84",
 "lon": 120.33199,
 "lat": 15.67503,
@@ -1439,15 +1043,6 @@
 "now": "2026-12-15",
 "now_tone": 1
 },
-"paluan-occidental-mindoro": {
-"place": "paluan-occidental-mindoro",
-"lon": 120.46177,
-"lat": 13.43765,
-"frame": "D3C1215-300958F038",
-"tone": 6,
-"now": "2026-04-06",
-"now_tone": 1
-},
 "diffun-quirino": {
 "place": "diffun-quirino",
 "lon": 121.50603,
@@ -1455,15 +1050,6 @@
 "frame": "D3C1218-401686F020",
 "tone": 6,
 "now": "2025-11-12",
-"now_tone": 1
-},
-"santa-cruz-davao-del-sur": {
-"place": "santa-cruz-davao-del-sur",
-"lon": 125.38415,
-"lat": 6.848,
-"frame": "D3C1217-401890A013",
-"tone": 6,
-"now": "2026-03-16",
 "now_tone": 1
 },
 "san-antonio-zambales": {
@@ -1491,24 +1077,6 @@
 "frame": "D3C1215-300958F034",
 "tone": 6,
 "now": "2026-11-17",
-"now_tone": 1
-},
-"pinamalayan-oriental-mindoro": {
-"place": "pinamalayan-spot",
-"lon": 121.45048,
-"lat": 13.02986,
-"frame": "D3C1215-300958F040",
-"tone": 6,
-"now": "2025-06-02",
-"now_tone": 1
-},
-"mount-pundaquit-zambales": {
-"place": "mount-pundaquit-zambales",
-"lon": 120.09433,
-"lat": 14.9023,
-"frame": "D3C1218-401675A031",
-"tone": 6,
-"now": "2026-02-03",
 "now_tone": 1
 },
 "luzon-nueva-ecija": {
@@ -1556,7 +1124,7 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"bamban-south-tarlac": {
+"bamban-tarlac": {
 "place": "bamban-tarlac",
 "lon": 120.56702,
 "lat": 15.27035,
@@ -1581,15 +1149,6 @@
 "frame": "D3C1218-401675A026",
 "tone": 6,
 "now": "2026-10-15",
-"now_tone": 1
-},
-"mamburao-occidental-mindoro": {
-"place": "mamburao-occidental-mindoro",
-"lon": 120.59576,
-"lat": 13.24471,
-"frame": "D3C1215-300958F039",
-"tone": 6,
-"now": "2026-04-06",
 "now_tone": 1
 },
 "solana-cagayan": {
@@ -1673,42 +1232,6 @@
 "now": "2026-04-16",
 "now_tone": 1
 },
-"tayug-pangasinan": {
-"place": "tayug-pangasinan",
-"lon": 120.74301,
-"lat": 16.02704,
-"frame": "D3C1218-401686A025",
-"tone": 6,
-"now": "2026-10-15",
-"now_tone": 1
-},
-"camalaniugan-cagayan": {
-"place": "camalaniugan-cagayan",
-"lon": 121.67508,
-"lat": 18.26317,
-"frame": "D3C1215-300958F008",
-"tone": 6,
-"now": "2026-04-16",
-"now_tone": 1
-},
-"lucena-quezon": {
-"place": "tayabas-bay-spot",
-"lon": 121.59267,
-"lat": 13.91188,
-"frame": "D3C1215-300958A035",
-"tone": 6,
-"now": "2025-06-15",
-"now_tone": 1
-},
-"agoo-la-union": {
-"place": "agoo-la-union",
-"lon": 120.38192,
-"lat": 16.32317,
-"frame": "D3C1218-401675A022",
-"tone": 6,
-"now": "2026-12-10",
-"now_tone": 1
-},
 "batac-city-ilocos-norte": {
 "place": "batac-city-ilocos-norte",
 "lon": 120.56499,
@@ -1725,15 +1248,6 @@
 "frame": "D3C1215-300958F019",
 "tone": 6,
 "now": "2025-03-14",
-"now_tone": 1
-},
-"bagasin-island-surigao-del-sur": {
-"place": "bagasin-island-surigao-del-sur",
-"lon": 126.36238,
-"lat": 8.42756,
-"frame": "D3C1217-401890A003",
-"tone": 6,
-"now": "2026-06-16",
 "now_tone": 1
 },
 "bayambang-pangasinan": {
@@ -1790,15 +1304,6 @@
 "now": "2026-03-30",
 "now_tone": 1
 },
-"tagudin-ilocos-sur": {
-"place": "tagudin-ilocos-sur",
-"lon": 120.46649,
-"lat": 16.93624,
-"frame": "D3C1218-401675A018",
-"tone": 6,
-"now": "2026-12-10",
-"now_tone": 1
-},
 "mangatarem-pangasinan": {
 "place": "mangatarem-pangasinan",
 "lon": 120.29172,
@@ -1817,15 +1322,6 @@
 "now": "2026-10-15",
 "now_tone": 1
 },
-"lubao-pampanga": {
-"place": "lubao-pampanga",
-"lon": 120.60097,
-"lat": 14.94097,
-"frame": "D3C1218-401686F032",
-"tone": 6,
-"now": "2025-01-06",
-"now_tone": 1
-},
 "hermosa-bataan": {
 "place": "hermosa-bataan",
 "lon": 120.5303,
@@ -1833,15 +1329,6 @@
 "frame": "D3C1218-401686A033",
 "tone": 6,
 "now": "2025-01-06",
-"now_tone": 1
-},
-"dolores-abra": {
-"place": "dolores-abra",
-"lon": 120.70901,
-"lat": 17.64804,
-"frame": "D3C1217-401517F007",
-"tone": 6,
-"now": "2026-12-15",
 "now_tone": 1
 },
 "san-luis-batangas": {
@@ -2015,15 +1502,6 @@
 "now": "2026-12-15",
 "now_tone": 1
 },
-"pidigan-abra": {
-"place": "pidigan-abra",
-"lon": 120.59002,
-"lat": 17.57002,
-"frame": "D3C1218-401675A014",
-"tone": 6,
-"now": "2026-12-15",
-"now_tone": 1
-},
 "luba-abra": {
 "place": "luba-abra",
 "lon": 120.71756,
@@ -2040,24 +1518,6 @@
 "frame": "D3C1218-401675F029",
 "tone": 6,
 "now": "2026-11-17",
-"now_tone": 1
-},
-"cabiao-nueva-ecija": {
-"place": "cabiao-nueva-ecija",
-"lon": 120.85501,
-"lat": 15.24899,
-"frame": "D3C1218-401686A030",
-"tone": 6,
-"now": "2025-01-06",
-"now_tone": 1
-},
-"basiawan-bay-davao-del-sur": {
-"place": "basiawan-bay-davao-del-sur",
-"lon": 125.52393,
-"lat": 6.51055,
-"frame": "D3C1217-401890A015",
-"tone": 6,
-"now": "2025-11-06",
 "now_tone": 1
 },
 "batangas-batangas": {

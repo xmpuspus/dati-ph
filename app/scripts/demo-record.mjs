@@ -282,10 +282,10 @@ async function phone({ page, say, wait, press, drag }) {
 const desk = { width: 1280, height: 800 + CAPTION };
 const wide = { speed: 1.4, width: 800, colors: 128, fps: 8 };
 const clips = {
-  slide: ["/pinatubo", desk, slide, wide],
+  slide: ["/", desk, slide, wide],
   find: ["/map", desk, find, wide],
   guess: ["/saan-ito", desk, guess, wide],
-  phone: ["/pinatubo", { width: 390, height: 888 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 }],
+  phone: ["/", { width: 390, height: 888 + CAPTION }, phone, { speed: 1.3, width: 340, colors: 128, fps: 9 }],
 };
 const only = process.argv[2];
 try {

@@ -104,6 +104,14 @@ describe("search", () => {
     for (const query of ["", " , ", "City of", "avao", "Atlantis"]) expect(names(query)).toEqual([]);
   });
 
+  it("matches only from the start of a word, and lists each town once", () => {
+    const also = ["Mandaluyong", "Mandaluyong City", "Candaba", "Anda"].map((name) => ({ name, province: "Pampanga" }));
+    const all = [{ ...ALL[0]!, also }];
+    expect(find(all, "Anda").map((h) => h.town?.name)).toEqual(["Anda"]);
+    expect(find(all, "Manda").map((h) => h.town?.name)).toEqual(["Mandaluyong"]);
+    expect(ids("marinas")).toEqual([]);
+  });
+
   it("does not choke on odd or very long text", () => {
     for (const query of ["(", "\\", "[a-z]+", "constructor", "city of ".repeat(20_000), "sta. ".repeat(20_000)])
       expect(ids(query)).toEqual([]);
@@ -150,15 +158,15 @@ describe("search", () => {
   });
 
   it("does not take a smaller town for the city with the same name", () => {
-    for (const query of ["Quezon City", "City of Quezon", "Talisay City", "Roxas City", "San Jose City", "San Juan City"])
+    for (const query of ["Talisay City", "Roxas City", "San Jose City", "San Juan City"])
       expect(towns(query), query).toEqual([]);
     for (const query of ["Santo Tomas City", "Sto. Tomas City", "Santa Rosa City", "City of Santa Rosa"])
       expect(towns(query), query).toEqual([]);
     expect(towns("Talisay City, Batangas")).toContain("Talisay, Batangas");
     expect(towns("Roxas City, Isabela")).toContain("Roxas, Isabela");
     expect(towns("Quezon")).toContain("Quezon, Isabela");
-    // Samal City is an island in Davao del Norte. Samal in Bataan is another place.
-    expect(towns("Samal City")).toContain("Samal, Davao del Norte");
+    // Samal City is an island in Davao del Norte. The map shows its east coast, without the town. Samal in Bataan is another place.
+    expect(towns("Samal City")).toContain("East coast of Samal Island, Davao del Norte");
     expect(towns("Samal City")).not.toContain("Samal, Bataan");
   });
 
@@ -171,6 +179,8 @@ describe("search", () => {
     const onMap = new Set(MAP.flatMap((e) => [e, ...(e.also ?? [])]).map(key));
     for (const city of CITIES)
       for (const query of [`${city.name} City`, `City of ${city.name}`]) {
+        // Quezon City lists two places inside it, which the search has a test of its own for.
+        if (city.name === "Quezon") continue;
         const found = find(MAP, query).map(({ entry, town }) => key(town ?? entry));
         for (const t of found) {
           // Each result has the whole name of the city in its own name, and not only in its province.
@@ -207,7 +217,7 @@ describe("search", () => {
     expect(names("San Jose City")).toEqual([]);
     expect(names("San Jose del Monte City")).toEqual(["lamesa"]);
     expect(names("Santa Rosa City")).toEqual(["calamba"]);
-    expect(names("Imus City")).toEqual(["dasmarinas"]);
+    expect(names("Imus City")).toEqual(["kawit", "dasmarinas"]);
     // Three letters in the middle of another name are not the city of Lipa or Pasay.
     for (const query of ["Lipa City", "Pasay City", "Bago City"]) expect(towns(query), query).toEqual([]);
   });
@@ -245,6 +255,8 @@ describe("the Visayas", () => {
     Mactan: "cebu",
     "Lapu-Lapu": "cebu",
     Mandaue: "cebu",
+    "Talisay City": "cebu",
+    Minglanilla: "cebu",
     Tacloban: "tacloban",
   };
 
@@ -255,6 +267,7 @@ describe("the Visayas", () => {
         expect(inVisayas(query), query).toBe(true);
         expect(find(MAP, query), query).toEqual([]);
         expect(told(query), query).toEqual(SHOWN[name] ? [SHOWN[name]] : []);
+        // "Talisay" without City is a town of Batangas too.
         if (!SHOWN[name]) expect(findTitles(STORIES, query), query).toEqual([]);
       }
   });
@@ -269,7 +282,7 @@ describe("the Visayas", () => {
 
   it("finds the story of each town that Cebu and Tacloban show, however someone writes its name", () => {
     for (const [name, id] of Object.entries(SHOWN))
-      for (const query of [name, name.toUpperCase(), `${name} City`, `City of ${name}`, name.slice(0, -1)])
+      for (const query of [name, name.toUpperCase(), ...(name.endsWith("City") ? [] : [`${name} City`, `City of ${name}`, name.slice(0, -1)])])
         expect(told(query), query).toContain(id);
     for (const query of ["Lapu Lapu", "Mandaue City, Cebu", "Mactan, Cebu", "cebu city, cebu"]) expect(told(query), query).toEqual(["cebu"]);
     for (const query of ["Lapulapu", "LAPULAPU CITY", "Lapulapu, Cebu"]) {

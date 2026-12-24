@@ -1,5 +1,5 @@
 import type { Place, Story } from "../types";
-import type { Entry } from "./atlas";
+import { alsoShown, type Entry } from "./atlas";
 import { sourceLine, startsWithLandsat } from "./captions";
 import { longDate } from "./dates";
 import { TRIES } from "./game";
@@ -58,7 +58,9 @@ const entryCard = (e: Entry): Card => ({
   image: `/share/${e.id}.jpg`,
   title: entryTitle(e),
   heading: `${e.name}, ${e.province}, in ${e.date.slice(0, 4)} and today`,
-  text: `Compare a US spy satellite photo from ${longDate(e.date)} with a picture from ${longDate(e.today.date)}.`,
+  text: `Compare a US spy satellite photo from ${longDate(e.date)} with a picture from ${longDate(e.today.date)}.${
+    alsoShown(e) && ` The picture also shows ${alsoShown(e)}.`
+  }`,
 });
 
 export const storiesCard = (count: number): Card => ({
@@ -73,8 +75,8 @@ const storyCards = (places: Place[], stories: Story[]) =>
   stories.map((s) => storyCard(places.find((p) => p.id === s.id)!, s));
 
 /** The pages that other sites can show in a frame. */
-export const embedCards = (places: Place[], stories: Story[]): Card[] =>
-  storyCards(places, stories).map((card) => ({ ...card, path: `/embed${card.path}` }));
+export const embedCards = (places: Place[], stories: Story[], entries: Entry[]): Card[] =>
+  [...storyCards(places, stories), ...entries.map(entryCard)].map((card) => ({ ...card, path: `/embed${card.path}` }));
 
 /** Lists every page that search engines can keep, except the home page. */
 export const allCards = (places: Place[], stories: Story[], entries: Entry[]): Card[] => [

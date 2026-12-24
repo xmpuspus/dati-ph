@@ -7,6 +7,10 @@ import { dayNumber, sceneOfDay } from "../src/lib/game";
 import type { Place, Scene, Story } from "../src/types";
 
 const PLACES = (JSON.parse(readFileSync("public/scenes/index.json", "utf8")) as Place[]).map((p) => p.id);
+/** The stories whose line rests on a point of its own. viewer.spec.ts checks their first view. */
+const RESTS = new Set(
+  (JSON.parse(readFileSync("public/scenes/stories.json", "utf8")) as Story[]).filter((s) => s.rest).map((s) => s.id),
+);
 
 function watch(page: Page): string[] {
   const bad: string[] = [];
@@ -46,11 +50,14 @@ for (const id of PLACES) {
     for (const img of await page.locator(".viewer .shot").all())
       expect(await img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThanOrEqual(isMobile ? 1000 : 1840);
     await rest(page);
-    const label = page.locator(".mark.now.on em").first();
+    // A story with its own resting point shows the old place, so its label of today can be out of sight.
+    const side = RESTS.has(id) ? "then" : "now";
+    const label = page.locator(`.mark.${side}.on em`).first();
     await expect(label).toBeVisible();
     const edge = (await line(page).boundingBox())!;
     const spot = (await label.boundingBox())!;
-    expect(spot.x).toBeGreaterThan(edge.x + edge.width / 2);
+    if (side === "now") expect(spot.x).toBeGreaterThan(edge.x + edge.width / 2);
+    else expect(spot.x + spot.width).toBeLessThan(edge.x + edge.width / 2);
     expect(spot.x + spot.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     await expect(page.locator("h1")).not.toBeEmpty();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -68,7 +75,8 @@ for (const id of PLACES) {
     await page.goto(`/${id}`);
     await expect(page.locator(".developing")).toHaveCount(0);
     // The first label of the newest picture tells the story, so it must show at once.
-    await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
+    if (!RESTS.has(id)) await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
+    await expect(line(page)).toBeVisible();
     await line(page).focus();
     const start = await value(page);
     const view = (await page.locator(".viewer").boundingBox())!;
@@ -126,7 +134,8 @@ test("Taal opens with 1990 beside today, and the spy photo is one tap away", asy
 
 test("the map picture keeps its height in every window size", async ({ page, isMobile }) => {
   test.skip(isMobile, "sets its own window size");
-  const near = (await atlas(page)).find((e) => e.game === "g017")!;
+  // The map hides the place of today's puzzle, so a place of the game would fail this test on its day.
+  const near = (await atlas(page)).find((e) => !e.game)!;
   for (const [width, height] of [
     [880, 700],
     [1024, 768],
@@ -299,7 +308,8 @@ test("a sideways drag moves the photo of a phone", async ({ page, isMobile }) =>
   await expect(page.locator(".developing")).toHaveCount(0);
   const before = await at(page);
   const box = (await page.locator(".viewer").boundingBox())!;
-  const y = box.y + box.height * 0.8;
+  // Not lower: a touch within a finger's width of "Full screen" belongs to that button.
+  const y = box.y + box.height * 0.65;
   const touch = await page.context().newCDPSession(page);
   const way = before.x < -100 ? 1 : -1;
   const from = box.x + box.width / 2 - way * 100;
@@ -579,7 +589,7 @@ test("a new year does not show the old picture under its date", async ({ page })
 test("a search without a result explains why", async ({ page }) => {
   await page.goto("/map");
   await page.getByRole("searchbox").fill("Atlantis");
-  await expect(page.locator(".list")).toContainText('The atlas does not have "Atlantis"');
+  await expect(page.locator(".list")).toContainText('The map does not have "Atlantis"');
 });
 
 test("a photo that fails to load says so", async ({ page }) => {
@@ -811,7 +821,7 @@ test("each date box stays on its own side of the line at rest", async ({ page })
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const id of PLACES) {
     await page.goto(`/${id}`);
-    await expect(page.locator(".mark.now").first()).toHaveClass(/\bon\b/);
+    await expect(line(page)).toBeVisible();
     const edge = (await line(page).boundingBox())!;
     const cut = edge.x + edge.width / 2;
     // A box without room for the year goes away.
@@ -904,22 +914,24 @@ test("the note about the Visayas shows only when no place fits the search", asyn
   const type = (text: string) => page.getByRole("searchbox").fill(text);
   const list = page.locator(".list");
   for (const [typed, found] of [
-    ["Talisay City, Batangas", "Talisay, Batangas"],
+    ["Talisay City, Batangas", "Taal Volcano"],
     ["Roxas City, Isabela", "Roxas, Isabela"],
   ] as const) {
     await type(typed);
     await expect(list.locator("a").first()).toHaveText(found);
     await expect(list).not.toContainText("Visayas");
   }
-  for (const typed of ["Toledo", "Talisay City", "Roxas City", "Danao", "Bago City"]) {
+  await type("Talisay City");
+  await expect(list.locator("a")).toHaveText(["Cebu and Mactan"]);
+  for (const typed of ["Toledo", "Roxas City", "Danao", "Bago City"]) {
     await type(typed);
     await expect(list).toContainText("The old spy photos of the Visayas are blank");
     await expect(list.locator("a")).toHaveText(["Cebu", "Tacloban"]);
   }
-  for (const typed of ["Quezon City", "Santo Tomas City", "San Jose City"]) {
-    await type(typed);
-    await expect(list).toContainText(`does not have "${typed}"`);
-    await expect(list.locator("a")).toHaveCount(0);
+  for (const town of ["Santo Tomas", "San Jose"]) {
+    await type(`${town} City`);
+    await expect(list).toContainText("is not on the map. The nearest pictures:");
+    await expect(list).not.toContainText("Visayas");
   }
 });
 
@@ -959,7 +971,9 @@ test("a visitor from the Visayas finds Cebu, and sees that its old picture is fr
   await expect(page.locator(".what")).toHaveText(
     "Satellite pictures from 1973 (Landsat) and 2025. Drag the line to see what changed.",
   );
-  await expect(page.locator(".credit")).toContainText("USGS Landsat and Copernicus Sentinel");
+  await expect(page.locator(".credit")).toContainText(
+    "Pictures: USGS Landsat. Contains modified Copernicus Sentinel data 2025.",
+  );
   await expect(page.locator(".limits")).toContainText("36.8 by 27.6 kilometres");
   await expect(page.locator("main")).not.toContainText(/spy/i);
   await page.goto("/embed/cebu");
@@ -980,13 +994,16 @@ test("a shared link to Cebu or Tacloban says that the old picture is from Landsa
   }
 });
 
-test("the note about the Visayas stands above the search box, and the box and the pictures stay in sight", async ({ page }) => {
+test("the note about the Visayas is above the search box, or under the pictures of a phone", async ({ page, isMobile }) => {
   await page.goto("/map");
   await ready(page);
   const note = (await page.locator(".why").boundingBox())!;
   const box = (await page.getByRole("searchbox").boundingBox())!;
-  expect(note.y + note.height).toBeLessThanOrEqual(box.y);
-  await expect(page.locator(".why")).toBeInViewport({ ratio: 1 });
+  if (isMobile) expect((await page.locator(".look").boundingBox())!.y).toBeLessThan(note.y);
+  else {
+    expect(note.y + note.height).toBeLessThanOrEqual(box.y);
+    await expect(page.locator(".why")).toBeInViewport({ ratio: 1 });
+  }
   await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".look .viewer")).toBeInViewport({ ratio: 0.5 });
 });
@@ -1003,11 +1020,11 @@ test("a search with only half of the story files does not say that it shows no s
 
 test("the first page and About say which places use spy photos and which use Landsat", async ({ page }) => {
   await page.goto("/");
-  const what = page.locator(".what");
-  await expect(what).toContainText("26 places use spy photos. Cebu and Tacloban use Landsat pictures from 1973.");
-  await what.getByRole("link", { name: "Tacloban" }).click();
+  const others = page.locator(".others");
+  await expect(others).toContainText("Of the 28 stories, 26 use spy photos. Cebu and Tacloban use Landsat pictures from 1973.");
+  await others.getByRole("link", { name: "Tacloban" }).click();
   await expect(page).toHaveURL(/\/tacloban$/);
-  await expect(what).not.toContainText("26 places");
+  await expect(others).toHaveCount(0);
   await page.goto("/about");
   await expect(page.locator("main")).toContainText("26 places with a story use spy photos");
   await expect(page.getByRole("row", { name: /^Cebu and Mactan/ })).toContainText("Landsat, 26 January 1973");
@@ -1134,7 +1151,7 @@ test("on a phone the map page has the same order in the document and on the scre
   await page.keyboard.type("Baguio");
   now = await order();
   expect(now.read).toEqual(now.seen);
-  expect(now.read.slice(0, 3)).toEqual(["[type=search]", ".list", ".look"]);
+  expect(now.read.slice(0, 4)).toEqual([".atlas h1", "[type=search]", ".list", ".look"]);
   // The results move up while the visitor types, and the search box keeps the keyboard.
   await expect(box).toHaveValue("Baguio");
   await expect(box).toBeFocused();
@@ -1160,10 +1177,12 @@ for (const [w, h] of [
       await page.goto(`/embed/${id}`);
       await ready(page);
       expect(Math.abs((await value(page)) - 50), id).toBeLessThan(25);
+      // A narrow and low frame keeps room for each year only, so that the change shows. Its footer has the dates.
+      const low = w < 600 && h <= 300;
       for (const tag of await page.locator(".tag").all()) {
         await expect(tag).toHaveCSS("opacity", "1");
         await expect(tag.locator("b")).toBeInViewport({ ratio: 1 });
-        await expect(tag.locator("span")).toBeInViewport({ ratio: 1 });
+        if (!low) await expect(tag.locator("span")).toBeInViewport({ ratio: 1 });
       }
       const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
       expect(size, id).toEqual([w, h]);
@@ -1218,7 +1237,7 @@ test("every story prints on one A4 page with both pictures, their dates and thre
       expect(await tag.evaluate((e) => getComputedStyle(e).opacity), s.id).toBe("1");
       await expect(tag.locator("span")).toBeVisible();
     }
-    for (const part of [".limits", ".from", ".credit", ".ask"]) await expect(page.locator(part)).toBeVisible();
+    for (const part of [".handout", ".limits", ".credit", ".address", ".ask"]) await expect(page.locator(part)).toBeVisible();
     await expect(page.locator(".ask")).toContainText("What changed? What may have caused it?");
     await expect(page.locator(".ask hr")).toHaveCount(3);
     await expect(page.getByRole("button")).toHaveCount(0);
@@ -1316,7 +1335,8 @@ for (const [path, name, left, right] of [
     const usual: Record<string, string> = { "/taal": "/taal?from=1990&to=2026", "/cebu": "/cebu?from=1973&to=2025" };
     const address = new URL(usual[path] ?? path, page.url()).href;
     const usgs = path === "/cebu" ? "USGS Landsat" : "USGS";
-    const credit = `Pictures: ${usgs}${path.includes("1995") ? "" : " and Copernicus Sentinel"}, lined up by Dati, CC BY 4.0`;
+    const recent = typeof right === "string" ? ` Contains modified Copernicus Sentinel data ${right.slice(-4)}.` : "";
+    const credit = `Pictures: ${usgs}.${recent} Lined up by Dati, CC BY 4.0.`;
     for (const part of [name, left, right, credit, address])
       expect(texts.some((t) => (typeof part === "string" ? t === part : part.test(t))), `${part}`).toBe(true);
     for (const l of made.lines) {
@@ -1396,7 +1416,7 @@ test("Share, Download and Embed pin both years, also for the pair that a story o
   await expect(page).toHaveURL(/\/taal$/);
 });
 
-test("with the headers of vercel.json, another site can frame a story and nothing else, and an unknown page answers 404", async ({
+test("with the headers of vercel.json, another site can frame the pages under /embed/ only, and an unknown page answers 404", async ({
   page,
 }) => {
   // A stand-in for the host: it serves the build with the rules of vercel.json. Only a deployment can check the host itself.
@@ -1414,7 +1434,8 @@ test("with the headers of vercel.json, another site can frame a story and nothin
     headers["Content-Type"] = types[from.split(".").pop()!] ?? "application/octet-stream";
     await r.fulfill({ status: file ? 200 : 404, headers, body: readFileSync(from) });
   });
-  const paths = ["/embed/manila?from=1984&to=1995", "/embed/nowhere", "/manila", "/stories", "/"];
+  const framed = ["/embed/manila?from=1984&to=1995", "/embed/map/abucay-bataan", "/embed/nowhere"];
+  const paths = [...framed, "/manila", "/map/abucay-bataan", "/stories", "/"];
   await page.route("https://news.example/", (r) =>
     r.fulfill({
       contentType: "text/html",
@@ -1426,15 +1447,18 @@ test("with the headers of vercel.json, another site can frame a story and nothin
   await expect(frame(0).locator(".viewer .shot")).toHaveCount(2);
   await expect(frame(0).locator(".tag.right b")).toHaveText("1995");
   await expect(frame(0).getByRole("link")).toHaveAttribute("href", "/manila?from=1984&to=1995");
+  await expect(frame(1).locator("h1")).toHaveText("Abucay, Bataan");
+  await expect(frame(1).locator(".viewer .shot")).toHaveCount(2);
+  await expect(frame(2).locator("h1")).toHaveText("This page does not exist");
   // The browser puts its own error page into each frame that the headers block.
   const blocked = () => page.frames().filter((f) => f.url().startsWith("chrome-error:")).length;
-  await expect.poll(blocked).toBe(paths.length - 1);
-  for (let i = 1; i < paths.length; i++) await expect(frame(i).locator("#root"), paths[i]).toHaveCount(0);
+  await expect.poll(blocked).toBe(paths.length - framed.length);
+  for (let i = framed.length; i < paths.length; i++) await expect(frame(i).locator("#root"), paths[i]).toHaveCount(0);
 
   for (const [path, status] of [["/embed/nowhere", 404], ["/nowhere", 404], ["/manila/extra", 404], ["/stories", 200]] as const) {
     const answer = (await page.goto(`https://dati.example${path}`))!;
     expect(answer.status(), path).toBe(status);
-    expect(answer.headers()["x-frame-options"], path).toBe("DENY");
+    expect(answer.headers()["x-frame-options"], path).toBe(path.startsWith("/embed/") ? undefined : "DENY");
     await expect(page.locator("h1")).toHaveText(status === 404 ? "This page does not exist" : `All ${STORIES.length} stories`);
   }
 });

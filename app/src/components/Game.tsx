@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dayMonth, longDate } from "../lib/dates";
+import { follow } from "../lib/input";
 import {
   addGuess,
   bearing,
@@ -8,6 +9,7 @@ import {
   grade,
   isOver,
   kmText,
+  missedYesterday,
   readSaved,
   recordText,
   sceneOfDay,
@@ -17,15 +19,15 @@ import {
   type Saved,
   type Spot,
 } from "../lib/game";
+import { LIMIT_MS } from "../lib/load";
 import type { Shapes } from "../lib/map";
 import { copy, share } from "../lib/take";
-import { useToday } from "../lib/today";
+import { KEY, useToday } from "../lib/today";
 import type { Scene } from "../types";
 import { Developing } from "./Developing";
 import { GuessMap } from "./GuessMap";
 import { Viewer } from "./Viewer";
 
-const KEY = "dati-saan-ito";
 const IMAGE = { w: 1200, h: 900 };
 const GROUP: Record<Scene["group"], string> = {
   Luzon: "It is in the Luzon group, which includes Mindoro and Palawan.",
@@ -49,9 +51,11 @@ function save(day: number, guesses: Spot[]) {
   }
 }
 
-export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
+export function Game({ scenes, shapes, go }: { scenes: Scene[]; shapes: Shapes; go: (to: string) => void }) {
   const today = useToday();
   const [day, setDay] = useState(today);
+  /** Set when the player asked for another day, so that the focus goes to its heading. */
+  const asked = useRef(false);
   const scene = useMemo(() => {
     const id = sceneOfDay(
       scenes.map((s) => s.id),
@@ -60,8 +64,27 @@ export function Game({ scenes, shapes }: { scenes: Scene[]; shapes: Shapes }) {
     return scenes.find((s) => s.id === id)!;
   }, [scenes, day]);
   const record = day === today ? recordText(load(), scenes, today) : "";
+  const missed = day === today && missedYesterday(load(), scenes, today);
+  const pick = (next: number) => {
+    asked.current = true;
+    setDay(next);
+  };
   // The key gives each day its own guesses, pin and map view.
-  return <Round key={day} day={day} today={today} record={record} scene={scene} shapes={shapes} onDay={setDay} />;
+  return (
+    <Round
+      key={day}
+      day={day}
+      today={today}
+      record={record}
+      missed={missed}
+      scene={scene}
+      shapes={shapes}
+      arrive={asked}
+      onDay={pick}
+      onMidnight={setDay}
+      go={go}
+    />
+  );
 }
 
 type RoundProps = {
@@ -69,16 +92,27 @@ type RoundProps = {
   today: number;
   /** The games and the wins in a row before this puzzle. */
   record: string;
+  /** A returning player did not finish the puzzle of yesterday. */
+  missed: boolean;
   scene: Scene;
   shapes: Shapes;
+  arrive: { current: boolean };
   onDay: (day: number) => void;
+  onMidnight: (day: number) => void;
+  go: (to: string) => void;
 };
 
-function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
+function Round({ day, today, record, missed, scene, shapes, arrive, onDay, onMidnight, go }: RoundProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const answer = useRef<HTMLHeadingElement>(null);
+  /** Set by a guess, so that a saved game does not take the focus when the page opens. */
+  const sent = useRef(false);
   const [guesses, setGuesses] = useState<Spot[]>(() => load()[day] ?? []);
   const [pin, setPin] = useState<Spot | null>(null);
   const [copied, setCopied] = useState("");
-  const [film, setFilm] = useState<"loading" | "ready" | "failed">("loading");
+  const [film, setFilm] = useState<"loading" | "slow" | "ready" | "failed">("loading");
+  /** Counts the times that the visitor asked for the photo again. A new address drops a request that hangs. */
+  const [again, setAgain] = useState(0);
   const photo = useRef<HTMLElement>(null);
   const startedToday = useRef(day === today);
 
@@ -88,10 +122,19 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
     return () => removeEventListener("storage", other);
   }, [day]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setFilm((f) => (f === "loading" ? "slow" : f)), LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [again]);
+  const askAgain = () => {
+    setFilm("loading");
+    setAgain((n) => n + 1);
+  };
+
   // Midnight passed on a puzzle that nobody touched, so show the new one.
   useEffect(() => {
-    if (startedToday.current && day < today && !guesses.length && !pin) onDay(today);
-  }, [day, today, guesses.length, pin, onDay]);
+    if (startedToday.current && day < today && !guesses.length && !pin) onMidnight(today);
+  }, [day, today, guesses.length, pin, onMidnight]);
 
   const kms = guesses.map((g) => distanceKm(g, scene));
   const won = kms.some((k) => k <= WIN_KM);
@@ -99,9 +142,23 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
   const misses = guesses.length - (won ? 1 : 0);
   const taken = longDate(scene.date);
 
+  useEffect(() => {
+    if (arrive.current) heading.current!.focus({ preventScroll: true });
+    arrive.current = false;
+  }, []);
+
+  // The guess button turns off or goes away, so the focus moves on: to the map, or to the answer.
+  useEffect(() => {
+    if (!sent.current) return;
+    sent.current = false;
+    const to = over ? answer.current : document.querySelector<SVGSVGElement>(".guessmap svg");
+    to!.focus({ preventScroll: true });
+  }, [guesses.length]);
+
   const guess = () => {
     if (!pin || over) return;
     const next = addGuess(guesses, load()[day] ?? [], pin, scene);
+    sent.current = true;
     setGuesses(next);
     save(day, next);
     setPin(null);
@@ -160,7 +217,8 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
           <figure className="film">
             {film !== "failed" && (
               <img
-                src={old.src}
+                key={again}
+                src={again ? `${old.src}?again=${again}` : old.src}
                 alt={old.alt}
                 width={IMAGE.w}
                 height={IMAGE.h}
@@ -168,15 +226,25 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
                 onError={() => setFilm("failed")}
               />
             )}
-            {film !== "ready" && <Developing onRetry={film === "failed" ? () => setFilm("loading") : undefined} />}
+            {film !== "ready" && <Developing onRetry={film === "loading" ? undefined : askAgain} slow={film === "slow"} />}
           </figure>
         )}
       </section>
 
       <section className="play" aria-label="Your guess">
         <header>
-          {!over && record && <p className="record">{record}</p>}
-          <h1>
+          {!over && (record || missed) && (
+            // One line for both, because a phone has little room above the map.
+            <p className="record">
+              {record}
+              {missed && !guesses.length && (
+                <button type="button" className="missed" onClick={() => onDay(today - 1)}>
+                  Play yesterday's photo
+                </button>
+              )}
+            </p>
+          )}
+          <h1 ref={heading} tabIndex={-1}>
             Saan ito?{" "}
             <span>
               #{day}, {dayMonth(dayDate(day))}
@@ -184,9 +252,8 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
           </h1>
           {!over && (
             <p>
-              Where is this? A US spy satellite took the photo in {scene.date.slice(0, 4)}. It shows 12 by 9 km, with
-              north up. Tap the map to guess. You have {TRIES} tries. To win, the place must be inside the ring around
-              your pin, within {WIN_KM} km.
+              Where is this spy photo from {scene.date.slice(0, 4)}? It shows 12 by 9 km, north up. Tap the map. You have{" "}
+              {TRIES} tries to get the place inside your pin's {WIN_KM} km ring.
             </p>
           )}
         </header>
@@ -197,7 +264,9 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
           {over && (
             <div className="result">
               {!won && <p>No tries left. The answer is:</p>}
-              <h2>{scene.label}</h2>
+              <h2 ref={answer} tabIndex={-1}>
+                {scene.label}
+              </h2>
               <p>
                 {scene.province}, photographed on {taken}. {scene.hint}
               </p>
@@ -206,6 +275,12 @@ function Round({ day, today, record, scene, shapes, onDay }: RoundProps) {
                   Copy your result
                 </button>
                 <p role="status">{copied}</p>
+                <a href="/map" onClick={follow(() => go("/map"))}>
+                  Find your own town
+                </a>
+                <a href="/stories" onClick={follow(() => go("/stories"))}>
+                  See places that changed
+                </a>
               </div>
             </div>
           )}

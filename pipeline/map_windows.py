@@ -35,7 +35,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 OUT = fo.ROOT / "tmp" / "handover"
-INFO = json.loads((fo.ROOT / "data" / "game" / "frames.json").read_text())
+INFO = register.strips()
 W, H = 1200, 900
 EDGE_M = 500  # a town this close to the side of a window does not count
 PER_PLACE = 2
@@ -150,8 +150,7 @@ def windows_of(job):
     """Return the tested windows of one place, best first, with their pictures."""
     place, towns, taken, known, only_new = job
     cv2.setNumThreads(1)
-    register.corners = lambda frame: np.array(INFO[frame]["corners"], "f8")
-    merge.META, merge.FRAMES = INFO, {place["id"]: place["frames"]}
+    merge.FRAMES = {place["id"]: place["frames"]}
     prepare(place)
     base, seen, used = merge.merge(place["id"])
     base = np.clip(np.round(base), 5, 255).astype("u1")

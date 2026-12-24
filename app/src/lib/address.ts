@@ -1,12 +1,15 @@
 import type { Mark, Place, Stop, Story } from "../types";
 
-export type Page = { kind: "story" | "stories" | "embed" | "map" | "saan-ito" | "about" | "missing"; id: string };
+/** "embed" and "embed-map" are the pages that stand in a frame on another site. */
+type Kind = "story" | "stories" | "embed" | "embed-map" | "map" | "saan-ito" | "about" | "missing";
+export type Page = { kind: Kind; id: string };
 
 /** Reads which page an address asks for. Only the data can tell whether the place with this id exists. */
 export function pageOf(pathname: string): Page {
   const [first = "", id = "", ...rest] = pathname.replace(/^\/|\/$/g, "").split("/");
   if (first === "map" && !rest.length) return { kind: "map", id };
-  if (first === "embed" && id && !rest.length) return { kind: "embed", id };
+  if (first === "embed" && id === "map" && rest.length === 1 && rest[0]) return { kind: "embed-map", id: rest[0] };
+  if (first === "embed" && id && id !== "map" && !rest.length) return { kind: "embed", id };
   if (first === "embed" || id || rest.length) return { kind: "missing", id: "" };
   if (first === "saan-ito" || first === "about" || first === "stories") return { kind: first, id: "" };
   return { kind: "story", id: first };
@@ -14,7 +17,7 @@ export function pageOf(pathname: string): Page {
 
 export type Pair = { left: Stop; right: Stop };
 
-export const year = (s: Stop) => s.date.slice(0, 4);
+export const year = (s: Pick<Stop, "date">) => s.date.slice(0, 4);
 
 /** The pictures that can stand on the left: the oldest one, and the one that the story opens with. */
 export const leftStops = (place: Place, story: Story) => place.stops.filter((s, i) => i === 0 || s.id === story.left);

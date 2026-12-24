@@ -1,6 +1,6 @@
 # How Dati lines up an old picture with later pictures
 
-Dati has three sets of pictures. The story places have their own pages, the map has one pair of pictures per place, and the daily game uses 60 of the map places. This page explains how each set is made and tested.
+Dati has three sets of pictures. The story places have their own pages. The map has one pair of pictures per place, and the daily game uses 120 of the map places. This page explains how each set is made and tested.
 
 26 of the 28 story places start with a spy photo. Cebu and Tacloban start with a [Landsat picture from 1973](#the-1973-pictures-of-cebu-and-tacloban).
 
@@ -21,16 +21,19 @@ One pixel covers 10 m, so a story picture covers 18.4 by 13.8 km. A place can se
 
 `pipeline/fetch_open.py` picks one day and one satellite for each period. `places.json` fixes the days that the stories describe. If the script cannot read a usable picture, it stops with an error. The next build uses a picture on disk again if its place, size and pinned day are still the same. For a period without a pinned day, new search dates also start a new download.
 
-If one scene does not cover the place, the script adds the scene beside it from the same day. The second scene takes the brightness of the first and fades in where they overlap.
+The script writes a note beside each picture, with its place, its day and its scenes. If that note is missing, `merge.py` stops, because a download that ended halfway can leave a new picture with an old date. Then run `fetch_open.py` again.
+
+If one scene does not cover the place, the script adds the scene beside it from the same day. The second scene takes the brightness of the first and fades in where they overlap. If the scenes of the clearest day still leave more than 3% of the place empty, the script takes the next clear day.
 
 - For these later pictures, the script uses only Tier 1 Landsat scenes. Tier 2 scenes can lie kilometres away from their true position.
 - The Landsat cloud mask misses some solid cloud. So the script also checks temperature and brightness.
+- A day without its cloud mask counts as not read. The next run tries it again.
 - Fresh volcanic ash looks like cloud to these checks. For Pinatubo, a person picked 26 January 1992.
 - A few Landsat pictures have damaged pixels. The script finds them and works out new values from the other colours.
 
 ## Story photos
 
-The archive gives four corner positions for each strip of film. They can be off by several kilometres. `pipeline/register.py` corrects them in five steps:
+`data/game/frames.json` lists the strips of film with their day, their preview and four corner positions from the archive. The positions can be off by several kilometres. `pipeline/register.py` corrects them in five steps:
 
 1. Remove the tone steps and thin lines where the scanner joined its tiles.
 2. Place the strip on the map grid with the archive's rough corners.
@@ -55,6 +58,8 @@ The script then evens out haze and raises the contrast. A few dark patches are m
 - If a tenth or more of a later picture is magenta, the script takes that cast off.
 
 `pipeline/web_sizes.py` makes the small copies. A phone gets each story picture at 1,000 pixels wide. Each story and each map place also gets a preview for shared links. The preview shows the past on the left and today on the right. For Cebu and Tacloban, the label on the left also says Landsat.
+
+Each story also gets `split.webp`, a picture of 240 by 180 pixels for the lists of stories. It shows the old picture on the left and the newest one on the right, with the line where it rests on the page. The `rest` field of a story in `stories.json` sets that point. Without it, the line stands just left of the first label. If you change a label or a resting point, run `web_sizes.py` again.
 
 `pipeline/build_places.sh` runs all these steps for the story places. If a place fails, the script builds the others and lists the failed one.
 
@@ -93,7 +98,7 @@ The test has a limit. It works only where the ground still looks alike 16 or mor
 
 ## Game photos
 
-`pipeline/game/` lines up each game photo in the same way, with the place in the middle of the picture.
+The first 60 photos of the game come from `pipeline/game/`. It lines up each one in the same way, with the place in the middle of the picture. The other 60 come from the [map](#photos-of-the-map-that-join-the-game).
 
 A fit cannot grade itself, because it drops the matches that disagree. So `pipeline/game/check.py` measures each photo again, from its stated position only. It cuts the photo into nine blocks and searches for each one in a Landsat picture.
 
@@ -102,15 +107,40 @@ The offset is the middle value of the blocks with a clear match. A photo passes 
 - The offset is 100 m or less.
 - Three or more blocks lie within 100 m of the middle value.
 
-All 60 photos pass, and the largest offset is 85 m.
+All 120 photos pass, and the largest offset is 85 m.
 
 In steep mountains, parts of a photo can be farther off. The camera looked at the slopes at an angle, and a smooth curve cannot follow that.
 
 `pipeline/game_today.py` adds a recent Sentinel-2 picture of the same window. A guess wins within 25 km of the centre.
 
-To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` writes nothing if a photo failed it. A new build can cut slightly different windows.
+### The number of a photo never changes
 
-`game_today.py` also stops if the map shows a photo that the game has dropped or replaced. If you changed the picks, add `--new-picks`. The script then takes the old photos off the map. Run `pipeline/atlas/publish.py` next to put the new ones on it.
+`pipeline/game/picks.tsv` lists the first 60 photos, and each line starts with the number of its photo. The site keeps the order of the days as a list of these numbers, and a player's browser keeps the guesses of each day. So a number that moved to another photo would change finished games. A new photo gets a number that is higher than all others.
+
+A test compares the film photo and the position of each of the first 60 days with a fixed list.
+
+To make the first 60 photos again, run `align.py` and `render.py` in `pipeline/game/`, then `pipeline/game_today.py`. `render.py` runs the check, and `game_today.py` writes nothing if a photo failed it. A new build can cut slightly different windows.
+
+`game_today.py` stops and writes nothing in these cases too:
+
+- The map shows another photo, day or position than the game. If you want that change, add `--new-picks`.
+- You fetch some photos only, and another one lacks its recent picture or the note about it.
+- The map shows a photo without a recent picture, and the search finds no clear day for it.
+
+With `--new-picks`, the script takes the old photos off the map. Run `pipeline/atlas/publish.py` next to put the new ones on it.
+
+### Photos of the map that join the game
+
+`data/game/from_map.json` lists places of the map for the game. Each row has a number, the id of the place, a label, a hint and a level from 1 to 3. `pipeline/game_from_map.py` adds them. It downloads nothing and does not change a picture.
+
+- The facts of the photo come from the map, which has checked its position in the same way.
+- Both pictures move to the folder of the game. The address of a map picture would give the answer away.
+- The place stays on the map, with the same name and the same address.
+- The script stops if a number is in use, or if a listed place is not on the map. A number stays in use after the map lost its place.
+- It also stops if a picture is damaged, or if two photos lie 10 km apart or less.
+- If a later step fails, the script puts every file back.
+
+Each of these photos lies more than 10 km from every other photo of the game. The game starts again on 22 April 2027 with its first photo. Publish new photos before that day, because a later one would change days that players have finished.
 
 ## Map places
 
@@ -123,11 +153,21 @@ To rebuild the game, run `align.py` and `render.py` in `pipeline/game/`, then `p
 - No more than 60% of the window overlaps the window of another place.
 - The old and the recent picture match each other directly. A clear shift of more than 150 m stops the pair.
 
-Large changes on the ground can hide the last match. A checker looks at those pairs, and at each new pair for haze and cloud. `data/atlas/skip.json` lists the places that the checker took out. `data/atlas/seen.json` holds the checker's notes on unclear pairs. A note counts only for the photo and the position that the checker saw.
+Large changes on the ground can hide the last match. A checker looks at those pairs, and at each new pair for haze and cloud. `data/atlas/skip.json` lists the places that the checker took out. `data/atlas/seen.json` holds the checker's notes on unclear pairs. A note counts only for the photo, the position and the recent picture that the checker saw. Its value `now` marks that picture. To get the value, run `shasum -a 256` on the recent picture and take the first 16 characters.
 
-If a town fails on one strip, a later run tries up to two more strips. It also starts again from the corrected position of a neighbour. `data/atlas/refusals.json` lists the places that did not pass, with the reason. If the picture of another place shows the town, the search opens that picture.
+If a town fails on one strip, a later run tries up to two more strips. It also starts again from the corrected position of a neighbour. `data/atlas/refusals.json` lists the places that did not pass, with the reason. If the picture of another place shows the town, the search opens that picture. A picture shows a town only if the town's centre lies in it, at least 500 m from the edge.
 
-The 60 game photos are on the map too. `build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
+The game photos are on the map too, with the same province as in the game. `build.py` cuts and checks the old photos. `publish.py` adds the recent pictures and writes the list for the site.
+
+A person looks at each new pair before it goes on the map:
+
+1. Run `build.py` and then `publish.py`. The last one fetches the recent pictures and says how many places wait.
+2. Run `grade.py`. It draws the waiting pairs on sheets in `tmp/atlas/sheets/`, with the id of the place under each pair.
+3. Look at each pair for haze, cloud and a shift.
+4. Run `grade.py --keep` with the ids of the good pairs. It writes them to `data/atlas/graded.json`, with a mark of the recent picture.
+5. Run `publish.py` again.
+
+`grade.py` keeps only a pair that a sheet showed. If the photo, its position or the recent picture has changed since, it stops. If the recent picture changes after `--keep`, the pair waits for a new look. A page that is on the map keeps its old pictures until then. The first grades do not have the mark, and they stay valid.
 
 A place that has not changed keeps its name and its pictures. `publish.py` makes both pictures again if one of these changes:
 
@@ -136,6 +176,8 @@ A place that has not changed keeps its name and its pictures. `publish.py` makes
 - A tone step.
 
 The new pictures and their dates go to the site together. If a step fails, the script puts the old files back.
+
+The pictures of the map can take 112 MB in all. If a publish would go over that limit, it stops and changes nothing. It does not save the published pictures again at a lower quality.
 
 A new copy of the repository can publish the map from four lists that git tracks:
 

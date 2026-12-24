@@ -3,18 +3,21 @@
   "frame": "D3C1215-300958F032",
   "lon": 120.8847,
   "lat": 14.39826,
+  "now": "0842868bbd593c23",
   "why": "both pictures match by eye at large size (pair-check-2)"
  },
  "norzagaray-bulacan": {
   "frame": "D3C1218-401686F032",
   "lon": 121.08748,
   "lat": 14.87733,
+  "now": "c6156b6abfd2dfec",
   "why": "both pictures match by eye at large size (pair-check-2)"
  },
  "game g030": {
   "frame": "D3C1218-401686F017",
   "lon": 120.97813,
   "lat": 17.08894,
+  "now": "3f7660c9f18eb9c5",
   "why": "steep ground: the town matches, and the ridges cannot (team-lead)"
  }
 }

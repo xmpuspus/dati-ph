@@ -21,13 +21,14 @@ describe("which page an address asks for", () => {
     ["/about", "about", ""],
     ["/stories", "stories", ""],
     ["/embed/manila", "embed", "manila"],
+    ["/embed/map/baler-aurora", "embed-map", "baler-aurora"],
   ])("%s", (path, kind, id) => {
     expect(pageOf(path)).toEqual({ kind, id });
   });
 
   it.each([
     ...["/manila/extra", "/map/a/b", "/about/x", "/saan-ito/7", "//manila"],
-    ...["/stories/x", "/embed", "/embed/", "/embed/a/b"],
+    ...["/stories/x", "/embed", "/embed/", "/embed/a/b", "/embed/map", "/embed/map/", "/embed/map//", "/embed/map/a/b"],
   ])("%s does not exist", (path) => {
     expect(pageOf(path).kind).toBe("missing");
   });

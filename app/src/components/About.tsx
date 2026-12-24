@@ -1,5 +1,6 @@
 import { startsWithLandsat, taken } from "../lib/captions";
 import { longDate } from "../lib/dates";
+import { WIN_KM } from "../lib/game";
 import type { Place } from "../types";
 import { CebuAndTacloban } from "./CebuAndTacloban";
 
@@ -78,18 +79,18 @@ export function About({ places, go }: Props) {
 
       <h2>The map shows the places that passed a position check</h2>
       <p>
-        We tried every town and landmark with a clear old photo. For each one, we compared the old photo with a Landsat
-        picture at the same coordinates. If the two did not agree within 100 metres, we left the place out. In steep
-        mountains, parts of a photo can still be about 300 metres off.
+        We tried every town and landmark with a clear old photo. For each one, we compared parts of the old photo with a
+        Landsat picture at the same coordinates. A place is on the map if at least three parts agree on the position and
+        the typical error is 100 metres or less. In steep mountains, parts of a photo can be farther off.
       </p>
       <p>
         The map does not show the Visayas, because the archive's few previews of spy photos of that area are blank. Clouds
         hide many towns elsewhere. The Mindanao photos look softer, because they come from wider and coarser strips.
       </p>
 
-      <h2>The game uses 60 of these photos</h2>
+      <h2>The game shows one photo from the map each day</h2>
       <p>
-        Every visitor gets the same photo each day, and the set starts again after 60 days. A guess within 25 km of the
+        Every visitor gets the same photo. After the last photo, the set starts again. A guess within {WIN_KM} km of the
         centre wins. The map page hides the place of the day until midnight in Manila.
       </p>
 
@@ -100,7 +101,7 @@ export function About({ places, go }: Props) {
       <ul>
         <li>Spy photos: US Geological Survey, Declassified Satellite Imagery 3, public domain.</li>
         <li>Landsat: US Geological Survey, public domain, through Microsoft Planetary Computer.</li>
-        <li>Newest pictures: contains modified Copernicus Sentinel data, 2025 and 2026.</li>
+        <li>Newest pictures: contains modified Copernicus Sentinel data 2025 and 2026.</li>
         <li>
           Place names: <a href="https://www.geonames.org">GeoNames</a>, CC BY 4.0. Map outline: Natural Earth, public
           domain.

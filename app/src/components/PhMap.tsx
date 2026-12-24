@@ -116,19 +116,20 @@ export function PhMap({ map, label, role, onTap, onKeyDown, centre, children }: 
         </g>
       </svg>
       <div className="zoom" role="group" aria-label="Map zoom">
+        {/* Not `disabled`, because a disabled button drops the focus of the keyboard at the limit. */}
         <button
           type="button"
           aria-label="Zoom the map in"
-          disabled={zoom.k >= map.max}
-          onClick={() => map.zoomBy(2, centre)}
+          aria-disabled={zoom.k >= map.max}
+          onClick={() => zoom.k < map.max && map.zoomBy(2, centre)}
         >
           +
         </button>
         <button
           type="button"
           aria-label="Zoom the map out"
-          disabled={zoom.k <= 1}
-          onClick={() => map.zoomBy(1 / 2, centre)}
+          aria-disabled={zoom.k <= 1}
+          onClick={() => zoom.k > 1 && map.zoomBy(1 / 2, centre)}
         >
           −
         </button>

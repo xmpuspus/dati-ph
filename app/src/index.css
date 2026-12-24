@@ -58,16 +58,70 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* For a screen reader only. At the top, so that it never makes a page longer than the screen. */
+.unseen {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The script takes this text away when it starts. It shows late, because the script needs less time as a rule. */
+.slow {
+  padding: 24px;
+  animation: show 0s 2s backwards;
+}
+
+@keyframes show {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Without scripts, index.html says so in its own words. */
+@media (scripting: none) {
+  .slow {
+    display: none;
+  }
+}
+
 /* Header */
+
+.skip {
+  position: absolute;
+  top: 6px;
+  left: 16px;
+  z-index: 30;
+  padding: 10px 16px;
+  background: var(--pencil);
+  color: var(--film);
+}
+
+.skip:not(:focus) {
+  top: -100px;
+}
+
+/*
+ * App.tsx moves the focus to the title of a new page, and the skip link moves it to the content. Nobody can press these,
+ * and Safari draws the ring also after a click with the mouse.
+ */
+#content:focus,
+:is(h1, h2, [data-arrive]):focus {
+  outline: none;
+}
 
 .top {
   position: relative;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  height: 60px;
+  gap: 0 24px;
+  min-height: 60px;
   padding: 0 24px;
   background: var(--film);
 }
@@ -92,10 +146,12 @@ button:disabled {
 
 .top nav {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 0 4px;
 }
 
 .top nav a {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 44px;
@@ -112,235 +168,19 @@ button:disabled {
   box-shadow: inset 0 -3px var(--pencil);
 }
 
-.developing {
+/* The dot of a photo that waits for a guess. A border also shows in the high contrast colours of Windows. */
+.fresh {
   position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  color: var(--soft);
-  pointer-events: none;
-}
-
-/* The text stays readable over the small picture. */
-.viewer > .developing {
-  color: var(--paper);
-  text-shadow:
-    0 0 3px var(--film),
-    0 0 10px var(--film);
-}
-
-.developing.failed {
-  align-content: center;
-  gap: 14px;
-  padding: 24px;
-  background: rgb(14 15 12 / 72%);
-  color: var(--paper);
-  text-align: center;
-}
-
-.developing button,
-.blurry button {
-  min-height: 48px;
-  padding: 10px 18px;
-  border: 1px solid var(--rule);
-  background: var(--film);
-  pointer-events: auto;
-}
-
-.developing button:hover,
-.blurry button:hover {
-  background: var(--rule);
-}
-
-/* The small picture stays in sight behind this note. */
-.blurry {
-  position: absolute;
-  left: 12px;
-  bottom: 92px;
-  z-index: 8;
-  display: grid;
-  gap: 8px;
-  max-width: 230px;
-  padding: 10px 12px 12px;
-  background: rgb(14 15 12 / 92%);
-  font-size: 14px;
-}
-
-/* Viewer */
-
-.viewer {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  background: #1b1c18;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.viewer:active {
-  cursor: grabbing;
-}
-
-.viewer:focus-visible {
-  outline-offset: -3px;
-}
-
-.written {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.shot,
-.thumb {
-  position: absolute;
-  top: 0;
-  left: 0;
-  max-width: none;
-  transform-origin: 0 0;
-}
-
-.reveal {
-  /* Hides the left picture while the right one loads. */
-  background: var(--film);
-  position: absolute;
-  inset: 0;
-}
-
-.line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 6;
-  width: 48px;
-  margin-left: -24px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-
-.line::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 22px;
-  width: 4px;
-  background: var(--pencil);
-  box-shadow: 0 0 0 1px rgb(14 15 12 / 55%);
-}
-
-.line i {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-top: -24px;
+  top: 9px;
+  left: calc(100% - 12px);
+  border: 4px solid var(--pencil);
   border-radius: 50%;
-  background: var(--pencil);
-  box-shadow: 0 0 0 1px rgb(14 15 12 / 55%);
 }
 
-.line svg {
-  width: 26px;
-  fill: none;
-  stroke: var(--film);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.line:focus-visible {
-  outline: none;
-}
-
-.line:focus-visible i {
-  outline: 3px solid var(--paper);
-  outline-offset: 3px;
-}
-
-/* The line passes under the dates, so it never cuts through their text. */
-.tag {
-  position: absolute;
-  top: 20px;
-  z-index: 7;
-  padding: 7px 12px 8px;
-  background: rgb(14 15 12 / 92%);
-  font-size: 14px;
-  line-height: 1.35;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-
-.tag b {
-  display: block;
-  font-size: 26px;
-  line-height: 1.15;
-}
-
-.tag span {
-  color: var(--soft);
-}
-
-.tag time {
-  white-space: nowrap;
-}
-
-.tag.left {
-  left: 24px;
-}
-
-.tag.right {
-  right: 24px;
-  text-align: right;
-}
-
-.mark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.mark.on {
-  opacity: 1;
-}
-
-.mark svg {
-  position: absolute;
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
-  fill: none;
-  stroke: var(--pencil);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 1.5px rgb(14 15 12 / 90%));
-}
-
-.mark em {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: max-content;
-  max-width: 240px;
-  padding: 2px 8px 1px;
-  background: rgb(14 15 12 / 72%);
-  color: var(--pencil);
-  font: 400 24px/1.05 var(--hand);
-  font-style: normal;
-}
+/* The zoom buttons of the photos and of the maps */
 
 .zoom {
   position: absolute;
-  right: 24px;
-  bottom: 44px;
   z-index: 7;
   display: grid;
 }
@@ -358,54 +198,16 @@ button:disabled {
   border-top: 0;
 }
 
-.zoom button:hover:not(:disabled) {
+.zoom button:hover {
   background: var(--rule);
 }
 
-.zoom button:disabled {
+/* A button at its limit stays in the order of the keyboard, and looks off. */
+.zoom button[aria-disabled="true"],
+.zoom button[aria-disabled="true"]:hover {
   color: #74766a;
-}
-
-.fill {
-  position: absolute;
-  left: 24px;
-  bottom: 44px;
-  z-index: 7;
-  width: 104px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--rule);
   background: var(--film);
-  font-size: 14px;
-}
-
-.fill:hover {
-  background: var(--rule);
-}
-
-/* Full screen is for a projector, so the back row must be able to read the text. Viewer.tsx uses the same sizes. */
-.viewer:fullscreen .fill {
-  width: 160px;
-  font-size: 16px;
-}
-
-.viewer:fullscreen .tag {
-  font-size: 21px;
-}
-
-.viewer:fullscreen .tag b {
-  font-size: 39px;
-}
-
-.viewer:fullscreen .mark svg {
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
-}
-
-.viewer:fullscreen .mark em {
-  max-width: 360px;
-  font-size: 36px;
+  cursor: default;
 }
 
 /* The row under the two pictures */
@@ -458,21 +260,6 @@ button:disabled {
   font-size: 13px;
 }
 
-.edge {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 7;
-  overflow: hidden;
-  height: 26px;
-  padding: 0 24px;
-  background: var(--film);
-  color: var(--edge);
-  font: 400 12px/26px var(--mono);
-  letter-spacing: 0.06em;
-  white-space: pre;
-  pointer-events: none;
-}
-
 /* Place page */
 
 .place {
@@ -508,6 +295,63 @@ button:disabled {
   font-size: 14px;
 }
 
+.what.first {
+  color: var(--paper);
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* The two buttons of the first page */
+.doors {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  max-width: 340px;
+  margin: 4px 0;
+}
+
+.doors a {
+  display: grid;
+  align-content: center;
+  min-height: 56px;
+  padding: 6px 16px 7px;
+  border: 1px solid var(--pencil);
+  color: var(--pencil);
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.doors a:first-child {
+  background: var(--pencil);
+  color: var(--film);
+}
+
+.doors b {
+  font-size: 17px;
+}
+
+.doors a:hover b {
+  text-decoration: underline;
+}
+
+/* A small laptop shows about 650 px of a page. One row keeps both buttons above the fade of the text. */
+@media (min-width: 1181px) and (max-height: 700px) {
+  .doors {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .doors a {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .doors b {
+    font-size: 14px;
+  }
+}
+
 .story h1 {
   font-size: 29px;
   line-height: 1.2;
@@ -524,6 +368,7 @@ button:disabled {
 }
 
 .limits,
+.others,
 .from {
   color: var(--soft);
   font-size: 14px;
@@ -535,8 +380,11 @@ button:disabled {
   color: var(--pencil);
 }
 
+/* Only on paper */
 .ask,
-.accuracy {
+.accuracy,
+.handout,
+.address {
   display: none;
 }
 
@@ -643,9 +491,11 @@ button:disabled {
   display: flex;
   gap: 8px;
   min-width: 0;
-  padding: 3px;
+  padding: 3px 32px 3px 3px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* The row fades at its end, which shows that more places follow. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
 }
 
 .strip a {
@@ -663,7 +513,6 @@ button:disabled {
   width: 100%;
   height: 78px;
   object-fit: cover;
-  opacity: 0.72;
 }
 
 .strip span {
@@ -671,11 +520,7 @@ button:disabled {
   padding-top: 5px;
 }
 
-.strip a:hover img,
-.strip a[aria-current] img {
-  opacity: 1;
-}
-
+.strip a:hover,
 .strip a[aria-current] {
   color: var(--paper);
 }
@@ -715,7 +560,7 @@ button:disabled {
 
 .stories a {
   display: grid;
-  grid-template: "photo title" auto "photo years" 1fr / 120px minmax(0, 1fr);
+  grid-template: "photo title" auto "photo years" 1fr / 160px minmax(0, 1fr);
   gap: 2px 14px;
   text-decoration: none;
 }
@@ -743,48 +588,59 @@ button:disabled {
 /* A story in a frame on another site */
 
 .embed {
-  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100dvh;
 }
 
-/* Only a screen reader needs the name, because the page around the frame has its own title. */
-.embed h1 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
+/* The name and the link share the first line, and the credit gets the second one. */
 .embed footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0 16px;
-  padding: 4px 12px;
-}
-
-.embed .credit,
-.embed a {
+  padding: 4px 12px 6px;
   font-size: 12px;
   line-height: 1.35;
 }
 
+.embed h1 {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.embed footer p {
+  flex-basis: 100%;
+}
+
+.embed .credit {
+  font-size: inherit;
+}
+
+.embed .dates {
+  display: none;
+}
+
+/* The date boxes on the pictures of a small frame show only the years, so both dates stand here. */
+@media (max-width: 599px) {
+  .embed .dates {
+    display: block;
+  }
+
+  .embed footer {
+    column-gap: 8px;
+    padding-block: 3px 4px;
+    font-size: 11px;
+  }
+
+  .embed h1 {
+    font-size: 13px;
+  }
+}
+
 .embed a {
   padding: 4px 0;
-}
-
-/* A swipe on the picture scrolls the page around the frame. */
-.embed .viewer:not(.zoomed),
-.embed .viewer:not(.zoomed) .line {
-  touch-action: pan-y;
-}
-
-.embed .line i {
-  touch-action: none;
 }
 
 /* Game */
@@ -845,6 +701,9 @@ button:disabled {
 }
 
 .play header .record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
   margin: 0 0 4px;
   color: var(--pencil);
 }
@@ -924,6 +783,18 @@ button:disabled {
   stroke-linecap: round;
 }
 
+.play .missed {
+  min-height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .talk {
   display: grid;
   gap: 10px;
@@ -957,11 +828,23 @@ button:disabled {
 }
 
 .go,
-.acts button {
+.acts button,
+.result .acts a {
   min-height: 48px;
   padding: 10px 18px;
   border: 1px solid var(--rule);
   background: none;
+}
+
+/* Both share one row, also in the 400 px column and on a phone. */
+.result .acts a {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 8px;
+  text-align: center;
+  text-decoration: none;
 }
 
 .go {
@@ -1187,7 +1070,7 @@ button:disabled {
   font-weight: 400;
 }
 
-.list > div:first-child h2 {
+.list > .skiplist + div h2 {
   padding-top: 0;
 }
 
@@ -1237,6 +1120,21 @@ button:disabled {
   color: var(--pencil);
 }
 
+/* The end of the list takes the focus, so it must stand there and not at the top of the page. */
+.list .unseen {
+  top: auto;
+}
+
+/* The link shows when the keyboard reaches it. */
+.list .skiplist:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* About */
 
 .about {
@@ -1260,7 +1158,8 @@ button:disabled {
 
 .about p,
 .about ul,
-.about table {
+.about table,
+.about .acts {
   margin-top: 14px;
 }
 
@@ -1350,7 +1249,8 @@ button:disabled {
 
 /* Phones */
 
-@media (max-width: 860px) {
+/* A large phone on its side is wider than 860 px, but it is low and has a touch screen. lib/phone.ts has the same query. */
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
   .atlas {
     display: flex;
     flex-direction: column;
@@ -1359,7 +1259,7 @@ button:disabled {
   }
 
   .look {
-    grid-template-rows: min(54dvh, 520px) auto auto;
+    grid-template-rows: max(200px, min(52svh, 520px)) auto auto;
   }
 
   .caption {
@@ -1379,18 +1279,16 @@ button:disabled {
     padding-left: 10px;
   }
 
-  /* On a story, the credit goes below the row of places, so that the years stay on the first screen. */
   .place > .tools {
     display: contents;
   }
 
   .place .acts-row {
     flex: none;
-    padding: 2px 16px 0 6px;
+    padding: 0 16px 0 6px;
   }
 
   .place .credit {
-    order: 2;
     margin: 0 16px 14px;
     padding: 0;
   }
@@ -1398,6 +1296,11 @@ button:disabled {
   /* Atlas.tsx puts the parts in the order of this layout. */
   .atlas > :not(.look) {
     margin-inline: 16px;
+  }
+
+  .atlas > h1 {
+    margin-top: 10px;
+    font-size: 22px;
   }
 
   .atlas > .why {
@@ -1409,7 +1312,7 @@ button:disabled {
   }
 
   .atlasmap {
-    height: 70dvh;
+    height: 70svh;
   }
 
   .atlas > .list {
@@ -1439,15 +1342,10 @@ button:disabled {
     padding-inline: 16px;
   }
 
-  /* A narrow screen has room for one photo number. */
-  .edge span + span {
-    display: none;
-  }
-
   .top {
-    height: 56px;
+    min-height: 56px;
     padding: 0 16px;
-    gap: 8px;
+    gap: 0 8px;
   }
 
   .brand span {
@@ -1467,11 +1365,11 @@ button:disabled {
 
   .place > .viewer {
     flex: none;
-    height: min(58dvh, 560px);
+    /* Without `svh`, the picture grows when the browser hides its toolbar, and the text under it jumps. */
+    height: max(200px, min(52svh, 560px));
   }
 
   .dock {
-    order: 1;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -1503,29 +1401,40 @@ button:disabled {
     flex: 0 0 104px;
   }
 
-  /* The title goes above the picture, and the rest of the story goes below the years. */
+  /* PlacePage.tsx puts the parts in the order of this layout, with the years above Share, on the first screen. */
   .story {
     display: contents;
   }
 
   .story > * {
-    order: 2;
     margin: 0 16px 12px;
     font-size: 16px;
   }
 
   .story > .what {
-    order: -1;
     margin: 6px 16px 0;
     font-size: 14px;
   }
 
+  .story > .first {
+    margin: 2px 16px 4px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  /* Side by side, right under the picture */
+  .story > .doors {
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+    margin: 6px 16px 0;
+  }
+
   .story h1 {
-    order: -1;
     margin: 6px 16px 10px;
     font-size: 24px;
   }
 
+  .story > .others,
   .story > .from {
     font-size: 14px;
   }
@@ -1534,72 +1443,15 @@ button:disabled {
     margin-bottom: 40px;
   }
 
-  /* A swipe up or down scrolls the page. The handle and a zoomed photo keep every direction for themselves. */
-  .viewer:not(.zoomed),
-  .viewer:not(.zoomed) .line {
-    touch-action: pan-y;
-  }
+  /* A tablet: lines that are not too long, and a larger title. */
+  @media screen and (min-width: 600px) {
+    .story > * {
+      max-width: 620px;
+    }
 
-  .line i {
-    touch-action: none;
-  }
-
-  .tag {
-    top: 12px;
-    max-width: 34%;
-    font-size: 12px;
-  }
-
-  .tag b {
-    font-size: 21px;
-  }
-
-  .tag.left {
-    left: 12px;
-  }
-
-  .tag.right {
-    right: 12px;
-  }
-
-  .zoom {
-    right: 12px;
-    bottom: 38px;
-  }
-
-  .fill {
-    left: 12px;
-    bottom: 38px;
-  }
-
-  .edge {
-    padding: 0 12px;
-    font-size: 10px;
-  }
-
-  .mark svg,
-  .viewer:fullscreen .mark svg {
-    width: 46px;
-    height: 46px;
-    margin: -23px 0 0 -23px;
-  }
-
-  .mark em {
-    max-width: 128px;
-    font-size: 19px;
-  }
-
-  .viewer:fullscreen .tag {
-    font-size: 16px;
-  }
-
-  .viewer:fullscreen .tag b {
-    font-size: 30px;
-  }
-
-  .viewer:fullscreen .mark em {
-    max-width: 180px;
-    font-size: 27px;
+    .story h1 {
+      font-size: 30px;
+    }
   }
 
   .game {
@@ -1611,7 +1463,7 @@ button:disabled {
 
   .puzzle {
     /* On a phone that lies on its side, the photo must leave room to scroll past it. */
-    height: min(75vw, 70dvh);
+    height: min(64vw, 70svh);
     padding: 0;
   }
 
@@ -1619,15 +1471,32 @@ button:disabled {
     display: flex;
     flex-direction: column;
     overflow: visible;
-    padding: 14px 16px 40px;
+    gap: 10px;
+    padding: 10px 16px 40px;
   }
 
+  .play h1 {
+    font-size: 34px;
+  }
+
+  /* Short enough that the first screen shows the whole country above the guess button. */
   .guessmap {
-    height: 62dvh;
+    height: clamp(min(320px, 62svh), calc(100svh - 524px), 62svh);
+  }
+
+  /* A short page still has the guess button at the bottom of the screen. */
+  .game:not(.over) {
+    min-height: calc(100svh - 56px);
+  }
+
+  .game:not(.over) .play {
+    flex: 1 0 auto;
+    padding-bottom: 0;
   }
 
   .game:not(.over) .acts {
     bottom: 0;
+    margin-top: auto;
     gap: 0;
     padding-bottom: 12px;
   }
@@ -1673,6 +1542,20 @@ button:disabled {
     font-size: 14px;
   }
 
+  .fresh {
+    left: calc(100% - 9px);
+  }
+
+  .doors a {
+    min-height: 48px;
+    padding: 4px 9px 5px;
+    font-size: 12px;
+  }
+
+  .doors b {
+    font-size: 15px;
+  }
+
   .strips > button {
     display: none;
   }
@@ -1683,7 +1566,7 @@ button:disabled {
   }
 
   .strip {
-    padding: 3px 16px 6px;
+    padding: 3px 32px 6px 16px;
   }
 }
 
@@ -1696,6 +1579,14 @@ button:disabled {
   .times button {
     padding: 0 1px;
     font-size: 15px;
+  }
+
+  .doors a {
+    padding-inline: 7px;
+  }
+
+  .doors b {
+    font-size: 14px;
   }
 }
 
@@ -1720,6 +1611,21 @@ button:disabled {
   }
 }
 
+/* Windows high contrast takes the background colours away, and they mark the chosen year and the current page. */
+
+@media (forced-colors: active) {
+  .times button[aria-checked="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .top nav a[aria-current] {
+    border-bottom: 3px solid Highlight;
+  }
+}
+
 /* Paper. A story is a handout on one page: the pictures, the short text, and room for an answer. */
 
 @page {
@@ -1738,17 +1644,24 @@ button:disabled {
     color-scheme: light;
   }
 
+  .skip,
   .top,
   .dock,
   .story > .what,
   .story > .onward,
-  /* The long text answers the question on the page. */
+  .story > .others,
+  .story > .doors,
+  /* The title, the text and the names of the sources answer the question on the page. The address leads to them. */
+  .story > h1,
+  .story > .lead,
   .story > p:not([class]),
+  .story > .from,
+  /* A note can speak of a picture that is not on the page. */
+  .story .notes,
   .acts-row,
   .atlas > :not(.look),
   .caption .near,
-  .acts,
-  .viewer > :not(.shot, .reveal, .tag) {
+  .acts {
     display: none !important;
   }
 
@@ -1767,17 +1680,18 @@ button:disabled {
     display: contents;
   }
 
-  .story > *,
-  .story > h1 {
-    order: 0;
+  .story > * {
     margin: 0;
-    font-size: 10pt;
+    font-size: 9pt;
     line-height: 1.4;
   }
 
-  .place h1 {
+  /* A story reads from the top: name, pictures, question. The size and the gap stand beside the credit and the address. */
+  .story > .handout {
+    display: block;
     grid-area: 1 / 1 / 2 / 3;
     font-size: 20pt;
+    font-weight: 700;
     line-height: 1.2;
   }
 
@@ -1785,30 +1699,26 @@ button:disabled {
     grid-area: 2 / 1 / 3 / 3;
   }
 
-  .place > .tools {
+  .story > .ask {
     display: block;
     grid-area: 3 / 1 / 4 / 3;
-  }
-
-  .story > .lead {
-    grid-area: 4 / 1;
     font-size: 11pt;
   }
 
   .story > .limits {
-    grid-area: 5 / 1;
+    grid-area: 4 / 1;
     padding: 0;
     border: 0;
   }
 
-  .story > .from {
-    grid-area: 6 / 1;
+  .story > .accuracy {
+    display: block;
+    grid-area: 5 / 1;
   }
 
-  .story > .ask {
+  .place > .tools {
     display: block;
-    grid-area: 4 / 2 / 7 / 3;
-    font-size: 11pt;
+    grid-area: 4 / 2 / 6 / 3;
   }
 
   /* A map place reads from the top: name, pictures, question, credit, accuracy. */
@@ -1845,56 +1755,14 @@ button:disabled {
     padding: 0;
   }
 
-  .tools .credit {
+  .tools .credit,
+  .tools .address {
+    display: block;
     margin: 0;
     padding: 0;
     font-size: 9pt;
-  }
-
-  /* The line cuts two pictures in the same place on a screen. On paper they stand side by side. */
-  .viewer,
-  .place > .viewer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1mm 6mm;
-    height: auto;
-    overflow: visible;
-    background: none;
-  }
-
-  .shot {
-    position: static;
-    width: 100% !important;
-    height: auto !important;
-    transform: none !important;
-  }
-
-  .reveal {
-    position: static;
-    grid-area: 1 / 2;
-    clip-path: none !important;
-  }
-
-  .tag,
-  .viewer .tag {
-    position: static;
-    grid-area: 2 / 1;
-    max-width: none !important;
-    padding: 0;
-    background: none;
-    font-size: 11pt;
-    text-align: left;
-    opacity: 1 !important;
-  }
-
-  .viewer .tag.right {
-    grid-area: 2 / 2;
-  }
-
-  .tag b,
-  .tag span[hidden] {
-    display: inline;
-    font-size: inherit;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
 
   .look {

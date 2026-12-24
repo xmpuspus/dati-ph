@@ -1,13 +1,28 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { byProvince, find, findStories, findTitles, inVisayas, LONGEST_QUERY, nearby, type Entry } from "../lib/atlas";
-import { creditLine, taken } from "../lib/captions";
-import { longDate } from "../lib/dates";
+import {
+  alsoShown,
+  byProvince,
+  find,
+  findStories,
+  findTitles,
+  inVisayas,
+  LONGEST_QUERY,
+  nearby,
+  nearestPictures,
+  type Entry,
+  type FarTown,
+  type Picture,
+  type TownRow,
+} from "../lib/atlas";
+import { creditLine, entryPictures, entrySides } from "../lib/captions";
 import { distanceKm } from "../lib/game";
 import { follow } from "../lib/input";
 import type { Shapes } from "../lib/map";
 import { entryTitle } from "../lib/pages";
 import { usePhone } from "../lib/phone";
-import type { Place, Side, Story } from "../types";
+import { useFile } from "../lib/load";
+import { embedCode } from "../lib/take";
+import type { Place, Story } from "../types";
 import { Ask } from "./Ask";
 import { CebuAndTacloban } from "./CebuAndTacloban";
 import { PhMap, usePhMap, type Tap } from "./PhMap";
@@ -29,6 +44,7 @@ type Props = {
 };
 
 const IMAGE = { w: 1200, h: 900 };
+const TOWNS_FAILED = "The list of towns did not load.";
 /** San Roque Dam, and Mount Pinatubo on the day when the dam is the puzzle. */
 const START = ["g017", "g004"];
 
@@ -76,12 +92,14 @@ export function Atlas(props: Props) {
   const look = (
     <section className="look" aria-label="The two pictures" key="look">
       {here ? (
-        <Look here={here} all={all} places={places} go={go} link={(e) => link(e, e.name, openFresh)}>
+        <Look here={here} chosen={!!id} all={all} places={places} go={go} link={(e) => link(e, e.name, openFresh)}>
           {another}
         </Look>
       ) : (
         <div className="away">
-          <h2>This place is back tomorrow</h2>
+          <h2 data-arrive={id ? true : undefined} tabIndex={-1}>
+            This place is back tomorrow
+          </h2>
           <p>Its pictures are not on the map today.</p>
           <div className="acts">{another}</div>
         </div>
@@ -95,10 +113,72 @@ export function Atlas(props: Props) {
       <CebuAndTacloban go={go} /> start with Landsat pictures from 1973.
     </p>
   );
+  const visayas = inVisayas(query);
+  const count = told.length + found.length;
+  // Nobody can say that a story is not here before the stories are here.
+  const lost = !!asked && !count && !waiting && !noStories;
+  const towns = useFile<TownRow[]>("/atlas/towns.json", lost && !visayas, "");
+  const miss = lost && !visayas && towns.data ? nearestPictures(query, towns.data, all, places) : null;
+  const picture = (p: Picture) => (
+    <li key={"story" in p ? p.story : p.entry.id}>
+      {"story" in p ? (
+        <a href={`/${p.story}`} onClick={follow(() => go(`/${p.story}`))}>
+          {p.name}
+        </a>
+      ) : (
+        link(p.entry, `${p.name}, ${p.entry.province}`)
+      )}{" "}
+      <small>
+        {"story" in p ? "a story, " : ""}
+        {Math.round(p.km)} km {p.way}
+      </small>
+    </li>
+  );
+  const notHere = (towns: FarTown[]) =>
+    towns.map((t) => (
+      <div key={`${t.name} ${t.province}`}>
+        <p>
+          {towns.length > 1 ? `${t.name}, ${t.province},` : t.name} is not on the map. The nearest pictures:
+        </p>
+        <ul>{t.near.map(picture)}</ul>
+      </div>
+    ));
+  const nothing = () => {
+    if (visayas || miss === "visayas")
+      return (
+        <p>
+          The old spy photos of the Visayas are blank, so the map does not have "{asked}". The stories of{" "}
+          <CebuAndTacloban go={go} /> start with Landsat pictures from 1973.
+        </p>
+      );
+    if (miss) return notHere(miss);
+    // Without the list of towns, nobody can say whether the town is here.
+    if (towns.failed)
+      return (
+        <p className="nostories">
+          {TOWNS_FAILED}{" "}
+          <button type="button" onClick={towns.retry}>
+            Try again
+          </button>
+        </p>
+      );
+    if (!towns.data) return <p className="nostories">Looking for the nearest pictures…</p>;
+    return <p>The map does not have "{asked}". Check the spelling, or try a town near it.</p>;
+  };
+  // A screen reader hears how the search went, because the list changes far from the box.
+  const status = () => {
+    if (!asked || waiting) return "";
+    if (count) return `${count} ${count === 1 ? "result" : "results"}`;
+    if (!lost) return "";
+    if (visayas || miss === "visayas") return `The map does not have "${asked}". The old photos of the Visayas are blank.`;
+    if (miss) return `${miss[0]!.name} is not on the map. The list shows the nearest pictures.`;
+    if (towns.failed) return TOWNS_FAILED;
+    return towns.data ? `The map does not have "${asked}".` : "";
+  };
   const finder = (
     <div className="finder" role="search" key="finder">
       <label>
-        <span>Find a town or a province</span>
+        <span>{phone ? "Type your town" : "Find a town or a province"}</span>
         <input
           type="search"
           value={query}
@@ -119,6 +199,9 @@ export function Atlas(props: Props) {
           See all {all.length} places on the map
         </a>
       )}
+      <p className="unseen" aria-live="polite">
+        {status()}
+      </p>
     </div>
   );
   const map = (
@@ -137,17 +220,6 @@ export function Atlas(props: Props) {
       )}
     </div>
   );
-  const visayas = inVisayas(query);
-  const nothing = visayas ? (
-    <p>
-      The old spy photos of the Visayas are blank, so the map does not have "{asked}". The stories of{" "}
-      <CebuAndTacloban go={go} /> start with Landsat pictures from 1973.
-    </p>
-  ) : (
-    <p>The atlas does not have "{asked}". Clouds hide many towns in the old photos, so try a town near it.</p>
-  );
-  // Nobody can say that a story is not here before the stories are here.
-  const answer = !waiting && !noStories && nothing;
   const results = (
     <ul>
       {told.map((p) => (
@@ -190,18 +262,36 @@ export function Atlas(props: Props) {
           </button>
         </p>
       )}
-      {!asked ? everything : told.length + found.length ? results : answer}
-      {visayas && told.length > 0 && (
+      {!asked && (
+        <a
+          className="skiplist"
+          href="#listend"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("listend")?.focus();
+          }}
+        >
+          Skip the list
+        </a>
+      )}
+      {!asked ? everything : count ? results : lost && nothing()}
+      {visayas && told.some((p) => p.id === "cebu" || p.id === "tacloban") && (
         <p>The old spy photos of the Visayas are blank, so this story starts with a Landsat picture from 1973.</p>
+      )}
+      {!asked && (
+        <p className="unseen" id="listend" tabIndex={-1}>
+          End of the list of places
+        </p>
       )}
     </div>
   );
 
   // The document has the order of the screen, so that the keyboard and a screen reader follow it.
-  // A phone starts with the search, and its results come right after it. The page of one place starts with its pictures.
-  const search = asked ? [why, finder, list] : [why, finder];
-  const rest = asked ? [title, map] : [title, map, list];
-  const parts = id ? [look, ...search, ...rest] : [...search, look, ...rest];
+  // A phone starts with the title and the search, and its results come right after it.
+  // The page of one place starts with its pictures.
+  const search = asked ? [finder, list] : [finder];
+  const rest = asked ? [map] : [map, list];
+  const parts = id ? [look, ...search, why, title, ...rest] : [title, ...search, look, why, ...rest];
   return (
     <main className={asked ? "atlas asked" : "atlas"}>{phone ? parts : [title, why, finder, map, list, look]}</main>
   );
@@ -210,6 +300,8 @@ export function Atlas(props: Props) {
 type LookProps = Pick<Props, "go"> & {
   places: Place[];
   here: Entry;
+  /** The address names this place, so a visit takes the focus to its heading. */
+  chosen: boolean;
   all: Entry[];
   link: (e: Entry) => ReactNode;
   /** One more button beside the link to the story. */
@@ -217,19 +309,14 @@ type LookProps = Pick<Props, "go"> & {
 };
 
 /** The two pictures of a place, with its name and the places near it. */
-function Look({ here, all, places, go, link, children }: LookProps) {
+function Look({ here, chosen, all, places, go, link, children }: LookProps) {
   const told = places
     .map((p) => ({ p, km: distanceKm(here, centre(p)) }))
     .filter((t) => t.km < 9)
     .sort((a, b) => a.km - b.km)[0]?.p;
   const name = `${here.name}, ${here.province}`;
-  const side = (src: string, camera: "spy" | "sentinel", date: string): Side => ({
-    src,
-    label: date.slice(0, 4),
-    detail: taken(camera, date),
-    alt: `${name} from space on ${longDate(date)}`,
-  });
-  const sides: [Side, Side] = [side(here.then, "spy", here.date), side(here.now, "sentinel", here.today.date)];
+  const also = alsoShown(here);
+  const sides = entrySides(here);
   return (
     <>
       <Viewer left={sides[0]} right={sides[1]} image={IMAGE} introKey={here.id} brisk />
@@ -241,14 +328,22 @@ function Look({ here, all, places, go, link, children }: LookProps) {
           name,
           image: IMAGE,
           sides,
-          credit: creditLine(["spy", "sentinel"]),
+          credit: creditLine(entryPictures(here)),
           address: `${location.origin}/map/${here.id}`,
         }}
+        embed={embedCode(
+          location.origin,
+          `/embed/map/${here.id}`,
+          `${name}, ${sides[0].label} and ${sides[1].label}, from Dati`,
+        )}
       />
       <div className="caption">
         <div>
-          <h2>{name}</h2>
+          <h2 data-arrive={chosen || undefined} tabIndex={-1}>
+            {name}
+          </h2>
           <p>The pictures show 12 by 9 kilometres, with north up.</p>
+          {also && <p>This picture also shows {also}.</p>}
         </div>
         <p className="near">
           Nearby:{" "}

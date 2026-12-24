@@ -2,9 +2,11 @@
 
 A phone gets each story picture at 1,000 pixels wide, which is about a third of the download.
 Each story and each map place also gets one preview for shared links: the same ground twice,
-the past on the left and today on the right.
+the past on the left and today on the right. The row of places and the list of stories show
+split.webp, one small picture with the line at the point where it rests on the page.
 
-Run this after merge.py, game_today.py or atlas/publish.py changes a picture.
+Run this after merge.py, game_today.py or atlas/publish.py changes a picture, and after a
+change to a label or to a resting point in stories.json.
 
 Usage: web_sizes.py
 """
@@ -20,6 +22,8 @@ PUBLIC = ROOT / "app" / "public"
 PHONE = (1000, 750)
 STORY = (1200, 630)
 PLACE = (600, 315)
+SPLIT = (240, 180)
+LABEL_GAP = 90  # pixels of a story picture between the resting line and the first label
 INK, YELLOW, PAPER = "#0e0f0c", "#f5cf3d", "#ece8db"
 
 
@@ -62,6 +66,29 @@ def story_preview(place, story):
     return preview(load(folder / first["file"]), load(folder / last["file"]), labels, (mark["x"], mark["y"]), STORY)
 
 
+def resting_x(place, story):
+    """Return where the line of a story comes to rest, in pixels of its picture.
+
+    Without a point of its own, the line stands just left of the first label of the newest
+    picture, as the page does it, and leaves at least a quarter of the picture on each side.
+    """
+    if "rest" in story:
+        return story["rest"]
+    first = next(m for m in story["marks"] if m["side"] == "now" and m.get("on", "now") == "now")
+    return min(max(first["x"] - LABEL_GAP, place["width"] / 4), place["width"] * 3 / 4)
+
+
+def split(place, story):
+    """Show the old picture left of the resting line and the newest one right of it."""
+    folder = PUBLIC / "scenes" / place["id"]
+    old = next(s for s in place["stops"] if s["id"] == story.get("left", "then"))
+    past, out = (load(folder / s["file"]).resize(SPLIT, Image.LANCZOS) for s in (old, place["stops"][-1]))
+    x = round(resting_x(place, story) * SPLIT[0] / place["width"])
+    out.paste(past.crop((0, 0, x, SPLIT[1])), (0, 0))
+    ImageDraw.Draw(out).rectangle((x - 1, 0, x + 1, SPLIT[1]), fill=YELLOW)
+    return out
+
+
 def place_preview(entry):
     past, today = (load(PUBLIC / entry[side].lstrip("/")) for side in ("then", "now"))
     middle = (past.width / 2, past.height / 2)
@@ -86,8 +113,13 @@ def write_phone_copy(file):
     load(file).resize(PHONE, Image.LANCZOS).save(file.with_name(f"{file.stem}-m.webp"), quality=72, method=6)
 
 
+def write_split(pair):
+    split(*pair).save(PUBLIC / "scenes" / pair[0]["id"] / "split.webp", quality=60, method=6)
+
+
 def main():
     places = json.loads((PUBLIC / "scenes" / "index.json").read_text())
+    stories = {s["id"]: s for s in json.loads((PUBLIC / "scenes" / "stories.json").read_text())}
     files = [PUBLIC / "scenes" / p["id"] / s["file"] for p in places for s in p["stops"]]
     todo = jobs()
     folder = PUBLIC / "share"
@@ -98,7 +130,8 @@ def main():
     with cf.ProcessPoolExecutor(8) as pool:
         list(pool.map(write_phone_copy, files))
         list(pool.map(write_preview, todo.items()))
-    print(len(files), "phone copies,", len(todo), "previews")
+        list(pool.map(write_split, [(p, stories[p["id"]]) for p in places if p["id"] in stories]))
+    print(len(files), "phone copies,", len(todo), "previews,", len(places), "split pictures")
 
 
 if __name__ == "__main__":

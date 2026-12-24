@@ -155,6 +155,11 @@ def json_line(rows):
     return (json.dumps(rows, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
 
 
+def json_rows(rows):
+    """Return a list or an object as data/ stores it: one value on each line, so that a change is easy to read."""
+    return (json.dumps(rows, indent=1, ensure_ascii=False) + "\n").encode()
+
+
 def pixel_m(place):
     """Return how many metres of ground one pixel covers. A place can set its own size, to show a wider area."""
     size = place.get("pixel_m", CONFIG["pixel_m"])
@@ -307,7 +312,11 @@ def read(items, asset, place, token, scale=1, nearest=False):
 
 
 def clear_share(items, place, source, token, pinned=False):
-    q = read(items, "qa_pixel" if source == "landsat" else "scl", place, token, scale=6, nearest=True)
+    mask = "qa_pixel" if source == "landsat" else "scl"
+    if bare := [f["id"] for f in items if mask not in f["assets"]]:
+        # read() gives zeros for a missing band, and those would pass for a day under full cloud.
+        raise rasterio.errors.RasterioError(f"{bare[0]} has no cloud mask")
+    q = read(items, mask, place, token, scale=6, nearest=True)
     if source == "landsat":
         good = (q > 1) & ((q & CLOUD_BITS) == 0)
     else:
@@ -422,6 +431,8 @@ def picture(items, place, source, token):
         scale, offset = 1 / 10000, 0 if items[0]["properties"].get("earthsearch:boa_offset_applied", True) else 0.1
     rgb = np.stack(bands, -1).astype("f4") * scale - offset
     valid = np.stack(bands, -1).min(-1) > 0
+    if not valid.any():
+        return np.zeros(rgb.shape, "u1"), 0.0
     lo = np.percentile(rgb[valid], 1, axis=0)
     hi = np.percentile(rgb[valid], 99.3, axis=0)
     hi = np.maximum(hi, hi.mean() * 0.8)
@@ -431,9 +442,17 @@ def picture(items, place, source, token):
     return (z * 255).astype("u1"), float(valid.mean())
 
 
+def clearest(looked):
+    """Return the clear share, the day and the scenes of the clearest day. The first of two that are almost equal wins."""
+    best = (0.0, None, None)
+    for entry in looked:
+        if entry[0] > best[0] + 0.002:
+            best = entry
+    return best
+
+
 def build(place, period, token):
     source = period["source"]
-    best = (0.0, None, None)
     days = candidates(place, period)
     tok = token if source == "landsat" else None
     # A person picked some days. Fresh volcanic ash is as bright as cloud, and the stories name the other days.
@@ -453,23 +472,30 @@ def build(place, period, token):
                     return 0.0
                 time.sleep(wait)
 
-    enough = period.get("enough", 0.99)
+    looked, short = [], []
+
+    def covering(limit):
+        """Make the picture of the clearest day. Where its scenes leave a part of the box empty, take the next day."""
+        while (best := clearest(looked))[0] > limit:
+            img, valid = picture(best[2], place, source, tok)
+            if valid >= MIN_VALID:
+                return *best, img, valid
+            short.append(f"{best[1]} covers only {valid:.0%} of the box")
+            looked.remove(best)
+        return None
+
+    found = None
     for i in range(0, min(period.get("tries", TRIES), len(days)), 6):
         batch = days[i : i + 6]
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
-            for (day, items), share in zip(batch, pool.map(look, batch), strict=True):
-                if share > best[0] + 0.002:
-                    best = (share, day, items)
-        if best[0] > enough:
+            looked += [(share, *entry) for entry, share in zip(batch, pool.map(look, batch), strict=True)]
+        if found := covering(period.get("enough", 0.99)):
             break
-    share, day, items = best
-    failed = {"place": place["id"], "period": period["id"]}
-    if not items:
+    found = found or covering(0)
+    if not found:
         why = f"could not read {len(unread)} of {len(days)} days" if unread else f"no scene in {len(days)} days"
-        return {**failed, "error": why}
-    img, valid = picture(items, place, source, tok)
-    if valid < MIN_VALID:
-        return {**failed, "error": f"{day} covers only {valid:.0%} of the box"}
+        return {"place": place["id"], "period": period["id"], "error": short[0] if short else why}
+    share, day, items, img, valid = found
     folder = OUT / place["id"]
     folder.mkdir(parents=True, exist_ok=True)
     Image.fromarray(img).save(folder / f"{period['id']}.png")

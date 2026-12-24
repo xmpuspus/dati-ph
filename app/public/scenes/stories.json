@@ -33,7 +33,7 @@
     "lead": "Look along the shore. Where the 1984 photo shows open water, the newest picture shows city blocks and pale new islands.",
     "body": [
       "Some land made from the bay was already there in 1984. It includes the Cultural Center land and two blocks farther south.",
-      "Drag the line to the right to see the label \"Still open water\". It marks a gap that was mostly water until 1995. By November 2001 almost all of it was land, and today it holds city blocks.",
+      "South of the Cultural Center land, the 1984 photo shows a gap that was mostly water until 1995. By November 2001 almost all of it was land, and today it holds city blocks.",
       "The pale islands offshore are the newest land. Work on two Pasay projects was still going on in June 2026, and both are due in 2028."
     ],
     "limits": "The pale streaks on the bay in the 1984 photo are not land. The pictures do not show how new land affects floods or fishing.",
@@ -61,6 +61,7 @@
       "The container port beside the runway is newer. Its first terminal opened in April 2008."
     ],
     "limits": "The bay looks pale in the 1984 photo, but it is water. One dot covers about 10 metres, so people and small boats do not show.",
+    "rest": 1095,
     "marks": [
       { "x": 880, "y": 1025, "side": "then", "label": "Runway" },
       { "x": 1040, "y": 810, "side": "then", "label": "Docks" },
@@ -257,6 +258,7 @@
     ],
     "limits": "The 1979 spy photo has clouds, and its pale fields can look like roofs. The squares in the bay are ponds or pens, not new land.",
     "left": "1990",
+    "rest": 850,
     "marks": [
       { "x": 565, "y": 1025, "side": "then", "on": "1990", "label": "New roads in 1988" },
       { "x": 1130, "y": 410, "side": "then", "on": "1990", "label": "Open water in 1988" },
@@ -493,6 +495,7 @@
       "General Santos had 149,396 people in 1980 and 697,315 in 2020."
     ],
     "limits": "Most white patches in the 1982 photo are clouds, and most black ones are their shadows. The dark patch just west of the city is trees, and the bright ground beside it is a field. That photo shows a little less detail than most of our other spy photos.",
+    "rest": 770,
     "marks": [
       { "x": 748, "y": 1002, "side": "then", "label": "Open land in 1982" },
       { "x": 494, "y": 1052, "side": "then", "label": "No airport in 1982" },
@@ -519,6 +522,7 @@
     ],
     "limits": "The picture cannot tell a dike from a road, so some of the pale strips along the river can be roads. August 1993 was a green month, and fields look brown in some of the other pictures.",
     "left": "1994",
+    "rest": 690,
     "marks": [
       { "x": 600, "y": 1000, "side": "then", "label": "Fields in 1982" },
       { "x": 600, "y": 1000, "side": "then", "on": "1994", "label": "Fields in 1993" },
@@ -547,6 +551,7 @@
     ],
     "limits": "The 1982 photo has bright clouds over the city, each with a black shadow. The purple-grey sea in the newest picture is light on the water.",
     "left": "1990",
+    "rest": 1030,
     "marks": [
       { "x": 893, "y": 1052, "side": "then", "on": "1990", "label": "No bridge in 1989" },
       { "x": 1238, "y": 248, "side": "then", "on": "1990", "label": "End of the old runway" },
@@ -572,6 +577,7 @@
       "The newest picture also shows a new bridge south of the upper label, and a new road to the east of it."
     ],
     "limits": "A river rises and falls through the year, so we measured the banks and not the water. The smooth white ground beside the river in the 1984 photo is sand, not cloud. The speckled pale ground is land.",
+    "rest": 912,
     "marks": [
       { "x": 968, "y": 400, "side": "then", "label": "Dry land in 1984" },
       { "x": 830, "y": 1145, "side": "then", "label": "White sand in 1984" },
@@ -595,6 +601,7 @@
     ],
     "limits": "The pictures do not show how deep the mud in the lake is, or whether the plants float. The lake was not full in the newest picture. It was also low in the 1989 and 1995 pictures, but the middle was open water then.",
     "left": "2001",
+    "rest": 1210,
     "marks": [
       { "x": 1080, "y": 696, "side": "then", "label": "Dry land in 1982" },
       { "x": 1080, "y": 696, "side": "then", "on": "2001", "label": "Full lake in 2002" },
@@ -618,6 +625,7 @@
     ],
     "limits": "The factory with a pier just north-east of the smaller power station is not new. It is in the 1982 photo too. The river bed looks wide and pale in some pictures, and that can be low water.",
     "left": "2001",
+    "rest": 757,
     "marks": [
       { "x": 690, "y": 375, "side": "then", "label": "Open land in 1982" },
       { "x": 690, "y": 375, "side": "then", "on": "2001", "label": "Fields in 2002" },
@@ -664,6 +672,7 @@
       "The South Road Properties is land made from the sea. A project report gives its area as about 296 hectares, with a 61-hectare pond inside, and says that the building work ended in December 2004. Pick 2001 to see the new land while most of it was still bare."
     ],
     "limits": "The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. Some later pictures have many clouds over the hills.",
+    "rest": 946,
     "marks": [
       { "x": 1207, "y": 648, "side": "then", "label": "Airport runway" },
       { "x": 817, "y": 680, "side": "then", "label": "City beside the channel" },
@@ -689,6 +698,7 @@
       "Typhoon Haiyan, called Yolanda in the Philippines, struck on 8 November 2013. Researchers measured storm surge heights of up to 6 metres near the shore of Tacloban. None of these pictures shows that day. After the storm, the government advised against new homes within 40 metres of the high water mark."
     ],
     "limits": "The 1973 picture comes from the Landsat satellite. One pixel covers about 60 to 80 metres, so it does not show streets. The pictures do not show the damage or the recovery after the typhoon.",
+    "rest": 1068,
     "marks": [
       { "x": 955, "y": 585, "side": "then", "label": "Town on the peninsula" },
       { "x": 955, "y": 580, "side": "now", "label": "Town centre" },

@@ -12,6 +12,7 @@ Usage: register.py PLACE FRAME
 
 import json
 import sys
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -143,9 +144,14 @@ def film_rows(photo, swung=False):
     return (first + 24, last - 4) if swung else (first + 14, last - 14)
 
 
+@lru_cache(maxsize=1)
+def strips():
+    """Return the day, the rough corners and the preview address of every strip, by its number."""
+    return json.loads((ROOT / "data" / "game" / "frames.json").read_text())
+
+
 def corners(frame):
-    rows = json.loads((SPY / "corners.json").read_text())
-    return np.array(rows[frame]["corners"], "f8")  # NW, NE, SE, SW as lon, lat
+    return np.array(strips()[frame]["corners"], "f8")  # NW, NE, SE, SW as lon, lat
 
 
 def bilinear(c, u, v):

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-/** The same width as the phone layout in index.css. */
-const PHONE = "(max-width: 860px)";
+/** The same query as the phone layout in index.css. The second part is a large phone that lies on its side. */
+export const PHONE = "(max-width: 860px), (max-height: 480px) and (pointer: coarse)";
 
 const watch = (changed: () => void) => {
   const query = matchMedia(PHONE);

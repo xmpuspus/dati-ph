@@ -35,11 +35,13 @@ const pages: Plugin = {
     const shell = readFileSync(`${dir}/index.html`, "utf8");
     const places = read<Place[]>("scenes/index.json");
     const stories = read<Story[]>("scenes/stories.json");
-    const cards = allCards(places, stories, read<Entry[]>("atlas/index.json"));
-    for (const folder of ["map", "embed"]) mkdirSync(`${dir}/${folder}`, { recursive: true });
+    const entries = read<Entry[]>("atlas/index.json");
+    const cards = allCards(places, stories, entries);
+    for (const folder of ["map", "embed/map"]) mkdirSync(`${dir}/${folder}`, { recursive: true });
     save("index.html", addAddress(shell, HOME, site));
     for (const card of cards) save(`${card.path.slice(1)}.html`, addAddress(writeText(shell, card), card, site));
-    for (const card of embedCards(places, stories)) save(`${card.path.slice(1)}.html`, noIndex(writeText(shell, card)));
+    for (const card of embedCards(places, stories, entries))
+      save(`${card.path.slice(1)}.html`, noIndex(writeText(shell, card)));
     save("404.html", missingPage(shell));
     save("robots.txt", robots(site));
     if (site) save("sitemap.xml", siteMap([HOME.path, ...cards.map((c) => c.path)], site));
@@ -48,6 +50,8 @@ const pages: Plugin = {
 
 export default defineConfig({
   plugins: [react(), pages],
-  // Unit tests live under src. Playwright owns e2e/.
-  test: { include: ["src/**/*.test.ts"] },
+  // The first page names this number without a download of the whole list. The map hides one place each day.
+  define: { MAP_PLACES: read<Entry[]>("atlas/index.json").length - 1 },
+  // Unit tests live under src. Playwright owns e2e/. The searches of all 149 cities take long on a busy machine.
+  test: { include: ["src/**/*.test.ts"], testTimeout: 20_000 },
 });

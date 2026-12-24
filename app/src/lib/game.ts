@@ -100,15 +100,27 @@ export function sceneOfDay(ids: string[], day: number): string {
   return left[(day - 1 + Math.floor(left.length / 2)) % left.length] ?? "";
 }
 
+/** How the game of one day ended. A game that is not finished is open. */
+function resultOf(saved: Saved, scenes: (Spot & { id: string })[], day: number): "won" | "lost" | "open" {
+  const id = sceneOfDay(
+    scenes.map((s) => s.id),
+    day,
+  );
+  const guesses = saved[day] ?? [];
+  const answer = scenes.find((s) => s.id === id);
+  if (!answer || !isOver(guesses, answer)) return "open";
+  return guesses.some((g) => distanceKm(g, answer) <= WIN_KM) ? "won" : "lost";
+}
+
+/** True for a player who finished a game on an earlier day, and did not finish the one of yesterday. */
+export function missedYesterday(saved: Saved, scenes: (Spot & { id: string })[], today: number): boolean {
+  if (today < 2 || resultOf(saved, scenes, today - 1) !== "open") return false;
+  return Array.from({ length: today - 2 }, (_, i) => i + 1).some((day) => resultOf(saved, scenes, day) !== "open");
+}
+
 /** Says how many games a player finished, and how many wins in a row lead up to today. A new player gets no text. */
 export function recordText(saved: Saved, scenes: (Spot & { id: string })[], today: number): string {
-  const ids = scenes.map((s) => s.id);
-  const result = (day: number) => {
-    const guesses = saved[day] ?? [];
-    const answer = scenes.find((s) => s.id === sceneOfDay(ids, day));
-    if (!answer || !isOver(guesses, answer)) return "open";
-    return guesses.some((g) => distanceKm(g, answer) <= WIN_KM) ? "won" : "lost";
-  };
+  const result = (day: number) => resultOf(saved, scenes, day);
   const played = Object.keys(saved).filter((key) => {
     const day = Number(key);
     return Number.isInteger(day) && String(day) === key && day >= 1 && day <= today && result(day) !== "open";

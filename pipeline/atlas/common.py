@@ -112,6 +112,16 @@ def drawn():
     return read_rows(DATA / "drawn.json", dict, {"place": str, "frame": str, **AT}, {})
 
 
+def drawn_file(rows):
+    """Return the text of drawn.json."""
+    return (json.dumps(rows, indent=0, ensure_ascii=False) + "\n").encode()
+
+
+def candidates_file(rows):
+    """Return the text of candidates.json, with one line for each place."""
+    return ("{\n" + ",\n".join(f"{json.dumps(cid)}: {json.dumps(rows[cid])}" for cid in sorted(rows)) + "\n}\n").encode()
+
+
 def on_site(missing=None):
     """Return the list of places on the site, by id."""
     needs = {"name": str, "province": str, "also": list, **FIT, "today": MAYBE_DICT, "game": (str, type(None))}
@@ -124,17 +134,21 @@ def skipped():
 
 
 def notes():
-    """Return what a person said about the pairs without a clear match."""
-    return read_rows(DATA / "seen.json", dict, {"frame": str, "why": str, **AT}, {})
+    """Return what a person said about the pairs without a clear match. "now" is the fingerprint of the recent picture."""
+    return read_rows(DATA / "seen.json", dict, {"frame": str, "now": str, "why": str, **AT}, {})
 
 
 def graded():
-    """Return the window of each place that a checker kept, as its photo, its longitude and its latitude."""
+    """Return what a checker kept of each place: its photo, its longitude and its latitude.
+
+    A fourth value marks the recent picture that the checker saw. The first grades do not have it.
+    """
     path = DATA / "graded.json"
     rows = read_json(path, dict)
     for cid, row in rows.items():
-        named = isinstance(row, list) and len(row) == 3 and dict(zip(("frame", "lon", "lat"), row, strict=True))
-        if not fits(named, {"frame": str, **AT}):
+        sound = isinstance(row, list) and len(row) in (3, 4)
+        named = dict(zip(("frame", "lon", "lat", "now"), row, strict=False)) if sound else {}
+        if not fits({"now": "", **named}, {"frame": str, **AT, "now": str}):
             damaged(path, cid)
     return rows
 

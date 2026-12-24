@@ -74,6 +74,53 @@ def test_the_preview_of_a_story_names_landsat_where_there_is_no_spy_photo(place,
     assert off.mean() < 4, "make the previews again"
 
 
+def mark(x, side="now", **more):
+    return {"x": x, "y": 500, "side": side, "label": "A label", **more}
+
+
+@pytest.mark.parametrize(
+    ("story", "x"),
+    [
+        ({"rest": 1068, "marks": [mark(300)]}, 1068),
+        ({"marks": [mark(200, "then"), mark(900), mark(1500)]}, 810),
+        ({"marks": [mark(1700, on="2001"), mark(900)]}, 810),
+        ({"marks": [mark(100)]}, 460),
+        ({"marks": [mark(1800)]}, 1380),
+    ],
+)
+def test_the_line_of_a_split_picture_stands_where_the_story_rests(story, x):
+    assert web_sizes.resting_x({"width": 1840}, story) == x
+
+
+def test_a_split_picture_shows_the_past_on_the_left_and_today_on_the_right(tmp_path, monkeypatch):
+    monkeypatch.setattr(web_sizes, "PUBLIC", tmp_path)
+    folder = tmp_path / "scenes" / "spot"
+    folder.mkdir(parents=True)
+    greys = {"then": (60, 60, 60), "1990": (120, 120, 120), "now": (200, 200, 200)}
+    for name, colour in greys.items():
+        Image.new("RGB", (1840, 1380), colour).save(folder / f"{name}.webp", quality=100)
+    place = {"id": "spot", "width": 1840, "stops": [{"id": n, "file": f"{n}.webp"} for n in greys]}
+    for left, grey_level in ((None, 60), ("1990", 120)):
+        story = {"rest": 920, "marks": [mark(1000)], **({"left": left} if left else {})}
+        out = np.asarray(web_sizes.split(place, story)).astype(int)
+        assert out.shape == (180, 240, 3)
+        assert abs(out[:, :118] - grey_level).max() < 6
+        assert abs(out[:, 122:] - 200).max() < 6
+        assert (out[90, 119:122] == (0xF5, 0xCF, 0x3D)).all(), "a yellow line of three pixels at the middle"
+        assert (out[90, 118] != (0xF5, 0xCF, 0x3D)).any() and (out[90, 122] != (0xF5, 0xCF, 0x3D)).any()
+
+
+@pytest.mark.parametrize("place", STORIES, ids=lambda p: p["id"])
+def test_each_story_has_a_fresh_split_picture(place):
+    story = next(s for s in json.loads((PUBLIC / "scenes" / "stories.json").read_text()) if s["id"] == place["id"])
+    file = PUBLIC / "scenes" / place["id"] / "split.webp"
+    assert file.stat().st_size < 20_000
+    with Image.open(file) as im:
+        assert im.size == web_sizes.SPLIT
+        # A fresh file differs by 0.9 at most. With the line 60 pixels away, each one differs by 3 or more.
+        assert np.abs(grey(im, (60, 45)) - grey(web_sizes.split(place, story), (60, 45))).mean() < 2, "run web_sizes.py again"
+
+
 def test_the_previews_show_the_pictures_on_the_site():
     jobs = web_sizes.jobs()
     for name, make in [*jobs.items()][:: max(1, len(jobs) // 40)]:

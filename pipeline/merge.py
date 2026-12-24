@@ -36,10 +36,10 @@ from fetch_open import (
 from old_landsat import scene_facts
 from PIL import Image
 from rasterio.warp import transform
-from register import flatten, load_strip, match
+from register import flatten, load_strip, match, strips
 
 FRAMES = json.loads((ROOT / "pipeline" / "frames.json").read_text())["places"]
-META = json.loads((ROOT / "data" / "spy" / "corners.json").read_text())
+META = strips()
 SITE = ROOT / "app" / "public" / "scenes"
 FEATHER = 60
 CHECK = "2001"  # register.py never fits to this picture
@@ -249,9 +249,9 @@ def refusal(check):
 
 
 def still_fits(file, row, place, period):
-    """Tell whether a saved later picture shows the ground and the day of its place. The oldest ones on disk have no note."""
+    """Tell whether a saved later picture shows the ground and the day of its place."""
     want = {"window": window(place, period), "row": row}
-    return read_json(file.with_suffix(".json"), dict, want) == want and size_of(file) == ground(place)["size"]
+    return read_json(file.with_suffix(".json"), dict) == want and size_of(file) == ground(place)["size"]
 
 
 def later_pictures(place, lift):
@@ -263,6 +263,9 @@ def later_pictures(place, lift):
         if not fits(row, FACTS) or row["period"] not in known:
             damaged(path, f"row {number}")
         file = folder / f"{row['period']}.png"
+        if not file.with_suffix(".json").exists():
+            # The note goes first and comes back last, so a download that stopped halfway leaves a new picture without one.
+            sys.exit(f"{file.name} has no note about its day. Run fetch_open.py {place['id']} again.")
         if not still_fits(file, row, place, known[row["period"]]):
             sys.exit(f"{file.name} does not fit places.json. Run fetch_open.py {place['id']} again.")
     return [(row, open_picture(folder, row["period"], lift)) for row in rows]

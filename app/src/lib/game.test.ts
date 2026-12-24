@@ -8,6 +8,7 @@ import {
   distanceKm,
   grade,
   kmText,
+  missedYesterday,
   readSaved,
   recordText,
   sceneOfDay,
@@ -77,10 +78,11 @@ describe("daily puzzle", () => {
   });
 
   it("uses every scene once before it repeats", () => {
-    const more = [...ids, "g062", "g061"];
+    const more = [...ids, "g999", "g998"];
     const round = more.map((_, i) => sceneOfDay(more, i + 1));
     expect([...round].sort()).toEqual([...more].sort());
-    expect(sceneOfDay(more, 63)).toBe(round[0]);
+    expect(round.slice(-2)).toEqual(["g998", "g999"]);
+    expect(sceneOfDay(more, more.length + 1)).toBe(round[0]);
   });
 
   it("does not show a photo two days in a row after another one left the set", () => {
@@ -99,6 +101,34 @@ describe("daily puzzle", () => {
     const first = [1, 2, 3, 4, 5, 6].map((day) => sceneOfDay(ids, day));
     expect(first[0]).toBe("g042");
     for (const id of first) expect(scenes.find((s) => s.id === id)!.difficulty).toBeLessThan(3);
+  });
+});
+
+describe("yesterday's photo", () => {
+  const scenes = ["g042", "g053"].map((id) => ({ id, ...manila }));
+  const win = [manila];
+
+  it("is missed by a player who finished a game before, and did not finish yesterday", () => {
+    expect(missedYesterday({ 2: win }, scenes, 4)).toBe(true);
+    expect(missedYesterday({ 2: win, 3: [cebu] }, scenes, 4)).toBe(true);
+  });
+
+  it("is not missed by a new player, on the first day, or after a finished game", () => {
+    expect(missedYesterday({}, scenes, 4)).toBe(false);
+    expect(missedYesterday({ 4: [cebu] }, scenes, 4)).toBe(false);
+    expect(missedYesterday({}, scenes, 1)).toBe(false);
+    expect(missedYesterday({ 3: win }, scenes, 4)).toBe(false);
+    expect(missedYesterday({ 3: Array(5).fill(cebu) }, scenes, 4)).toBe(false);
+  });
+});
+
+describe("more photos than the first 60 days", () => {
+  it("shows each of 241 photos once before the set starts again", () => {
+    const many = Array.from({ length: 241 }, (_, i) => `g${String(i + 1).padStart(3, "0")}`);
+    const round = many.map((_, i) => sceneOfDay(many, i + 1));
+    expect(new Set(round).size).toBe(241);
+    expect(round.slice(60)).toEqual(many.slice(60));
+    expect(sceneOfDay(many, 242)).toBe(round[0]);
   });
 });
 

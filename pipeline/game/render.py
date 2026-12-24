@@ -1,8 +1,8 @@
 """Write the chosen scenes and their facts.
 
-Reads picks.tsv (the scenes kept after a look at each one) and the fit reports, then
-writes data/game/scenes/<id>.webp and data/game/scenes.json. Each written picture is
-measured with check.py, and the run fails when one does not pass.
+Reads picks.tsv (the scenes kept after a look at each one, with a fixed number for each)
+and the fit reports, then writes data/game/scenes/<id>.webp and data/game/scenes.json. Each
+written picture is measured with check.py, and the run fails when one does not pass.
 
 Usage: render.py
 """
@@ -71,11 +71,13 @@ def main():
     for old in (GAME / "scenes").glob("*.webp"):
         old.unlink()
     scenes, failed = [], []
-    for number, pick in enumerate(check.ordered(), 1):
+    # The photos of the map have no fit here. Their rows stay as game_from_map.py wrote them.
+    added = [s for s in fetch_open.read_json(GAME / "scenes.json", list, []) if s["id"] in check.map_photos()]
+    for pick in check.ordered():
         spot = pick.pop("spot")
         fit = json.loads((WORK / "fit" / f"{spot}.json").read_text())
         scene = {
-            "id": f"g{number:03d}",
+            "id": pick["id"],
             "lon": fit["lon"],
             "lat": fit["lat"],
             "date": fit["date"],
@@ -99,7 +101,7 @@ def main():
         if not check.passes(got):
             failed.append(f"{scene['id']} {spot} blocks={got['blocks']} offset={got['offset_m']}")
         scenes.append(scene)
-    (GAME / "scenes.json").write_text(json.dumps(scenes, indent=1, ensure_ascii=False) + "\n")
+    (GAME / "scenes.json").write_text(json.dumps([*scenes, *added], indent=1, ensure_ascii=False) + "\n")
     print(len(scenes), "scenes written,", len(failed), "fail the check")
     for line in failed:
         print("FAIL", line)
